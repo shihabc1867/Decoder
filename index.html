@@ -1,0 +1,1025 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#1e293b" />
+  <meta name="description" content="Gemini Code-to-Video Studio - HTML, Python Colab & FFmpeg Video Renderer" />
+  <title>Gemini Code-to-Video Studio</title>
+
+  <!-- PWA Manifest & iOS App Icon -->
+  <link rel="manifest" href="manifest.json" />
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='110' fill='%230f172a'/%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%233b82f6'/%3E%3Cstop offset='100%25' stop-color='%23a855f7'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect x='40' y='40' width='432' height='432' rx='90' fill='url(%23g)'/%3E%3Cpolygon points='205,165 205,347 355,256' fill='%23ffffff'/%3E%3C/svg%3E" />
+
+  <style>
+    :root {
+      --bg: #0b1120;
+      --panel: #1e293b;
+      --panel-dark: #131c2e;
+      --border: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #3b82f6;
+      --accent-hover: #2563eb;
+      --danger: #ef4444;
+      --purple: #8b5cf6;
+      --emerald: #10b981;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    header {
+      background: var(--panel);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 18px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 700;
+      font-size: 1.05rem;
+    }
+
+    .brand span {
+      background: linear-gradient(135deg, #60a5fa, #c084fc);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .mode-tabs {
+      display: flex;
+      background: #0f172a;
+      padding: 4px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      gap: 4px;
+    }
+
+    .tab-btn {
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      padding: 6px 12px;
+      border-radius: 6px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .tab-btn:hover { color: var(--text); }
+    .tab-btn.active[data-mode="html"] { background: var(--accent); color: #fff; }
+    .tab-btn.active[data-mode="python"] { background: #ca8a04; color: #fff; }
+    .tab-btn.active[data-mode="ffmpeg"] { background: #059669; color: #fff; }
+
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    .btn-install {
+      background: linear-gradient(135deg, #2563eb, #7c3aed);
+      border: none;
+      color: #fff;
+      padding: 7px 14px;
+      border-radius: 20px;
+      font-weight: 700;
+      font-size: 0.82rem;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(59, 130, 246, 0.35);
+      animation: glow 2s infinite alternate;
+    }
+
+    @keyframes glow {
+      from { box-shadow: 0 0 6px rgba(59, 130, 246, 0.4); }
+      to { box-shadow: 0 0 16px rgba(139, 92, 246, 0.8); }
+    }
+
+    .toolbar {
+      background: var(--panel-dark);
+      border-bottom: 1px solid var(--border);
+      padding: 8px 18px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .tool-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    select, input[type="number"], input[type="text"], button {
+      background: #0f172a;
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 6px 11px;
+      border-radius: 6px;
+      font-size: 0.84rem;
+      outline: none;
+    }
+
+    input[type="number"] { width: 65px; text-align: center; }
+    input[type="text"] { width: 130px; }
+
+    button {
+      cursor: pointer;
+      font-weight: 600;
+      transition: 0.18s;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    button:hover { border-color: var(--accent); filter: brightness(1.08); }
+
+    .btn-blue { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .btn-green { background: #059669; border-color: #059669; color: #fff; }
+    .btn-yellow { background: #ca8a04; border-color: #ca8a04; color: #fff; }
+    .btn-purple { background: var(--purple); border-color: var(--purple); color: #fff; }
+    .btn-stop { background: var(--danger); border-color: var(--danger); color: #fff; animation: pulse 1.2s infinite; }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.7; }
+    }
+
+    main {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      overflow: hidden;
+    }
+
+    .pane {
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+      overflow: hidden;
+    }
+
+    .editor-pane { border-right: 1px solid var(--border); }
+
+    .pane-header {
+      background: #162032;
+      padding: 7px 14px;
+      font-size: 0.8rem;
+      color: var(--muted);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .pane-actions { display: flex; gap: 5px; flex-wrap: wrap; }
+    .pane-actions button { padding: 3px 8px; font-size: 0.76rem; }
+
+    textarea {
+      flex: 1;
+      width: 100%;
+      background: #090e1a;
+      color: #e2e8f0;
+      border: none;
+      padding: 15px;
+      font-family: 'Consolas', 'Fira Code', monospace;
+      font-size: 13.5px;
+      line-height: 1.55;
+      resize: none;
+      outline: none;
+      tab-size: 2;
+    }
+
+    textarea[readonly] {
+      background: #070b14;
+      color: #a5f3fc;
+    }
+
+    .right-panel {
+      flex: 1;
+      display: none;
+      flex-direction: column;
+      overflow: hidden;
+      background: #030712;
+    }
+
+    .right-panel.active { display: flex; }
+
+    .preview-container {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      overflow: auto;
+    }
+
+    iframe {
+      background: #000;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      width: 100%;
+      height: 100%;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.6);
+    }
+
+    .info-banner {
+      background: #172554;
+      color: #bfdbfe;
+      padding: 8px 14px;
+      font-size: 0.8rem;
+      border-bottom: 1px solid #1e3a8a;
+      line-height: 1.4;
+    }
+
+    .info-banner.ffmpeg-banner {
+      background: #064e3b;
+      color: #a7f3d0;
+      border-bottom-color: #065f46;
+    }
+
+    .badge {
+      background: #334155;
+      color: #f8fafc;
+      padding: 2px 8px;
+      border-radius: 12px;
+      font-size: 0.74rem;
+      font-weight: 600;
+    }
+
+    .status-bar {
+      background: var(--panel);
+      border-top: 1px solid var(--border);
+      padding: 7px 16px;
+      font-size: 0.8rem;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .status-msg { color: #38bdf8; font-weight: 500; }
+    .hidden { display: none !important; }
+
+    @media (max-width: 900px) {
+      main { grid-template-columns: 1fr; grid-template-rows: 1fr 1fr; }
+      .editor-pane { border-right: none; border-bottom: 1px solid var(--border); }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="brand">🎬 <span>Gemini Code-to-Video Studio</span></div>
+
+  <div class="mode-tabs">
+    <button class="tab-btn active" data-mode="html" onclick="switchMode('html')">🌐 HTML / JS অ্যানিমেশন</button>
+    <button class="tab-btn" data-mode="python" onclick="switchMode('python')">🐍 Python (Colab)</button>
+    <button class="tab-btn" data-mode="ffmpeg" onclick="switchMode('ffmpeg')">🎞️ FFmpeg কমান্ড</button>
+  </div>
+
+  <div class="header-right">
+    <label style="cursor:pointer; display:flex; align-items:center; gap:5px;">
+      <input type="checkbox" id="autoDetectCheck" checked /> অটো-ডিটেক্ট
+    </label>
+    <!-- ইনস্টল বাটন: ব্রাউজার সাপোর্ট করলে অটোমেটিক দেখাবে -->
+    <button id="installAppBtn" class="btn-install hidden" onclick="installPWA()">📲 অ্যাপ ইনস্টল করুন</button>
+  </div>
+</header>
+
+<div class="toolbar">
+  <!-- HTML Controls -->
+  <div class="tool-group" id="htmlControls">
+    <select id="aspectSelect" onchange="applyAspectRatio()" title="ভিডিও সাইজ">
+      <option value="fit">Fit Screen</option>
+      <option value="16:9">16:9 (YouTube HD)</option>
+      <option value="9:16">9:16 (Reels / Shorts)</option>
+      <option value="1:1">1:1 (Square)</option>
+    </select>
+    <select id="fpsSelect" title="ফ্রেম রেট">
+      <option value="30">30 FPS</option>
+      <option value="60" selected>60 FPS</option>
+    </select>
+    <label title="কত সেকেন্ড রেকর্ড হবে (০ দিলে ম্যানুয়ালি থামাতে হবে)">
+      ⏱️ <input type="number" id="durationInput" value="5" min="0" max="180" /> সেকেন্ড
+    </label>
+    <button class="btn-blue" onclick="runHtmlPreview()">▶ লাইভ প্রিভিউ</button>
+    <button id="recordBtn" class="btn-green" onclick="toggleCanvasRecord()">⏺ ভিডিও রেন্ডার ও ডাউনলোড</button>
+    <button onclick="recordHtmlFallback()" title="Canvas না থাকলে শুধু CSS/HTML রেকর্ড করুন">🖥️ CSS/DOM রেকর্ড</button>
+  </div>
+
+  <!-- Python (Colab) Controls -->
+  <div class="tool-group hidden" id="pythonControls">
+    <span class="badge" id="pyLibBadge">Library: Auto</span>
+    <select id="manimQuality" onchange="processPythonCode()" title="Manim ভিডিও রেজোলিউশন">
+      <option value="-ql">480p Fast (দ্রুত টেস্ট)</option>
+      <option value="-qm">720p Medium HD</option>
+      <option value="-qh" selected>1080p High HD</option>
+    </select>
+    <button class="btn-yellow" onclick="copyColabCode()">📋 Colab কোড কপি করুন</button>
+    <button class="btn-purple" onclick="downloadIpynb()">📓 .ipynb নোটবুক ডাউনলোড</button>
+    <button class="btn-blue" onclick="window.open('https://colab.research.google.com/#create=true', '_blank')">🚀 Google Colab খুলুন</button>
+  </div>
+
+  <!-- FFmpeg Controls -->
+  <div class="tool-group hidden" id="ffmpegControls">
+    <label>ফাইল নাম: <input type="text" id="ffmpegOutName" value="final_video.mp4" oninput="processFfmpegCode()" /></label>
+    <select id="ffmpegOsFormat" onchange="processFfmpegCode()" title="টার্মিনাল ফরম্যাট">
+      <option value="single">Single Line (সব টার্মিনাল)</option>
+      <option value="bash">Linux / Mac (Multi-line \)</option>
+      <option value="ps">Windows PowerShell (`)</option>
+    </select>
+    <label style="font-size:0.8rem; cursor:pointer;">
+      <input type="checkbox" id="ffmpegSafeCodec" checked onchange="processFfmpegCode()" /> Universal MP4 Fix
+    </label>
+    <button class="btn-green" onclick="copyFfmpegCode()">📋 কমান্ড কপি করুন</button>
+    <button class="btn-blue" onclick="downloadBatFile()">🪟 Windows .bat ডাউনলোড</button>
+  </div>
+
+  <div class="tool-group">
+    <button onclick="copySmartPrompt()" title="বর্তমান মোডের জন্য সেরা Gemini প্রম্পট কপি করুন">✨ Gemini Prompt কপি</button>
+  </div>
+</div>
+
+<main>
+  <!-- Left Pane: Input Code Editor -->
+  <section class="pane editor-pane">
+    <div class="pane-header">
+      <span>📝 Gemini-এর দেওয়া কোড পেস্ট ও এডিট করুন (অটো-সেভ চালু)</span>
+      <div class="pane-actions">
+        <button onclick="loadSample('html')">HTML স্যাম্পল</button>
+        <button onclick="loadSample('manim')">Manim স্যাম্পল</button>
+        <button onclick="loadSample('moviepy')">MoviePy স্যাম্পল</button>
+        <button onclick="loadSample('ffmpeg')">FFmpeg স্যাম্পল</button>
+        <button onclick="clearEditor()">মুছুন</button>
+      </div>
+    </div>
+    <textarea id="codeEditor" spellcheck="false" placeholder="এখানে Gemini-এর দেওয়া HTML/JS, Python (Manim/MoviePy/OpenCV) অথবা FFmpeg কমান্ড পেস্ট করুন..."></textarea>
+  </section>
+
+  <!-- Right Pane 1: HTML Live Preview -->
+  <section class="pane right-panel active" id="panel-html">
+    <div class="pane-header">
+      <span>👁️ HTML / Canvas লাইভ প্রিভিউ</span>
+      <span id="timerBadge" class="badge">প্রস্তুত</span>
+    </div>
+    <div class="preview-container">
+      <iframe id="previewFrame" sandbox="allow-scripts allow-same-origin"></iframe>
+    </div>
+  </section>
+
+  <!-- Right Pane 2: Python -> Google Colab Output -->
+  <section class="pane right-panel" id="panel-python">
+    <div class="pane-header">
+      <span>🐍 Google Colab রেডি-টু-রান প্যাকেজ (ইনস্টল + রেন্ডার + অটো ডাউনলোড)</span>
+      <span id="detectedSceneBadge" class="badge">Scene: Auto</span>
+    </div>
+    <div class="info-banner">
+      💡 <b>কীভাবে চালাবেন:</b> ওপরের <b>"Colab কোড কপি করুন"</b> বাটনে চাপুন → <b>Google Colab খুলুন</b> → কোড পেস্ট করে <b>Play (▶)</b> চাপুন। পিসিতে কিছু ইনস্টল ছাড়াই ভিডিও রেন্ডার হয়ে অটোমেটিক ডাউনলোড হবে!
+    </div>
+    <textarea id="colabOutput" readonly spellcheck="false"></textarea>
+  </section>
+
+  <!-- Right Pane 3: FFmpeg Command Output -->
+  <section class="pane right-panel" id="panel-ffmpeg">
+    <div class="pane-header">
+      <span>🎞️ অপ্টিমাইজড FFmpeg টার্মিনাল কমান্ড</span>
+      <span class="badge">Ready for Terminal / CMD</span>
+    </div>
+    <div class="info-banner ffmpeg-banner">
+      💡 <b>কীভাবে চালাবেন:</b> আপনার ছবি বা ভিডিও ক্লিপগুলো যে ফোল্ডারে আছে, সেখানে টার্মিনাল/CMD খুলে এই কমান্ড পেস্ট করুন (অথবা <b>.bat ফাইল</b> ডাউনলোড করে ওই ফোল্ডারে রেখে ডাবল-ক্লিক করুন)।
+    </div>
+    <textarea id="ffmpegOutput" readonly spellcheck="false"></textarea>
+  </section>
+</main>
+
+<div class="status-bar">
+  <span class="status-msg" id="statusText">প্রস্তুত! যেকোনো কোড পেস্ট করলে অটোমেটিক মোড সেট হয়ে যাবে।</span>
+  <span id="pwaStatusBadge">সক্রিয় মোড: 🌐 HTML / JS</span>
+</div>
+
+<script>
+  const editor = document.getElementById('codeEditor');
+  const frame = document.getElementById('previewFrame');
+  const colabOutput = document.getElementById('colabOutput');
+  const ffmpegOutput = document.getElementById('ffmpegOutput');
+  const statusText = document.getElementById('statusText');
+  const timerBadge = document.getElementById('timerBadge');
+  const recordBtn = document.getElementById('recordBtn');
+  const installAppBtn = document.getElementById('installAppBtn');
+
+  let currentMode = 'html';
+  let mediaRecorder = null;
+  let recordedChunks = [];
+  let isRecording = false;
+  let countdownInterval = null;
+  let deferredInstallPrompt = null;
+
+  // ================= PWA INSTALL & SERVICE WORKER =================
+  if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('./sw.js')
+        .then(() => {
+          document.getElementById('pwaStatusBadge').textContent = '🟢 অফলাইন রেডি (PWA)';
+        })
+        .catch(() => {});
+    });
+  }
+
+  window.addEventListener('beforeinstallprompt', (e) => {
+    e.preventDefault();
+    deferredInstallPrompt = e;
+    installAppBtn.classList.remove('hidden');
+  });
+
+  async function installPWA() {
+    if (!deferredInstallPrompt) return;
+    deferredInstallPrompt.prompt();
+    const { outcome } = await deferredInstallPrompt.userChoice;
+    if (outcome === 'accepted') {
+      installAppBtn.classList.add('hidden');
+      statusText.textContent = '🎉 অ্যাপটি আপনার ডিভাইসে ইনস্টল হয়েছে!';
+    }
+    deferredInstallPrompt = null;
+  }
+
+  window.addEventListener('appinstalled', () => {
+    installAppBtn.classList.add('hidden');
+    statusText.textContent = '✅ Gemini Code-to-Video Studio সফলভাবে ইনস্টল হয়েছে!';
+  });
+
+  // ================= SAMPLE CODES =================
+  const samples = {
+    html: `<!DOCTYPE html>
+<html>
+<head>
+  <style>
+    body { margin: 0; overflow: hidden; background: #090d16; display: flex; justify-content: center; align-items: center; height: 100vh; }
+    canvas { display: block; }
+  </style>
+</head>
+<body>
+  <canvas id="canvas"></canvas>
+  <script>
+    const canvas = document.getElementById('canvas');
+    const ctx = canvas.getContext('2d');
+    canvas.width = 1280;
+    canvas.height = 720;
+
+    let t = 0;
+    function animate() {
+      ctx.fillStyle = 'rgba(9, 13, 22, 0.2)';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      for (let i = 0; i < 12; i++) {
+        const angle = t * 0.03 + (i * Math.PI * 2) / 12;
+        const x = canvas.width / 2 + Math.cos(angle) * 180;
+        const y = canvas.height / 2 + Math.sin(angle) * 180;
+        ctx.beginPath();
+        ctx.arc(x, y, 16, 0, Math.PI * 2);
+        ctx.fillStyle = \`hsl(\${(t * 2 + i * 30) % 360}, 85%, 60%)\`;
+        ctx.fill();
+      }
+
+      ctx.font = 'bold 54px Segoe UI, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillStyle = '#ffffff';
+      ctx.fillText('GEMINI VIDEO STUDIO', canvas.width / 2, canvas.height / 2 + 18);
+
+      t++;
+      requestAnimationFrame(animate);
+    }
+    animate();
+  <\/script>
+</body>
+</html>`,
+
+    manim: `from manim import *
+
+class CircleToSquare(Scene):
+    def construct(self):
+        title = Text("Gemini + Manim Animation", font_size=42, color=BLUE)
+        title.to_edge(UP)
+
+        circle = Circle(radius=1.5, color=PINK, fill_opacity=0.6)
+        square = Square(side_length=2.8, color=TEAL, fill_opacity=0.6)
+
+        self.play(Write(title))
+        self.play(Create(circle))
+        self.wait(0.5)
+        self.play(Transform(circle, square), run_time=1.5)
+        self.wait(1)`,
+
+    moviepy: `from moviepy.editor import ColorClip, TextClip, CompositeVideoClip
+
+bg = ColorClip(size=(1280, 720), color=(15, 23, 42), duration=5)
+txt = TextClip("Python MoviePy Auto Render", fontsize=60, color="white", font="DejaVu-Sans-Bold")
+txt = txt.set_position("center").set_duration(5).crossfadein(1)
+
+video = CompositeVideoClip([bg, txt])
+video.write_videofile("moviepy_output.mp4", fps=30)`,
+
+    ffmpeg: `ffmpeg -framerate 30 -i img_%03d.png -i background_music.mp3 -c:v libx264 -r 30 -shortest output.mp4`
+  };
+
+  // ================= MODE SWITCHING & AUTO-DETECT =================
+  function switchMode(mode) {
+    currentMode = mode;
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.classList.toggle('active', btn.dataset.mode === mode);
+    });
+
+    document.getElementById('htmlControls').classList.toggle('hidden', mode !== 'html');
+    document.getElementById('pythonControls').classList.toggle('hidden', mode !== 'python');
+    document.getElementById('ffmpegControls').classList.toggle('hidden', mode !== 'ffmpeg');
+
+    document.querySelectorAll('.right-panel').forEach(p => p.classList.remove('active'));
+    document.getElementById(`panel-${mode}`).classList.add('active');
+
+    if (mode === 'html') runHtmlPreview();
+    if (mode === 'python') processPythonCode();
+    if (mode === 'ffmpeg') processFfmpegCode();
+  }
+
+  function detectCodeType(code) {
+    const trimmed = code.trim();
+    if (!trimmed) return currentMode;
+    const clean = trimmed.replace(/^```[a-z]*\n?/i, '').replace(/```$/i, '').trim();
+
+    if (/(<html|<!doctype|<canvas|<script|<style|<div|<svg)/i.test(clean)) return 'html';
+    if (/^\s*ffmpeg\s+/im.test(clean) || (/\s-i\s+/.test(clean) && /(-c:v|-vf|-filter_complex|\.mp4|\.mkv)/i.test(clean))) return 'ffmpeg';
+    if (/(from\s+manim|import\s+manim|moviepy|import\s+cv2|from\s+PIL|import\s+matplotlib|def\s+construct\s*\(|write_videofile|VideoWriter)/i.test(clean)) return 'python';
+    return currentMode;
+  }
+
+  function stripMarkdownFences(code) {
+    return code
+      .replace(/^```[a-zA-Z0-9_-]*\s*\n/gm, '')
+      .replace(/\n```\s*$/gm, '')
+      .replace(/^```|```$/g, '')
+      .trim();
+  }
+
+  editor.addEventListener('input', () => {
+    const raw = editor.value;
+    localStorage.setItem('gemini_video_studio_saved_code', raw);
+
+    if (document.getElementById('autoDetectCheck').checked) {
+      const detected = detectCodeType(raw);
+      if (detected !== currentMode) {
+        switchMode(detected);
+        statusText.textContent = `✨ অটো-ডিটেক্ট: কোডটি ${detected.toUpperCase()} হিসেবে শনাক্ত করা হয়েছে!`;
+        return;
+      }
+    }
+    if (currentMode === 'python') processPythonCode();
+    if (currentMode === 'ffmpeg') processFfmpegCode();
+  });
+
+  // ================= 1. HTML / JS PREVIEW & RECORDING =================
+  function runHtmlPreview(callback) {
+    const code = stripMarkdownFences(editor.value);
+    if (!code) {
+      statusText.textContent = '⚠️ এডিটরে কোনো HTML কোড নেই!';
+      return;
+    }
+    frame.onload = () => {
+      statusText.textContent = '✅ HTML লাইভ প্রিভিউ চলছে।';
+      if (callback) callback();
+    };
+    frame.srcdoc = code;
+  }
+
+  function applyAspectRatio() {
+    const val = document.getElementById('aspectSelect').value;
+    if (val === 'fit') {
+      frame.style.width = '100%';
+      frame.style.height = '100%';
+      frame.style.aspectRatio = 'auto';
+    } else {
+      frame.style.aspectRatio = val.replace(':', ' / ');
+      if (val === '9:16') {
+        frame.style.width = 'auto';
+        frame.style.height = '95%';
+      } else {
+        frame.style.width = '92%';
+        frame.style.height = 'auto';
+      }
+    }
+  }
+
+  function getSupportedMimeType() {
+    const types = [
+      'video/mp4;codecs=avc1',
+      'video/mp4',
+      'video/webm;codecs=vp9',
+      'video/webm;codecs=vp8',
+      'video/webm'
+    ];
+    return types.find(t => MediaRecorder.isTypeSupported(t)) || 'video/webm';
+  }
+
+  function toggleCanvasRecord() {
+    if (isRecording) {
+      stopRecording();
+      return;
+    }
+
+    statusText.textContent = '⏳ অ্যানিমেশন রিস্টার্ট করে রেকর্ডিং শুরু হচ্ছে...';
+    runHtmlPreview(() => {
+      setTimeout(() => {
+        try {
+          const doc = frame.contentDocument || frame.contentWindow.document;
+          const canvas = doc.querySelector('canvas');
+          if (!canvas) {
+            statusText.textContent = '❌ কোডে <canvas> পাওয়া যায়নি! পাশের "CSS/DOM রেকর্ড" বাটনটি ব্যবহার করুন।';
+            return;
+          }
+          const fps = parseInt(document.getElementById('fpsSelect').value, 10) || 60;
+          const duration = parseInt(document.getElementById('durationInput').value, 10) || 0;
+          const stream = canvas.captureStream(fps);
+          startMediaRecorder(stream, duration);
+        } catch (err) {
+          statusText.textContent = '❌ ত্রুটি: ' + err.message;
+        }
+      }, 150);
+    });
+  }
+
+  async function recordHtmlFallback() {
+    if (isRecording) {
+      stopRecording();
+      return;
+    }
+    try {
+      const stream = await navigator.mediaDevices.getDisplayMedia({
+        video: { frameRate: 60 },
+        audio: false,
+        preferCurrentTab: true
+      });
+      const duration = parseInt(document.getElementById('durationInput').value, 10) || 0;
+      startMediaRecorder(stream, duration);
+    } catch (err) {
+      statusText.textContent = '⚠️ স্ক্রিন রেকর্ড বাতিল করা হয়েছে।';
+    }
+  }
+
+  function startMediaRecorder(stream, duration) {
+    const mimeType = getSupportedMimeType();
+    recordedChunks = [];
+    mediaRecorder = new MediaRecorder(stream, {
+      mimeType,
+      videoBitsPerSecond: 10000000
+    });
+
+    mediaRecorder.ondataavailable = (e) => {
+      if (e.data.size > 0) recordedChunks.push(e.data);
+    };
+
+    mediaRecorder.onstop = () => {
+      const ext = mimeType.includes('mp4') ? 'mp4' : 'webm';
+      const blob = new Blob(recordedChunks, { type: mimeType });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `gemini-animation-${Date.now()}.${ext}`;
+      a.click();
+      URL.revokeObjectURL(url);
+
+      stream.getTracks().forEach(track => track.stop());
+      statusText.textContent = `🎉 ভিডিও ডাউনলোড সম্পন্ন হয়েছে (.${ext})!`;
+    };
+
+    mediaRecorder.start();
+    isRecording = true;
+    recordBtn.textContent = '⏹ রেকর্ডিং থামান';
+    recordBtn.className = 'btn-stop';
+
+    let elapsed = 0;
+    timerBadge.textContent = duration > 0 ? `🔴 0s / ${duration}s` : '🔴 রেকর্ডিং চলছে...';
+    statusText.textContent = '🔴 ভিডিও রেন্ডার হচ্ছে...';
+
+    countdownInterval = setInterval(() => {
+      elapsed++;
+      if (duration > 0) {
+        timerBadge.textContent = `🔴 ${elapsed}s / ${duration}s`;
+        if (elapsed >= duration) stopRecording();
+      } else {
+        timerBadge.textContent = `🔴 ${elapsed}s`;
+      }
+    }, 1000);
+  }
+
+  function stopRecording() {
+    if (!isRecording) return;
+    clearInterval(countdownInterval);
+    if (mediaRecorder && mediaRecorder.state !== 'inactive') {
+      mediaRecorder.stop();
+    }
+    isRecording = false;
+    recordBtn.textContent = '⏺ ভিডিও রেন্ডার ও ডাউনলোড';
+    recordBtn.className = 'btn-green';
+    timerBadge.textContent = 'সম্পন্ন';
+  }
+
+  // ================= 2. PYTHON -> GOOGLE COLAB PACKAGER =================
+  function buildColabPackage(rawCode) {
+    const cleanCode = stripMarkdownFences(rawCode);
+    const isManim = /manim/i.test(cleanCode);
+    const isMoviePy = /moviepy/i.test(cleanCode);
+    const isOpenCV = /cv2|VideoWriter/i.test(cleanCode);
+
+    let libLabel = 'Standard Python';
+    if (isManim) libLabel = 'Manim Engine';
+    else if (isMoviePy) libLabel = 'MoviePy';
+    else if (isOpenCV) libLabel = 'OpenCV / Matplotlib';
+
+    document.getElementById('pyLibBadge').textContent = `Library: ${libLabel}`;
+
+    const sceneMatch = cleanCode.match(/class\s+([A-Za-z0-9_]+)\s*\(\s*(?:ThreeDScene|MovingCameraScene|ZoomedScene|Scene)\s*\)/);
+    const sceneName = sceneMatch ? sceneMatch[1] : 'MainScene';
+    document.getElementById('detectedSceneBadge').textContent = isManim ? `Scene: ${sceneName}` : `Output: Auto .mp4`;
+
+    const qualityFlag = document.getElementById('manimQuality').value;
+    let installBlock = '';
+    let runBlock = '';
+
+    if (isManim) {
+      installBlock = `# ১. প্রয়োজনীয় সিস্টেম প্যাকেজ ও Manim ইনস্টল হচ্ছে
+!sudo apt-get update -qq
+!sudo apt-get install -y -qq ffmpeg libcairo2-dev libpango1.0-dev texlive texlive-latex-extra > /dev/null
+!pip install -q manim`;
+
+      runBlock = `# ২. আপনার অ্যানিমেশন কোড সেভ ও রেন্ডার করা হচ্ছে
+code = r'''
+${cleanCode}
+'''
+with open("gemini_scene.py", "w", encoding="utf-8") as f:
+    f.write(code)
+
+!manim ${qualityFlag} gemini_scene.py ${sceneName}
+
+# ৩. তৈরি হওয়া ভিডিওটি অটোমেটিক ডাউনলোড হবে
+import glob, os
+from google.colab import files
+
+videos = sorted(glob.glob("media/videos/**/*.mp4", recursive=True), key=os.path.getmtime)
+if videos:
+    print("✅ ভিডিও তৈরি সম্পন্ন:", videos[-1])
+    files.download(videos[-1])
+else:
+    print("⚠️ ভিডিও ফাইল পাওয়া যায়নি, ওপরের এরর মেসেজ চেক করুন।")`;
+    } else {
+      let pips = ['imageio-ffmpeg'];
+      if (isMoviePy) pips.push('moviepy==1.0.3');
+      if (isOpenCV) pips.push('opencv-python-headless');
+      if (/matplotlib/i.test(cleanCode)) pips.push('matplotlib');
+      if (/PIL|Pillow/i.test(cleanCode)) pips.push('Pillow');
+
+      installBlock = `# ১. প্রয়োজনীয় Python লাইব্রেরি ইনস্টল হচ্ছে
+!pip install -q ${pips.join(' ')}`;
+
+      const safeUserCode = cleanCode
+        .replace(/cv2\.imshow\s*\(.*?\)/g, '# cv2.imshow disabled for Colab')
+        .replace(/cv2\.waitKey\s*\(.*?\)/g, 'pass')
+        .replace(/cv2\.destroyAllWindows\s*\(\)/g, 'pass');
+
+      runBlock = `# ২. ভিডিও জেনারেট ও অটো-ডাউনলোড স্ক্রিপ্ট
+import os, glob, time
+from google.colab import files
+
+start_time = time.time()
+
+# --- আপনার মূল কোড শুরু ---
+${safeUserCode}
+# --- আপনার মূল কোড শেষ ---
+
+# ৩. নতুন তৈরি হওয়া .mp4 ফাইল খুঁজে অটোমেটিক ডাউনলোড করা
+mp4_files = [f for f in glob.glob("*.mp4") if os.path.getmtime(f) >= start_time - 2]
+if mp4_files:
+    latest_video = max(mp4_files, key=os.path.getmtime)
+    print("✅ ভিডিও তৈরি সম্পন্ন:", latest_video)
+    files.download(latest_video)
+else:
+    print("⚠️ কোনো .mp4 ফাইল তৈরি হয়নি। কোডে আউটপুট ফাইলের নাম .mp4 আছে কিনা দেখুন।")`;
+    }
+
+    return {
+      installBlock,
+      runBlock,
+      fullScript: `${installBlock}\n\n${runBlock}`
+    };
+  }
+
+  function processPythonCode() {
+    const raw = editor.value.trim();
+    if (!raw) {
+      colabOutput.value = '# বাম পাশের এডিটরে আপনার Python (Manim / MoviePy / OpenCV) কোড পেস্ট করুন...';
+      return;
+    }
+    colabOutput.value = buildColabPackage(raw).fullScript;
+  }
+
+  function copyColabCode() {
+    if (!colabOutput.value) return;
+    navigator.clipboard.writeText(colabOutput.value);
+    statusText.textContent = '📋 সম্পূর্ণ Google Colab কোড কপি হয়েছে! এখন Colab-এ পেস্ট করে Run (▶) চাপুন।';
+  }
+
+  function downloadIpynb() {
+    const raw = editor.value.trim();
+    if (!raw) {
+      statusText.textContent = '⚠️ আগে বাম পাশে Python কোড দিন!';
+      return;
+    }
+    const pkg = buildColabPackage(raw);
+    const notebook = {
+      nbformat: 4,
+      nbformat_minor: 0,
+      metadata: {
+        colab: { name: "Gemini_Video_Render.ipynb", provenance: [] },
+        kernelspec: { name: "python3", display_name: "Python 3" }
+      },
+      cells: [
+        {
+          cell_type: "markdown",
+          metadata: {},
+          source: ["# 🎬 Gemini Code-to-Video (Auto Render)\n", "নিচের সেলের বাম পাশের **Play (▶)** বাটনে ক্লিক করলে ভিডিও রেন্ডার হয়ে অটোমেটিক ডাউনলোড হবে।"]
+        },
+        {
+          cell_type: "code",
+          execution_count: null,
+          metadata: {},
+          outputs: [],
+          source: pkg.installBlock.split('\n').map(l => l + '\n')
+        },
+        {
+          cell_type: "code",
+          execution_count: null,
+          metadata: {},
+          outputs: [],
+          source: pkg.runBlock.split('\n').map(l => l + '\n')
+        }
+      ]
+    };
+
+    const blob = new Blob([JSON.stringify(notebook, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `Gemini_Video_Render_${Date.now()}.ipynb`;
+    a.click();
+    URL.revokeObjectURL(url);
+    statusText.textContent = '📓 .ipynb নোটবুক ডাউনলোড হয়েছে!';
+  }
+
+  // ================= 3. FFMPEG COMMAND FORMATTER =================
+  function processFfmpegCode() {
+    const raw = stripMarkdownFences(editor.value);
+    if (!raw) {
+      ffmpegOutput.value = '# বাম পাশের এডিটরে Gemini-এর দেওয়া FFmpeg কমান্ড পেস্ট করুন...';
+      return;
+    }
+
+    let cmd = raw
+      .replace(/\\\s*\n/g, ' ')
+      .replace(/`\s*\n/g, ' ')
+      .replace(/\r?\n/g, ' ')
+      .replace(/\s+/g, ' ')
+      .trim();
+
+    if (!cmd.startsWith('ffmpeg')) cmd = 'ffmpeg ' + cmd;
+    if (!/\s-y(\s|$)/.test(cmd)) cmd = cmd.replace(/^ffmpeg\s+/, 'ffmpeg -y ');
+
+    const customOut = document.getElementById('ffmpegOutName').value.trim();
+    if (customOut) cmd = cmd.replace(/([^\s"']+\.(mp4|mkv|webm|mov|avi))$/i, customOut);
+
+    const safeCodec = document.getElementById('ffmpegSafeCodec').checked;
+    if (safeCodec && !/-pix_fmt\s+yuv420p/i.test(cmd)) {
+      if (/-c:v\s+libx264/i.test(cmd)) {
+        cmd = cmd.replace(/-c:v\s+libx264/i, '-c:v libx264 -pix_fmt yuv420p');
+      } else if (!/-c:v\s+copy/i.test(cmd)) {
+        cmd = cmd.replace(/\s+([^\s]+)$/, ' -c:v libx264 -pix_fmt yuv420p $1');
+      }
+    }
+
+    const osFormat = document.getElementById('ffmpegOsFormat').value;
+    if (osFormat === 'bash') cmd = cmd.replace(/\s+(-[a-zA-Z0-9:_]+)/g, ' \\\n  $1');
+    else if (osFormat === 'ps') cmd = cmd.replace(/\s+(-[a-zA-Z0-9:_]+)/g, ' `\n  $1');
+
+    ffmpegOutput.value = cmd;
+  }
+
+  function copyFfmpegCode() {
+    if (!ffmpegOutput.value) return;
+    navigator.clipboard.writeText(ffmpegOutput.value);
+    statusText.textContent = '📋 FFmpeg কমান্ড কপি হয়েছে!';
+  }
+
+  function downloadBatFile() {
+    const prevFormat = document.getElementById('ffmpegOsFormat').value;
+    document.getElementById('ffmpegOsFormat').value = 'single';
+    processFfmpegCode();
+    const singleCmd = ffmpegOutput.value;
+    document.getElementById('ffmpegOsFormat').value = prevFormat;
+    processFfmpegCode();
+
+    const batContent = `@echo off
+echo ==========================================
+echo   Gemini FFmpeg Video Renderer
+echo ==========================================
+${singleCmd}
+echo.
+echo [DONE] Process finished! Press any key to close...
+pause > nul
+`;
+    const blob = new Blob([batContent], { type: 'text/plain' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'render_video.bat';
+    a.click();
+    URL.revokeObjectURL(url);
+    statusText.textContent = '🪟 render_video.bat ডাউনলোড হয়েছে!';
+  }
+
+  // ================= HELPERS & STARTUP =================
+  function loadSample(type) {
+    editor.value = samples[type];
+    localStorage.setItem('gemini_video_studio_saved_code', samples[type]);
+    if (type === 'html') switchMode('html');
+    else if (type === 'ffmpeg') switchMode('ffmpeg');
+    else switchMode('python');
+  }
+
+  function clearEditor() {
+    editor.value = '';
+    frame.srcdoc = '';
+    colabOutput.value = '';
+    ffmpegOutput.value = '';
+    localStorage.removeItem('gemini_video_studio_saved_code');
+    statusText.textContent = 'এডিটর পরিষ্কার করা হয়েছে।';
+  }
+
+  function copySmartPrompt() {
+    const prompts = {
+      html: `Create a smooth 2D animation using a single self-contained HTML file with an HTML5 <canvas> element (1280x720 resolution) and vanilla JavaScript. Keep all CSS and JS inside one file without external assets. Topic: [আপনার ভিডিওর বিষয় লিখুন]`,
+      python: `Write a complete Python Manim (Community Edition) script with a single Scene class to create a smooth educational animation. Do not use external image/audio files so it runs directly in Google Colab. Topic: [আপনার ভিডিওর বিষয় লিখুন]`,
+      ffmpeg: `Give me a single clean FFmpeg terminal command to combine images/videos and audio into a 1080p 30fps H.264 MP4 video. Task: [আপনি কী এডিট করতে চান তা লিখুন]`
+    };
+    navigator.clipboard.writeText(prompts[currentMode]);
+    statusText.textContent = `✨ ${currentMode.toUpperCase()} মোডের জন্য সেরা Gemini প্রম্পট কপি হয়েছে!`;
+  }
+
+  editor.addEventListener('keydown', (e) => {
+    if (e.ctrlKey && e.key === 'Enter' && currentMode === 'html') {
+      e.preventDefault();
+      runHtmlPreview();
+    }
+    if (e.key === 'Tab') {
+      e.preventDefault();
+      const start = editor.selectionStart;
+      const end = editor.selectionEnd;
+      editor.value = editor.value.substring(0, start) + '  ' + editor.value.substring(end);
+      editor.selectionStart = editor.selectionEnd = start + 2;
+    }
+  });
+
+  window.onload = () => {
+    const saved = localStorage.getItem('gemini_video_studio_saved_code');
+    if (saved && saved.trim().length > 0) {
+      editor.value = saved;
+      const detected = detectCodeType(saved);
+      switchMode(detected);
+    } else {
+      loadSample('html');
+    }
+  };
+</script>
+</body>
+</html>
