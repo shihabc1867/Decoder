@@ -1,4 +1,4 @@
-const CACHE_NAME = 'decoder-studio-v5.1';
+const CACHE_NAME = 'decoder-studio-v5.2';
 const CORE_ASSETS = [
   './manifest.json',
   './icon-192.png',
@@ -26,7 +26,6 @@ self.addEventListener('message', (event) => {
   }
 });
 
-// Network-First for HTML so updates appear immediately
 self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
 
