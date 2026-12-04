@@ -2,7 +2,7 @@
   "id": "decoder-video-studio",
   "name": "Decoder",
   "short_name": "Decoder",
-  "description": "Code, Image, PDF & Audio to 4K Video Studio",
+  "description": "Universal AI Code, Image, PDF & Audio to 4K Video Studio",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
