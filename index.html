@@ -6,15 +6,15 @@
   <meta name="theme-color" content="#0f172a" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Decoder" />
-  <title>Decoder — AI Code & Media to 4K Video Studio</title>
+  <title>Decoder — AI Code & Media to 4K MP4 Studio</title>
 
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/png" href="./icon-192.png" />
   <link rel="apple-touch-icon" href="./icon-192.png" />
 
-  <!-- PDF.js for PDF-to-Video rendering -->
+  <!-- Fast Hardware MP4 Muxer & PDF Engine -->
+  <script src="https://cdn.jsdelivr.net/npm/mp4-muxer@5.1.3/build/mp4-muxer.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 
   <style>
@@ -27,7 +27,6 @@
       --text: #f8fafc;
       --muted: #94a3b8;
       --accent: #3b82f6;
-      --accent-hover: #2563eb;
       --purple: #8b5cf6;
       --success: #10b981;
       --warning: #f59e0b;
@@ -44,7 +43,6 @@
       --text: #0f172a;
       --muted: #475569;
       --accent: #2563eb;
-      --accent-hover: #1d4ed8;
       --purple: #7c3aed;
       --success: #059669;
       --warning: #d97706;
@@ -62,14 +60,13 @@
       display: flex;
       flex-direction: column;
       overflow: hidden;
-      transition: background 0.2s, color 0.2s;
     }
 
-    /* ================= LOGIN GATE SCREEN ================= */
+    /* ================= LOGIN & FREE TRIAL GATE ================= */
     .auth-overlay {
       position: fixed;
       inset: 0;
-      background: radial-gradient(circle at top right, #1e1b4b, #090d16 65%);
+      background: radial-gradient(circle at top right, #1e1b4b, #090d16 68%);
       display: flex;
       align-items: center;
       justify-content: center;
@@ -78,13 +75,13 @@
     }
 
     .auth-card {
-      background: rgba(17, 24, 39, 0.94);
+      background: rgba(17, 24, 39, 0.96);
       border: 1px solid #334155;
       border-radius: 18px;
       width: 100%;
-      max-width: 430px;
-      padding: 26px;
-      box-shadow: 0 25px 60px rgba(0, 0, 0, 0.7);
+      max-width: 450px;
+      padding: 24px;
+      box-shadow: 0 25px 60px rgba(0, 0, 0, 0.75);
       color: #f8fafc;
     }
 
@@ -93,41 +90,42 @@
       flex-direction: column;
       align-items: center;
       text-align: center;
-      margin-bottom: 20px;
+      margin-bottom: 18px;
     }
 
     .auth-brand h1 {
       font-size: 1.6rem;
-      margin-top: 10px;
+      margin-top: 8px;
       background: linear-gradient(135deg, #38bdf8, #818cf8, #c084fc);
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
     }
 
     .auth-brand p {
-      font-size: 0.82rem;
+      font-size: 0.8rem;
       color: #94a3b8;
-      margin-top: 4px;
+      margin-top: 3px;
     }
 
     .auth-tabs {
       display: grid;
-      grid-template-columns: 1fr 1fr;
+      grid-template-columns: 1fr 1.15fr 0.9fr;
       background: #090d16;
       padding: 4px;
       border-radius: 10px;
       border: 1px solid #283548;
-      margin-bottom: 18px;
+      margin-bottom: 16px;
+      gap: 4px;
     }
 
     .auth-tab {
       background: transparent;
       border: none;
       color: #94a3b8;
-      padding: 8px;
+      padding: 8px 6px;
       border-radius: 7px;
       font-weight: 700;
-      font-size: 0.84rem;
+      font-size: 0.76rem;
       cursor: pointer;
       justify-content: center;
     }
@@ -137,15 +135,12 @@
       color: #fff;
     }
 
-    .form-group {
-      margin-bottom: 14px;
-    }
-
+    .form-group { margin-bottom: 13px; }
     .form-group label {
       display: block;
-      font-size: 0.8rem;
+      font-size: 0.78rem;
       color: #cbd5e1;
-      margin-bottom: 6px;
+      margin-bottom: 5px;
       font-weight: 600;
     }
 
@@ -156,11 +151,7 @@
       background: #090d16;
       border: 1px solid #334155;
       color: #f8fafc;
-      font-size: 0.9rem;
-    }
-
-    .form-group input:focus {
-      border-color: #38bdf8;
+      font-size: 0.88rem;
     }
 
     .auth-submit {
@@ -170,7 +161,7 @@
       background: linear-gradient(135deg, #2563eb, #7c3aed);
       border: none;
       color: #fff;
-      font-size: 0.92rem;
+      font-size: 0.9rem;
       font-weight: 700;
       justify-content: center;
       margin-top: 4px;
@@ -178,7 +169,7 @@
 
     .auth-error {
       color: #f87171;
-      font-size: 0.8rem;
+      font-size: 0.79rem;
       margin-top: 10px;
       text-align: center;
       min-height: 18px;
@@ -188,12 +179,12 @@
     header {
       background: var(--panel);
       border-bottom: 1px solid var(--border);
-      padding: 9px 16px;
+      padding: 8px 16px;
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
+      gap: 8px;
     }
 
     .brand {
@@ -217,14 +208,13 @@
       border-radius: 10px;
       border: 1px solid var(--border);
       gap: 4px;
-      flex-wrap: wrap;
     }
 
     .tab-btn {
       background: transparent;
       border: none;
       color: var(--muted);
-      padding: 6px 11px;
+      padding: 6px 12px;
       border-radius: 7px;
       font-size: 0.8rem;
       font-weight: 600;
@@ -244,7 +234,7 @@
     .toolbar {
       background: var(--panel-alt);
       border-bottom: 1px solid var(--border);
-      padding: 8px 16px;
+      padding: 7px 16px;
       display: flex;
       flex-wrap: wrap;
       align-items: center;
@@ -259,7 +249,7 @@
       gap: 7px;
     }
 
-    select, input[type="number"], input[type="text"], button {
+    select, input[type="text"], button {
       background: var(--panel);
       color: var(--text);
       border: 1px solid var(--border);
@@ -269,19 +259,16 @@
       outline: none;
     }
 
-    input[type="number"] { width: 62px; text-align: center; }
-    input[type="text"] { width: 130px; }
-
     button {
       cursor: pointer;
       font-weight: 600;
-      transition: 0.18s;
+      transition: 0.16s;
       display: inline-flex;
       align-items: center;
       gap: 5px;
     }
 
-    button:hover { border-color: var(--accent); filter: brightness(1.06); }
+    button:hover { border-color: var(--accent); filter: brightness(1.07); }
 
     .btn-primary { background: var(--accent); border-color: var(--accent); color: #fff; }
     .btn-success { background: var(--success); border-color: var(--success); color: #fff; }
@@ -289,20 +276,8 @@
     .btn-purple { background: var(--purple); border-color: var(--purple); color: #fff; }
     .btn-danger { background: var(--danger); border-color: var(--danger); color: #fff; }
     .btn-stop { background: var(--danger); border-color: var(--danger); color: #fff; animation: pulse 1.2s infinite; }
-
-    .btn-admin {
-      background: linear-gradient(135deg, #f59e0b, #d97706);
-      border: none;
-      color: #fff;
-    }
-
-    .btn-install {
-      background: linear-gradient(135deg, #2563eb, #7c3aed);
-      border: none;
-      color: #fff;
-      border-radius: 20px;
-      padding: 6px 13px;
-    }
+    .btn-admin { background: linear-gradient(135deg, #f59e0b, #d97706); border: none; color: #fff; }
+    .btn-install { background: linear-gradient(135deg, #2563eb, #7c3aed); border: none; color: #fff; border-radius: 20px; padding: 6px 13px; }
 
     @keyframes pulse {
       0%, 100% { opacity: 1; }
@@ -328,18 +303,50 @@
 
     .pane-header {
       background: var(--panel);
-      padding: 7px 14px;
+      padding: 6px 12px;
       font-size: 0.78rem;
       color: var(--muted);
       border-bottom: 1px solid var(--border);
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 8px;
+      gap: 6px;
+      flex-wrap: wrap;
     }
 
     .pane-actions { display: flex; gap: 5px; flex-wrap: wrap; }
-    .pane-actions button { padding: 3px 8px; font-size: 0.74rem; }
+    .pane-actions button { padding: 3px 8px; font-size: 0.73rem; }
+
+    /* Connected Media/Asset Bar inside Editor */
+    .asset-strip {
+      background: var(--panel-alt);
+      border-bottom: 1px solid var(--border);
+      padding: 6px 12px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      font-size: 0.75rem;
+    }
+
+    .asset-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      align-items: center;
+    }
+
+    .chip {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      padding: 2px 8px;
+      border-radius: 12px;
+      font-size: 0.71rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
 
     textarea {
       flex: 1;
@@ -347,7 +354,7 @@
       background: var(--editor-bg);
       color: var(--text);
       border: none;
-      padding: 15px;
+      padding: 14px;
       font-family: 'JetBrains Mono', 'Consolas', monospace;
       font-size: 13px;
       line-height: 1.55;
@@ -371,12 +378,12 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      padding: 14px;
+      padding: 12px;
       overflow: auto;
       position: relative;
     }
 
-    iframe, #mediaPreviewCanvas {
+    iframe, #pyPreviewCanvas {
       background: #000;
       border: 1px solid var(--border);
       border-radius: 8px;
@@ -387,7 +394,7 @@
 
     iframe { width: 100%; height: 100%; }
 
-    /* ================= FULLSCREEN PREVIEW MODE ================= */
+    /* ================= FULLSCREEN PREVIEW (PRESERVES LOADED ASSETS!) ================= */
     .preview-container.is-fullscreen {
       position: fixed !important;
       inset: 0 !important;
@@ -399,7 +406,7 @@
     }
 
     .preview-container.is-fullscreen iframe,
-    .preview-container.is-fullscreen #mediaPreviewCanvas {
+    .preview-container.is-fullscreen #pyPreviewCanvas {
       width: 100vw !important;
       height: 100vh !important;
       max-width: 100vw !important;
@@ -411,97 +418,19 @@
 
     .exit-fs-btn {
       position: fixed;
-      top: 16px;
-      right: 18px;
+      top: 14px;
+      right: 16px;
       z-index: 9600;
-      background: rgba(15, 23, 42, 0.85);
+      background: rgba(15, 23, 42, 0.88);
       color: #ffffff;
       border: 1px solid rgba(255, 255, 255, 0.25);
       padding: 8px 15px;
       border-radius: 25px;
-      font-size: 0.85rem;
+      font-size: 0.84rem;
       backdrop-filter: blur(6px);
-      box-shadow: 0 6px 20px rgba(0,0,0,0.6);
     }
 
-    .exit-fs-btn:hover {
-      background: #ef4444;
-      border-color: #ef4444;
-    }
-
-    /* Media Studio */
-    .media-workspace {
-      flex: 1;
-      padding: 16px;
-      overflow-y: auto;
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-      background: var(--editor-bg);
-    }
-
-    .upload-box {
-      border: 2px dashed var(--border);
-      border-radius: 12px;
-      padding: 20px;
-      text-align: center;
-      background: var(--panel);
-      cursor: pointer;
-    }
-
-    .upload-box:hover { border-color: var(--accent); }
-
-    .media-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
-      gap: 10px;
-    }
-
-    .media-card {
-      background: var(--panel);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 6px;
-      position: relative;
-      text-align: center;
-      font-size: 0.72rem;
-    }
-
-    .media-card img {
-      width: 100%;
-      height: 72px;
-      object-fit: cover;
-      border-radius: 5px;
-      margin-bottom: 4px;
-    }
-
-    .media-card .remove-btn {
-      position: absolute;
-      top: 4px;
-      right: 4px;
-      background: rgba(239, 68, 68, 0.9);
-      color: #fff;
-      border: none;
-      border-radius: 50%;
-      width: 20px;
-      height: 20px;
-      padding: 0;
-      justify-content: center;
-      font-size: 0.7rem;
-    }
-
-    .audio-bar {
-      background: var(--panel);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 10px 12px;
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      font-size: 0.8rem;
-    }
+    .exit-fs-btn:hover { background: #ef4444; border-color: #ef4444; }
 
     .badge {
       background: var(--panel-alt);
@@ -535,11 +464,11 @@
     .status-msg { color: var(--accent); font-weight: 600; }
     .hidden { display: none !important; }
 
-    /* ================= MODALS (GUIDE & ADMIN PANEL) ================= */
+    /* ================= MODALS ================= */
     .modal-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(0, 0, 0, 0.75);
+      background: rgba(0, 0, 0, 0.76);
       backdrop-filter: blur(5px);
       display: flex;
       align-items: center;
@@ -552,7 +481,7 @@
       background: var(--panel);
       border: 1px solid var(--border);
       border-radius: 16px;
-      max-width: 660px;
+      max-width: 670px;
       width: 100%;
       max-height: 88vh;
       display: flex;
@@ -562,7 +491,7 @@
     }
 
     .modal-header {
-      padding: 15px 20px;
+      padding: 14px 20px;
       border-bottom: 1px solid var(--border);
       display: flex;
       align-items: center;
@@ -576,12 +505,7 @@
       font-size: 0.9rem;
     }
 
-    .modal-body h3 {
-      color: #38bdf8;
-      margin: 14px 0 6px;
-      font-size: 0.98rem;
-    }
-
+    .modal-body h3 { color: #38bdf8; margin: 14px 0 6px; font-size: 0.98rem; }
     .modal-body h3:first-child { margin-top: 0; }
     .modal-body ul { padding-left: 20px; margin-bottom: 10px; }
     .modal-body li { margin-bottom: 6px; }
@@ -610,26 +534,9 @@
       gap: 10px;
     }
 
-    .code-pill {
-      font-family: monospace;
-      font-size: 1.05rem;
-      font-weight: 800;
-      color: #38bdf8;
-      letter-spacing: 0.05em;
-    }
-
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      margin-top: 12px;
-      font-size: 0.8rem;
-    }
-
-    th, td {
-      border-bottom: 1px solid var(--border);
-      padding: 8px 6px;
-      text-align: left;
-    }
+    .code-pill { font-family: monospace; font-size: 1.05rem; font-weight: 800; color: #38bdf8; }
+    table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 0.78rem; }
+    th, td { border-bottom: 1px solid var(--border); padding: 7px 5px; text-align: left; }
 
     @media (max-width: 900px) {
       main { grid-template-columns: 1fr; grid-template-rows: 1fr 1fr; }
@@ -639,11 +546,11 @@
 </head>
 <body>
 
-<!-- ================= LOGIN SCREEN ================= -->
+<!-- ================= LOGIN & 7-DAY FREE TRIAL GATE ================= -->
 <div id="authOverlay" class="auth-overlay">
   <div class="auth-card">
     <div class="auth-brand">
-      <svg width="54" height="54" viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg">
+      <svg width="52" height="52" viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg">
         <defs>
           <linearGradient id="loginLogoGrad" x1="0" y1="0" x2="1" y2="1">
             <stop offset="0%" stop-color="#38bdf8"/>
@@ -658,28 +565,45 @@
         <path d="M365 185 L425 256 L365 327" stroke="#c084fc" stroke-width="34" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
       </svg>
       <h1>Decoder</h1>
-      <p>Universal AI Code & Media to 4K Video Studio</p>
+      <p>Universal AI Code & Media to 4K MP4 Studio</p>
     </div>
 
     <div class="auth-tabs">
-      <button id="tabUserLogin" class="auth-tab active" onclick="switchAuthTab('user')">👤 User Login</button>
-      <button id="tabAdminLogin" class="auth-tab" onclick="switchAuthTab('admin')">👑 Admin Login</button>
+      <button id="tabUserLogin" class="auth-tab active" onclick="switchAuthTab('user')">🔑 User Login</button>
+      <button id="tabTrialLogin" class="auth-tab" onclick="switchAuthTab('trial')">🎁 7-Day Free Trial</button>
+      <button id="tabAdminLogin" class="auth-tab" onclick="switchAuthTab('admin')">👑 Admin</button>
     </div>
 
-    <!-- User Login Form -->
+    <!-- 1. Paid / Secret Code User Login -->
     <form id="userLoginForm" onsubmit="handleUserLogin(event)">
       <div class="form-group">
         <label>Mobile Number (User ID)</label>
         <input type="tel" id="userMobileInput" placeholder="e.g. 017XXXXXXXX" required />
       </div>
       <div class="form-group">
-        <label>Secret Code (Provided by Admin)</label>
-        <input type="text" id="userSecretInput" placeholder="e.g. DEC-LT-XXXX-XXXX" required style="text-transform:uppercase; font-family:monospace;" />
+        <label>Secret Code (Weekly / Monthly / Quarterly Plan)</label>
+        <input type="text" id="userSecretInput" placeholder="e.g. DEC-MO-XXXX-XXXX" required style="text-transform:uppercase; font-family:monospace;" />
       </div>
       <button type="submit" class="auth-submit">🔓 Unlock & Login</button>
     </form>
 
-    <!-- Admin Login Form -->
+    <!-- 2. New User Free 7-Day Trial Registration -->
+    <form id="trialLoginForm" class="hidden" onsubmit="handleFreeTrialStart(event)">
+      <div class="form-group">
+        <label>Your Name</label>
+        <input type="text" id="trialNameInput" placeholder="Enter your full name" required />
+      </div>
+      <div class="form-group">
+        <label>Mobile Number (Account ID)</label>
+        <input type="tel" id="trialMobileInput" placeholder="e.g. 017XXXXXXXX" required />
+      </div>
+      <p style="font-size:0.75rem; color:#94a3b8; margin-bottom:10px;">
+        Start a <strong>7-Day Free Trial</strong> immediately. After 7 days, get a Weekly, Monthly, or Quarterly Secret Code from Admin.
+      </p>
+      <button type="submit" class="auth-submit">🚀 Create Free Account (7 Days)</button>
+    </form>
+
+    <!-- 3. Admin Login -->
     <form id="adminLoginForm" class="hidden" onsubmit="handleAdminLogin(event)">
       <div class="form-group">
         <label>Admin Username</label>
@@ -696,7 +620,7 @@
   </div>
 </div>
 
-<!-- ================= MAIN APP HEADER ================= -->
+<!-- ================= HEADER ================= -->
 <header>
   <div class="brand">
     <svg width="32" height="32" viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg">
@@ -718,94 +642,66 @@
 
   <div class="mode-tabs">
     <button class="tab-btn active" data-mode="html" onclick="switchMode('html')">🌐 HTML / Canvas</button>
-    <button class="tab-btn" data-mode="media" onclick="switchMode('media')">🖼️ Image / PDF / Audio</button>
-    <button class="tab-btn" data-mode="python" onclick="switchMode('python')">🐍 Python (Colab)</button>
-    <button class="tab-btn" data-mode="ffmpeg" onclick="switchMode('ffmpeg')">🎞️ FFmpeg</button>
+    <button class="tab-btn" data-mode="python" onclick="switchMode('python')">🐍 Python (In-App)</button>
+    <button class="tab-btn" data-mode="ffmpeg" onclick="switchMode('ffmpeg')">🎞️ FFmpeg Code</button>
   </div>
 
   <div class="header-actions">
-    <span id="sessionUserBadge" class="badge">👤 Guest</span>
+    <span id="sessionUserBadge" class="badge">👤 User</span>
     <button id="adminPanelBtn" class="btn-admin hidden" onclick="openAdminModal()">👑 Admin Panel</button>
     <button id="themeToggleBtn" onclick="toggleTheme()">☀️ Light</button>
     <button onclick="openGuideModal()">📖 Guide</button>
     <button id="installAppBtn" class="btn-install hidden" onclick="installPWA()">📲 Install App</button>
-    <button onclick="logoutSession()" title="Logout">🚪</button>
+    <button class="btn-danger" onclick="logoutSession()">🚪 Log Out</button>
   </div>
 </header>
 
 <!-- ================= TOOLBAR ================= -->
 <div class="toolbar">
-  <!-- 1. HTML / Canvas Toolbar -->
+  <!-- 1. HTML / Canvas Controls -->
   <div class="tool-group" id="toolbar-html">
     <select id="resolutionSelect" onchange="applyResolutionPreset()" title="Export Resolution">
-      <option value="fit">Auto / Fit Screen</option>
-      <option value="1920x1080" selected>1080p Full HD (1920×1080)</option>
+      <option value="auto" selected>Auto (Code Resolution)</option>
+      <option value="1920x1080">1080p Full HD (1920×1080)</option>
       <option value="2560x1440">2K QHD (2560×1440)</option>
       <option value="3840x2160">4K UHD (3840×2160)</option>
-      <option value="1080x1920">9:16 Vertical (1080×1920)</option>
-      <option value="1440x2560">9:16 2K Vertical (1440×2560)</option>
       <option value="1080x1080">1:1 Square HD (1080×1080)</option>
+      <option value="1080x1920">9:16 Vertical (1080×1920)</option>
     </select>
     <select id="fpsSelect" title="Frame Rate">
-      <option value="30">30 FPS</option>
-      <option value="60" selected>60 FPS</option>
+      <option value="30" selected>30 FPS</option>
+      <option value="60">60 FPS</option>
     </select>
-    <label title="Duration in seconds (0 = manual stop)">
-      ⏱️ <input type="number" id="durationInput" value="6" min="0" max="300" /> sec
-    </label>
-    <label class="badge" style="cursor:pointer;" title="Attach Background Audio">
-      🎵 +Audio <input type="file" id="htmlAudioInput" accept="audio/*" class="hidden" onchange="handleHtmlAudioUpload(event)" />
-    </label>
-    <span id="htmlAudioBadge" class="badge hidden"></span>
-    <button class="btn-primary" onclick="openHtmlFullscreenPreview()">▶ Fullscreen Preview</button>
-    <button id="recordBtn" class="btn-success" onclick="toggleCanvasRecord()">⏺ Render & Download</button>
+    <span id="detectedDurBadge" class="badge" title="Automatically detected from code or audio">⏱️ Auto Duration</span>
+    <button class="btn-primary" onclick="runHtmlPreview()">▶ Run Code</button>
+    <button onclick="enterHtmlFullscreen()">⛶ Fullscreen</button>
+    <button id="recordBtn" class="btn-success" onclick="toggleSmartMp4Export()">⬇ Download MP4</button>
   </div>
 
-  <!-- 2. Media Studio Toolbar -->
-  <div class="tool-group hidden" id="toolbar-media">
-    <select id="mediaResolutionSelect">
-      <option value="1920x1080" selected>1080p Full HD (1920×1080)</option>
-      <option value="2560x1440">2K QHD (2560×1440)</option>
-      <option value="3840x2160">4K UHD (3840×2160)</option>
-      <option value="1080x1920">9:16 Vertical (1080×1920)</option>
-    </select>
-    <select id="transitionSelect">
-      <option value="kenburns" selected>Smooth Zoom (Ken Burns)</option>
-      <option value="fade">Crossfade</option>
-      <option value="none">None (Static)</option>
-    </select>
-    <label>Slide Sec: <input type="number" id="slideDurationInput" value="3" min="1" max="60" /></label>
-    <label style="font-size:0.78rem; cursor:pointer;">
-      <input type="checkbox" id="syncAudioDuration" checked /> Fit to Audio
-    </label>
-    <button class="btn-primary" onclick="startMediaPreview(false, true)">▶ Fullscreen Preview</button>
-    <button id="mediaRecordBtn" class="btn-success" onclick="startMediaPreview(true, false)">⏺ Render & Download</button>
-  </div>
-
-  <!-- 3. Python (Colab) Toolbar -->
+  <!-- 2. Python (Direct In-App Execution via Pyodide) Controls -->
   <div class="tool-group hidden" id="toolbar-python">
-    <span class="badge" id="pyLibBadge">Library: Auto</span>
-    <select id="manimQuality" onchange="processPythonCode()">
-      <option value="-ql">480p Fast</option>
-      <option value="-qm">720p HD</option>
-      <option value="-qh" selected>1080p Full HD</option>
-      <option value="-qk">4K UHD (2160p)</option>
+    <select id="pyResolutionSelect">
+      <option value="1280x720">720p HD</option>
+      <option value="1920x1080" selected>1080p Full HD</option>
+      <option value="2560x1440">2K QHD</option>
+      <option value="3840x2160">4K UHD</option>
     </select>
-    <button class="btn-warning" onclick="copyColabCode()">📋 Copy Colab Script</button>
-    <button class="btn-purple" onclick="downloadIpynb()">📓 Download .ipynb</button>
-    <button class="btn-primary" onclick="window.open('https://colab.research.google.com/#create=true', '_blank')">🚀 Open Google Colab</button>
+    <button id="runPyBtn" class="btn-primary" onclick="runPythonInApp(false)">▶ Run Python</button>
+    <button onclick="enterPyFullscreen()">⛶ Fullscreen</button>
+    <button id="exportPyMp4Btn" class="btn-success" onclick="runPythonInApp(true)">⬇ Render & Download MP4</button>
   </div>
 
-  <!-- 4. FFmpeg Toolbar -->
+  <!-- 3. FFmpeg Code Controls -->
   <div class="tool-group hidden" id="toolbar-ffmpeg">
-    <label>Output: <input type="text" id="ffmpegOutName" value="decoder_output.mp4" oninput="processFfmpegCode()" /></label>
+    <label>Output Name: <input type="text" id="ffmpegOutName" value="decoder_video.mp4" oninput="processFfmpegCode()" /></label>
     <select id="ffmpegOsFormat" onchange="processFfmpegCode()">
       <option value="single">Single Line</option>
-      <option value="bash">Linux / Mac (\)</option>
-      <option value="ps">PowerShell (`)</option>
+      <option value="bash">Linux / Mac / Termux (\)</option>
+      <option value="ps">Windows PowerShell (`)</option>
     </select>
     <button class="btn-success" onclick="copyFfmpegCode()">📋 Copy Command</button>
     <button class="btn-primary" onclick="downloadBatFile()">🪟 Download .bat</button>
+    <button class="btn-purple" onclick="downloadShFile()">🐧 Download .sh</button>
   </div>
 
   <div class="tool-group">
@@ -818,124 +714,93 @@
 
 <!-- ================= MAIN SPLIT WORKSPACE ================= -->
 <main>
-  <!-- Left Pane -->
+  <!-- Left Pane: Code Editor + Connected Media Asset Injector -->
   <section class="pane left-pane">
-    <div id="left-code-view" class="panel-view active">
-      <div class="pane-header">
-        <span>📝 AI Code Editor (ChatGPT, Gemini, Claude, DeepSeek, Grok, etc.)</span>
-        <div class="pane-actions">
-          <button onclick="loadSample('html')">HTML Sample</button>
-          <button onclick="loadSample('manim')">Manim Sample</button>
-          <button onclick="loadSample('ffmpeg')">FFmpeg Sample</button>
-          <button onclick="clearEditor()">Clear</button>
-        </div>
-      </div>
-      <textarea id="codeEditor" spellcheck="false" placeholder="Paste animation code from any AI (ChatGPT, Gemini, Claude, DeepSeek, Grok)..."></textarea>
-    </div>
-
-    <div id="left-media-view" class="panel-view">
-      <div class="pane-header">
-        <span>📂 Upload Images, PDF Pages & Audio</span>
-        <div class="pane-actions">
-          <button onclick="clearMediaFiles()">Clear All</button>
-        </div>
-      </div>
-      <div class="media-workspace">
-        <div class="upload-box" onclick="document.getElementById('mediaFilesInput').click()">
-          <div style="font-size:1.6rem; margin-bottom:6px;">🖼️ 📄</div>
-          <strong>Click to Upload Images or PDF File</strong>
-          <p style="font-size:0.78rem; color:var(--muted); margin-top:4px;">Supports PNG, JPG, WEBP or multi-page PDF documents</p>
-          <input type="file" id="mediaFilesInput" accept="image/*,.pdf" multiple class="hidden" onchange="handleMediaFilesUpload(event)" />
-        </div>
-
-        <div class="audio-bar">
-          <div>
-            <strong>🎵 Background Audio:</strong>
-            <span id="mediaAudioName" style="color:var(--muted);">No audio selected</span>
-          </div>
-          <div style="display:flex; gap:6px;">
-            <button onclick="document.getElementById('mediaAudioInput').click()">Choose Audio</button>
-            <button id="removeMediaAudioBtn" class="hidden" onclick="removeMediaAudio()">✕</button>
-            <input type="file" id="mediaAudioInput" accept="audio/*" class="hidden" onchange="handleMediaAudioUpload(event)" />
-          </div>
-        </div>
-
-        <div id="mediaSlidesGrid" class="media-grid"></div>
+    <div class="pane-header">
+      <span>📝 AI Code Editor (HTML/JS, Python, or FFmpeg)</span>
+      <div class="pane-actions">
+        <button onclick="loadSample('html')">HTML Sample</button>
+        <button onclick="loadSample('manim')">Manim Sample</button>
+        <button onclick="loadSample('ffmpeg')">FFmpeg Sample</button>
+        <button onclick="clearEditor()">Clear</button>
       </div>
     </div>
+
+    <!-- Connected Media Injector Bar (Binds Images, PDF & Audio directly into the Code!) -->
+    <div class="asset-strip">
+      <div style="display:flex; gap:5px; flex-wrap:wrap;">
+        <button style="padding:3px 8px; font-size:0.74rem;" onclick="document.getElementById('attachAudioInput').click()">🎵 +Audio</button>
+        <button style="padding:3px 8px; font-size:0.74rem;" onclick="document.getElementById('attachImagesInput').click()">🖼️ +Images / PDF</button>
+        <input type="file" id="attachAudioInput" accept="audio/*" class="hidden" onchange="handleAttachAudio(event)" />
+        <input type="file" id="attachImagesInput" accept="image/*,.pdf" multiple class="hidden" onchange="handleAttachImagesOrPdf(event)" />
+      </div>
+      <div class="asset-chips" id="attachedAssetsList">
+        <span style="color:var(--muted);">No external files attached</span>
+      </div>
+    </div>
+
+    <textarea id="codeEditor" spellcheck="false" placeholder="Paste your HTML/Canvas, Python (Manim/Matplotlib/PIL), or FFmpeg code here..."></textarea>
   </section>
 
   <!-- Right Pane 1: HTML Live Preview -->
   <section class="pane panel-view active" id="panel-html">
     <div class="pane-header">
-      <span>👁️ Live Canvas Preview</span>
+      <span>👁️ Live Interactive Preview</span>
       <div style="display:flex; gap:6px; align-items:center;">
-        <button style="padding:2px 8px; font-size:0.72rem;" onclick="openHtmlFullscreenPreview()">⛶ Fullscreen</button>
+        <button style="padding:2px 8px; font-size:0.72rem;" onclick="enterHtmlFullscreen()">⛶ Fullscreen</button>
         <span id="timerBadge" class="badge">Ready</span>
       </div>
     </div>
     <div class="preview-container" id="htmlPreviewContainer">
       <button id="exitHtmlFsBtn" class="exit-fs-btn hidden" onclick="exitAllFullscreen()">✕ Exit Fullscreen</button>
-      <iframe id="previewFrame" sandbox="allow-scripts allow-same-origin"></iframe>
+      <iframe id="previewFrame" sandbox="allow-scripts allow-same-origin allow-downloads allow-modals allow-popups allow-forms"></iframe>
     </div>
   </section>
 
-  <!-- Right Pane 2: Media Studio Preview -->
-  <section class="pane panel-view" id="panel-media">
-    <div class="pane-header">
-      <span>🎬 Slideshow & PDF Video Preview</span>
-      <div style="display:flex; gap:6px; align-items:center;">
-        <button style="padding:2px 8px; font-size:0.72rem;" onclick="startMediaPreview(false, true)">⛶ Fullscreen</button>
-        <span id="mediaTimerBadge" class="badge">0 Slides</span>
-      </div>
-    </div>
-    <div class="preview-container" id="mediaPreviewContainer">
-      <button id="exitMediaFsBtn" class="exit-fs-btn hidden" onclick="exitAllFullscreen()">✕ Exit Fullscreen</button>
-      <canvas id="mediaPreviewCanvas" width="1920" height="1080"></canvas>
-    </div>
-  </section>
-
-  <!-- Right Pane 3: Python -> Colab -->
+  <!-- Right Pane 2: Python In-App Renderer -->
   <section class="pane panel-view" id="panel-python">
     <div class="pane-header">
-      <span>🐍 Google Colab Ready Script (Auto-Install + Render + Download)</span>
-      <span id="detectedSceneBadge" class="badge">Scene: Auto</span>
+      <span>🐍 In-App Python Video Engine (No Colab Needed)</span>
+      <span id="pyStatusBadge" class="badge">Engine Ready</span>
     </div>
-    <div class="info-banner">
-      Copy this script → Open Google Colab → Paste & click Play (▶). Your video renders in the cloud and downloads automatically.
+    <div class="info-banner" id="pyLogBanner">
+      Paste Python animation code (Manim Scene, Matplotlib, or PIL/NumPy) and click <b>Run Python</b> or <b>Render & Download MP4</b>.
     </div>
-    <textarea id="colabOutput" readonly spellcheck="false"></textarea>
+    <div class="preview-container" id="pyPreviewContainer">
+      <button id="exitPyFsBtn" class="exit-fs-btn hidden" onclick="exitAllFullscreen()">✕ Exit Fullscreen</button>
+      <canvas id="pyPreviewCanvas" width="1920" height="1080"></canvas>
+    </div>
   </section>
 
-  <!-- Right Pane 4: FFmpeg -->
+  <!-- Right Pane 3: FFmpeg Command Formatter -->
   <section class="pane panel-view" id="panel-ffmpeg">
     <div class="pane-header">
-      <span>🎞️ Optimized FFmpeg Command</span>
-      <span class="badge">Terminal Ready</span>
+      <span>🎞️ Ready-to-Run FFmpeg Terminal Command</span>
+      <span class="badge">Terminal / CMD / Termux</span>
     </div>
     <div class="info-banner">
-      Paste this command inside your terminal in the media folder, or download the Windows <b>.bat</b> file and double-click it.
+      Paste any AI-generated FFmpeg command on the left. Decoder cleans line breaks, ensures H.264 MP4 compatibility, and builds a 1-click <b>.bat</b> or <b>.sh</b> script.
     </div>
     <textarea id="ffmpegOutput" readonly spellcheck="false"></textarea>
   </section>
 </main>
 
 <div class="status-bar">
-  <span class="status-msg" id="statusText">Decoder Ready — Supports All AI Models & 4K Export.</span>
-  <span id="pwaStatusBadge">Decoder Studio v4.0</span>
+  <span class="status-msg" id="statusText">Decoder Ready — Supports HTML, In-App Python & FFmpeg.</span>
+  <span id="pwaStatusBadge">Decoder v5.0</span>
 </div>
 
 <!-- ================= ADMIN PANEL MODAL ================= -->
 <div id="adminModal" class="modal-backdrop hidden">
   <div class="modal-card">
     <div class="modal-header">
-      <strong style="font-size:1.05rem;">👑 Admin Control Panel — Secret Code Generator</strong>
+      <strong style="font-size:1.05rem;">👑 Admin Control Panel — Subscription Code Generator</strong>
       <button onclick="closeAdminModal()">✕</button>
     </div>
     <div class="modal-body">
-      <h3>Generate Secret Code for New User</h3>
-      <p style="font-size:0.82rem; color:var(--muted); margin-bottom:12px;">
-        Enter the user's Mobile Number. The generated code is cryptographically locked to their mobile number and works on any device without a server.
+      <h3>Generate Secret Code for User</h3>
+      <p style="font-size:0.8rem; color:var(--muted); margin-bottom:12px;">
+        Enter the user's Mobile Number and select their plan (Weekly, Monthly, Quarterly, or Lifetime). The code is locked to their mobile number.
       </p>
 
       <div style="display:grid; grid-template-columns: 1fr 1fr; gap:10px;">
@@ -944,41 +809,40 @@
           <input type="tel" id="genUserMobile" placeholder="e.g. 01712345678" />
         </div>
         <div class="form-group">
-          <label>Access Validity</label>
+          <label>Subscription Plan</label>
           <select id="genValidityDays">
-            <option value="0" selected>Lifetime Access</option>
-            <option value="7">7 Days Trial</option>
-            <option value="30">30 Days (1 Month)</option>
-            <option value="90">90 Days (3 Months)</option>
-            <option value="365">365 Days (1 Year)</option>
+            <option value="7">Weekly Plan (7 Days)</option>
+            <option value="30" selected>Monthly Plan (30 Days)</option>
+            <option value="90">Quarterly Plan (90 Days)</option>
+            <option value="0">Lifetime Plan</option>
           </select>
         </div>
       </div>
 
       <button class="btn-primary" style="width:100%; justify-content:center; padding:9px;" onclick="adminGenerateCode()">
-        🔑 Generate User Secret Code
+        🔑 Generate Secret Code
       </button>
 
       <div id="generatedResultBox" class="generated-box hidden">
         <div>
-          <div style="font-size:0.75rem; color:var(--muted);">Secret Code for <strong id="resMobileLabel"></strong>:</div>
+          <div style="font-size:0.75rem; color:var(--muted);">Code for <strong id="resMobileLabel"></strong> (<span id="resPlanLabel"></span>):</div>
           <div class="code-pill" id="resCodeLabel"></div>
         </div>
         <div style="display:flex; gap:6px;">
           <button class="btn-success" onclick="copyGeneratedCodeOnly()">📋 Copy Code</button>
-          <button class="btn-purple" onclick="copyFullInviteMessage()">📤 Copy Invite Msg</button>
+          <button class="btn-purple" onclick="copyFullInviteMessage()">📤 Copy Invite</button>
         </div>
       </div>
 
       <h3>Recent Generated Codes</h3>
-      <div style="max-height:160px; overflow-y:auto;">
+      <div style="max-height:150px; overflow-y:auto;">
         <table>
           <thead>
             <tr>
               <th>Mobile ID</th>
               <th>Secret Code</th>
-              <th>Validity</th>
-              <th>Action</th>
+              <th>Plan</th>
+              <th>Copy</th>
             </tr>
           </thead>
           <tbody id="adminHistoryTable"></tbody>
@@ -1006,31 +870,26 @@
       <button onclick="closeGuideModal()">✕</button>
     </div>
     <div class="modal-body">
-      <h3>১. লগইন ও অ্যাক্সেস নিয়ম</h3>
+      <h3>১. লগইন ও সাবস্ক্রিপশন নিয়ম</h3>
       <ul>
-        <li><strong>নতুন ইউজার:</strong> লগইন করতে আপনার <strong>মোবাইল নাম্বার (User ID)</strong> এবং অ্যাডমিনের দেওয়া <strong>Secret Code</strong> ব্যবহার করুন।</li>
-        <li><strong>অ্যাডমিন:</strong> Admin Login ট্যাব থেকে লগইন করে হেডারের <strong>👑 Admin Panel</strong> বাটনে ক্লিক করলে নতুন ইউজারদের মোবাইল নাম্বার দিয়ে সিক্রেট কোড তৈরি করতে পারবেন।</li>
+        <li><strong>ফ্রি ট্রায়াল:</strong> নতুন ইউজাররা <strong>Free 7-Day Trial</strong> ট্যাবে মোবাইল নাম্বার দিয়ে ৭ দিন ফ্রিতে ব্যবহার করতে পারবেন।</li>
+        <li><strong>পেইড প্ল্যান:</strong> ৭ দিন পর চালাতে অ্যাডমিনের কাছ থেকে <strong>Weekly, Monthly বা Quarterly</strong> সিক্রেট কোড নিয়ে লগইন করতে হবে।</li>
       </ul>
 
-      <h3>২. যেকোনো AI কোড থেকে ভিডিও (1080p / 2K / 4K)</h3>
+      <h3>২. যেকোনো AI কোড থেকে সরাসরি MP4 ভিডিও ডাউনলোড</h3>
       <ul>
-        <li><strong>ChatGPT, Gemini, Claude, DeepSeek বা Grok</strong>—যেকোনো AI-এর দেওয়া HTML/Canvas অ্যানিমেশন কোড বাম পাশের এডিটরে পেস্ট করুন।</li>
-        <li><strong>▶ Fullscreen Preview</strong> বাটনে ক্লিক করলে ভিডিওটি সরাসরি ফুল-স্ক্রিনে দেখা যাবে।</li>
-        <li>ওপরের মেনু থেকে <strong>1080p, 2K বা 4K</strong> সিলেক্ট করে <strong>⏺ Render & Download</strong> চাপলেই ভিডিও ডাউনলোড হয়ে যাবে।</li>
+        <li>ChatGPT, Gemini, Claude বা DeepSeek-এর দেওয়া <strong>HTML/Canvas</strong> কোড বাম পাশে পেস্ট করুন।</li>
+        <li>কোডের সাথে কোনো অডিও বা ছবি (`31784.jpg`, `video_audio.mp3` ইত্যাদি) যুক্ত করতে চাইলে এডিটরের ওপরে থাকা <strong>🎵 +Audio</strong> এবং <strong>🖼️ +Images / PDF</strong> বাটনে ক্লিক করে ফাইলগুলো দিন—অ্যাপ অটোমেটিক কোডের ভেতর সেগুলো বসিয়ে নেবে।</li>
+        <li><strong>⛶ Fullscreen</strong> চাপলে আপনার লোড করা ছবি বা অডিও মুছবে না।</li>
+        <li><strong>⬇ Download MP4</strong> বাটনে চাপলেই কোডের নির্ধারিত সময় অনুযায়ী পুরো ভিডিও `.mp4` আকারে ডাউনলোড হবে।</li>
       </ul>
 
-      <h3>৩. ছবি, PDF ও অডিও দিয়ে ভিডিও তৈরি</h3>
+      <h3>৩. সরাসরি অ্যাপেই Python কোড চালানো</h3>
       <ul>
-        <li><strong>Image / PDF / Audio</strong> ট্যাবে গিয়ে একাধিক ছবি বা যেকোনো <strong>PDF ফাইল</strong> আপলোড করুন এবং অডিও যুক্ত করে ফুল-স্ক্রিন প্রিভিউ ও ভিডিও রেন্ডার করুন।</li>
-      </ul>
-
-      <h3>৪. Python (Manim / MoviePy) ও FFmpeg কোড</h3>
-      <ul>
-        <li>যেকোনো AI থেকে পাওয়া Python কোড পেস্ট করলে তা অটোমেটিক <strong>Google Colab</strong>-এর উপযোগী হয়ে যাবে—কপি করে Colab-এ চালালেই ভিডিও ডাউনলোড হবে।</li>
+        <li><strong>Python (In-App)</strong> ট্যাবে গিয়ে Python বা Manim কোড পেস্ট করে <strong>▶ Run Python</strong> বা <strong>⬇ Render & Download MP4</strong> চাপুন—Google Colab ছাড়াই সরাসরি অ্যাপের ভেতরে ভিডিও তৈরি হয়ে যাবে।</li>
       </ul>
     </div>
     <div class="modal-footer">
-      <button class="btn-purple" onclick="downloadDecoderIcons()">🎨 Download icon-192.png & icon-512.png</button>
       <button class="btn-primary" onclick="closeGuideModal()">বুঝেছি, শুরু করুন ✓</button>
     </div>
   </div>
@@ -1041,21 +900,17 @@
     pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
   }
 
-  // ================= CRYPTOGRAPHIC ACCESS CONTROL (OFFLINE & CROSS-DEVICE) =================
-  // নোট: আপনি চাইলে নিচের সিক্রেট কী-এর লেখাটি পরিবর্তন করে নিজের মতো গোপন রাখতে পারেন
+  // ================= AUTHENTICATION, 7-DAY FREE TRIAL & SUBSCRIPTION PLANS =================
   const MASTER_SIGNING_KEY = "DECODER_STUDIO_MASTER_KEY_2026_#99X";
   const DEFAULT_ADMIN_USER = "admin";
   const DEFAULT_ADMIN_PASS = "admin2026";
 
   function normalizeMobile(raw) {
     let digits = String(raw || '').replace(/\D/g, '');
-    if (digits.startsWith('880') && digits.length === 13) {
-      digits = '0' + digits.slice(3);
-    }
+    if (digits.startsWith('880') && digits.length === 13) digits = '0' + digits.slice(3);
     return digits;
   }
 
-  // Deterministic 64-bit mixing hash (works on file://, http://, and https://)
   function computeSignature(mobile, tag) {
     const payload = `${MASTER_SIGNING_KEY}::${mobile}::${tag}`;
     let h1 = 0xdeadbeef ^ payload.length;
@@ -1067,10 +922,9 @@
     }
     h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
     h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
-
-    const part1 = (h1 >>> 0).toString(36).toUpperCase().padStart(4, '0').slice(0, 4);
-    const part2 = (h2 >>> 0).toString(36).toUpperCase().padStart(4, '0').slice(0, 4);
-    return `${part1}-${part2}`;
+    const p1 = (h1 >>> 0).toString(36).toUpperCase().padStart(4, '0').slice(0, 4);
+    const p2 = (h2 >>> 0).toString(36).toUpperCase().padStart(4, '0').slice(0, 4);
+    return `${p1}-${p2}`;
   }
 
   function generateUserSecretCode(mobileInput, validityDays) {
@@ -1080,15 +934,13 @@
       const expDay = Math.floor(Date.now() / 86400000) + parseInt(validityDays, 10);
       tag = expDay.toString(36).toUpperCase();
     }
-    const sig = computeSignature(mobile, tag);
-    return `DEC-${tag}-${sig}`;
+    return `DEC-${tag}-${computeSignature(mobile, tag)}`;
   }
 
   function verifyUserSecretCode(mobileInput, codeInput) {
     const mobile = normalizeMobile(mobileInput);
-    if (mobile.length < 8) {
-      return { valid: false, reason: 'Please enter a valid mobile number.' };
-    }
+    if (mobile.length < 8) return { valid: false, reason: 'Please enter a valid mobile number.' };
+
     const cleanCode = String(codeInput || '').trim().toUpperCase();
     const parts = cleanCode.split('-');
     if (parts.length !== 4 || parts[0] !== 'DEC') {
@@ -1097,27 +949,29 @@
     const tag = parts[1];
     const providedSig = `${parts[2]}-${parts[3]}`;
 
+    let daysLeft = 'Lifetime';
     if (tag !== 'LT') {
       const expDay = parseInt(tag, 36);
       const today = Math.floor(Date.now() / 86400000);
       if (isNaN(expDay) || today > expDay) {
-        return { valid: false, reason: 'This Secret Code has expired! Contact Admin.' };
+        return { valid: false, reason: 'Subscription expired! Get a new Weekly/Monthly/Quarterly code from Admin.' };
       }
+      daysLeft = `${expDay - today}d left`;
     }
 
-    const expectedSig = computeSignature(mobile, tag);
-    if (providedSig !== expectedSig) {
+    if (providedSig !== computeSignature(mobile, tag)) {
       return { valid: false, reason: 'Secret Code does not match this Mobile Number!' };
     }
-
-    return { valid: true };
+    return { valid: true, daysLeft };
   }
 
-  // ================= AUTHENTICATION UI LOGIC =================
   function switchAuthTab(tab) {
     document.getElementById('tabUserLogin').classList.toggle('active', tab === 'user');
+    document.getElementById('tabTrialLogin').classList.toggle('active', tab === 'trial');
     document.getElementById('tabAdminLogin').classList.toggle('active', tab === 'admin');
+
     document.getElementById('userLoginForm').classList.toggle('hidden', tab !== 'user');
+    document.getElementById('trialLoginForm').classList.toggle('hidden', tab !== 'trial');
     document.getElementById('adminLoginForm').classList.toggle('hidden', tab !== 'admin');
     document.getElementById('authErrorMsg').textContent = '';
   }
@@ -1127,14 +981,39 @@
     const mobile = document.getElementById('userMobileInput').value;
     const code = document.getElementById('userSecretInput').value;
     const check = verifyUserSecretCode(mobile, code);
-
     if (!check.valid) {
       document.getElementById('authErrorMsg').textContent = '❌ ' + check.reason;
       return;
     }
+    const session = { role: 'user', id: normalizeMobile(mobile), code: code.trim().toUpperCase() };
+    localStorage.setItem('decoder_auth_session', JSON.stringify(session));
+    applySessionState(session);
+  }
 
-    const normMobile = normalizeMobile(mobile);
-    const session = { role: 'user', id: normMobile, code: code.trim().toUpperCase() };
+  function handleFreeTrialStart(e) {
+    e.preventDefault();
+    const name = document.getElementById('trialNameInput').value.trim();
+    const mobile = normalizeMobile(document.getElementById('trialMobileInput').value);
+    if (mobile.length < 8) {
+      document.getElementById('authErrorMsg').textContent = '❌ Enter a valid mobile number.';
+      return;
+    }
+
+    const trials = JSON.parse(localStorage.getItem('decoder_trial_records') || '{}');
+    const now = Date.now();
+    const sevenDaysMs = 7 * 86400000;
+
+    if (trials[mobile]) {
+      if (now > trials[mobile].expiresAt) {
+        document.getElementById('authErrorMsg').textContent = '⚠️ Your 7-Day Free Trial has ended! Please login with an Admin Secret Code.';
+        return;
+      }
+    } else {
+      trials[mobile] = { name, startedAt: now, expiresAt: now + sevenDaysMs };
+      localStorage.setItem('decoder_trial_records', JSON.stringify(trials));
+    }
+
+    const session = { role: 'trial', id: mobile, name, expiresAt: trials[mobile].expiresAt };
     localStorage.setItem('decoder_auth_session', JSON.stringify(session));
     applySessionState(session);
   }
@@ -1143,9 +1022,8 @@
     e.preventDefault();
     const user = document.getElementById('adminUserInput').value.trim();
     const pass = document.getElementById('adminPassInput').value;
-    const savedAdminPass = localStorage.getItem('decoder_admin_password') || DEFAULT_ADMIN_PASS;
-
-    if (user === DEFAULT_ADMIN_USER && pass === savedAdminPass) {
+    const savedPass = localStorage.getItem('decoder_admin_password') || DEFAULT_ADMIN_PASS;
+    if (user === DEFAULT_ADMIN_USER && pass === savedPass) {
       const session = { role: 'admin', id: 'Admin' };
       localStorage.setItem('decoder_auth_session', JSON.stringify(session));
       applySessionState(session);
@@ -1160,8 +1038,21 @@
       return;
     }
 
-    // Re-verify user code on reload in case time-limited code expired
-    if (session.role === 'user') {
+    const badge = document.getElementById('sessionUserBadge');
+    const adminBtn = document.getElementById('adminPanelBtn');
+
+    if (session.role === 'trial') {
+      const msLeft = session.expiresAt - Date.now();
+      if (msLeft <= 0) {
+        localStorage.removeItem('decoder_auth_session');
+        document.getElementById('authOverlay').classList.remove('hidden');
+        document.getElementById('authErrorMsg').textContent = '⚠️ 7-Day Free Trial expired! Enter a Secret Code from Admin.';
+        return;
+      }
+      const daysLeft = Math.ceil(msLeft / 86400000);
+      badge.textContent = `🎁 Trial (${daysLeft}d left)`;
+      adminBtn.classList.add('hidden');
+    } else if (session.role === 'user') {
       const check = verifyUserSecretCode(session.id, session.code);
       if (!check.valid) {
         localStorage.removeItem('decoder_auth_session');
@@ -1169,24 +1060,15 @@
         document.getElementById('authErrorMsg').textContent = '⚠️ ' + check.reason;
         return;
       }
+      badge.textContent = `👤 ${session.id} (${check.daysLeft})`;
+      adminBtn.classList.add('hidden');
+    } else if (session.role === 'admin') {
+      badge.textContent = '👑 Admin';
+      adminBtn.classList.remove('hidden');
     }
 
     document.getElementById('authOverlay').classList.add('hidden');
-    const badge = document.getElementById('sessionUserBadge');
-    const adminBtn = document.getElementById('adminPanelBtn');
-
-    if (session.role === 'admin') {
-      badge.textContent = '👑 Admin';
-      adminBtn.classList.remove('hidden');
-    } else {
-      badge.textContent = `👤 ${session.id}`;
-      adminBtn.classList.add('hidden');
-    }
-
-    // Show Bengali Guide ONLY on first login
-    if (!localStorage.getItem('decoder_guide_seen')) {
-      openGuideModal();
-    }
+    if (!localStorage.getItem('decoder_guide_seen')) openGuideModal();
   }
 
   function logoutSession() {
@@ -1195,36 +1077,24 @@
     document.getElementById('authErrorMsg').textContent = '';
   }
 
-  // ================= ADMIN PANEL FUNCTIONS =================
+  // ================= ADMIN PANEL =================
   let lastGeneratedEntry = null;
-
-  function openAdminModal() {
-    renderAdminHistory();
-    document.getElementById('adminModal').classList.remove('hidden');
-  }
-
-  function closeAdminModal() {
-    document.getElementById('adminModal').classList.add('hidden');
-  }
+  function openAdminModal() { renderAdminHistory(); document.getElementById('adminModal').classList.remove('hidden'); }
+  function closeAdminModal() { document.getElementById('adminModal').classList.add('hidden'); }
 
   function adminGenerateCode() {
-    const rawMobile = document.getElementById('genUserMobile').value;
-    const mobile = normalizeMobile(rawMobile);
-    if (mobile.length < 8) {
-      alert('Please enter a valid mobile number (at least 8 digits).');
-      return;
-    }
+    const mobile = normalizeMobile(document.getElementById('genUserMobile').value);
+    if (mobile.length < 8) { alert('Enter a valid mobile number.'); return; }
     const days = parseInt(document.getElementById('genValidityDays').value, 10);
+    const planNames = { 7: 'Weekly (7d)', 30: 'Monthly (30d)', 90: 'Quarterly (90d)', 0: 'Lifetime' };
     const code = generateUserSecretCode(mobile, days);
-    const validityLabel = days === 0 ? 'Lifetime' : `${days} Days`;
 
-    lastGeneratedEntry = { mobile, code, validity: validityLabel, date: new Date().toLocaleDateString() };
-
+    lastGeneratedEntry = { mobile, code, plan: planNames[days] || `${days}d` };
     document.getElementById('resMobileLabel').textContent = mobile;
+    document.getElementById('resPlanLabel').textContent = lastGeneratedEntry.plan;
     document.getElementById('resCodeLabel').textContent = code;
     document.getElementById('generatedResultBox').classList.remove('hidden');
 
-    // Save to Admin local log
     const history = JSON.parse(localStorage.getItem('decoder_admin_codes') || '[]');
     history.unshift(lastGeneratedEntry);
     localStorage.setItem('decoder_admin_codes', JSON.stringify(history.slice(0, 30)));
@@ -1232,95 +1102,174 @@
   }
 
   function copyGeneratedCodeOnly() {
-    if (!lastGeneratedEntry) return;
-    navigator.clipboard.writeText(lastGeneratedEntry.code);
-    statusText.textContent = `📋 Copied Secret Code: ${lastGeneratedEntry.code}`;
+    if (lastGeneratedEntry) navigator.clipboard.writeText(lastGeneratedEntry.code);
+    statusText.textContent = '📋 Secret code copied!';
   }
 
   function copyFullInviteMessage() {
     if (!lastGeneratedEntry) return;
-    const msg = `🎬 Decoder 4K Video Studio Access\n\nApp Link: ${window.location.href}\nUser ID (Mobile): ${lastGeneratedEntry.mobile}\nSecret Code: ${lastGeneratedEntry.code}\nValidity: ${lastGeneratedEntry.validity}`;
+    const msg = `🎬 Decoder 4K Studio Access\nLink: ${window.location.href}\nMobile ID: ${lastGeneratedEntry.mobile}\nSecret Code: ${lastGeneratedEntry.code}\nPlan: ${lastGeneratedEntry.plan}`;
     navigator.clipboard.writeText(msg);
-    statusText.textContent = '📤 Full login invite message copied!';
+    statusText.textContent = '📤 Invite message copied!';
   }
 
   function renderAdminHistory() {
-    const tbody = document.getElementById('adminHistoryTable');
     const history = JSON.parse(localStorage.getItem('decoder_admin_codes') || '[]');
-    tbody.innerHTML = history.map(item => `
+    document.getElementById('adminHistoryTable').innerHTML = history.map(item => `
       <tr>
         <td>${item.mobile}</td>
         <td style="font-family:monospace; color:#38bdf8; font-weight:700;">${item.code}</td>
-        <td>${item.validity}</td>
-        <td><button style="padding:2px 7px; font-size:0.72rem;" onclick="navigator.clipboard.writeText('${item.code}')">Copy</button></td>
+        <td>${item.plan}</td>
+        <td><button style="padding:2px 6px; font-size:0.7rem;" onclick="navigator.clipboard.writeText('${item.code}')">Copy</button></td>
       </tr>
     `).join('');
   }
 
   function updateAdminPassword() {
-    const newPass = document.getElementById('newAdminPassInput').value.trim();
-    if (newPass.length < 4) {
-      alert('Password must be at least 4 characters.');
-      return;
-    }
-    localStorage.setItem('decoder_admin_password', newPass);
+    const p = document.getElementById('newAdminPassInput').value.trim();
+    if (p.length < 4) { alert('Minimum 4 characters.'); return; }
+    localStorage.setItem('decoder_admin_password', p);
     document.getElementById('newAdminPassInput').value = '';
-    alert('✅ Admin password updated successfully!');
+    alert('✅ Admin password updated!');
   }
 
-  // ================= FULLSCREEN PREVIEW ENGINE =================
-  function enterContainerFullscreen(containerId, exitBtnId) {
-    const container = document.getElementById(containerId);
-    const exitBtn = document.getElementById(exitBtnId);
-    container.classList.add('is-fullscreen');
-    exitBtn.classList.remove('hidden');
+  // ================= CONNECTED MEDIA ASSETS (AUDIO / IMAGES / PDF) =================
+  let attachedAudio = null; // { name, blobUrl, duration }
+  let attachedFilesMap = {}; // filename -> blobUrl (used to auto-inject into HTML/Python code!)
 
-    if (container.requestFullscreen) {
-      container.requestFullscreen().catch(() => {});
-    } else if (container.webkitRequestFullscreen) {
-      container.webkitRequestFullscreen();
+  function handleAttachAudio(e) {
+    const file = e.target.files[0];
+    if (!file) return;
+    const blobUrl = URL.createObjectURL(file);
+    const tempAudio = new Audio(blobUrl);
+    tempAudio.onloadedmetadata = () => {
+      attachedAudio = { name: file.name, blobUrl, duration: tempAudio.duration };
+      attachedFilesMap[file.name] = blobUrl;
+      renderAttachedChips();
+      updateAutoDurationBadge();
+      if (currentMode === 'html') runHtmlPreview();
+      statusText.textContent = `🎵 Audio bound to project: ${file.name} (${tempAudio.duration.toFixed(1)}s)`;
+    };
+  }
+
+  async function handleAttachImagesOrPdf(e) {
+    const files = Array.from(e.target.files);
+    if (!files.length) return;
+    statusText.textContent = '⏳ Binding uploaded files to code...';
+
+    for (const file of files) {
+      if (file.type === 'application/pdf' || file.name.toLowerCase().endsWith('.pdf')) {
+        if (window.pdfjsLib) {
+          const buf = await file.arrayBuffer();
+          const pdf = await pdfjsLib.getDocument({ data: buf }).promise;
+          for (let p = 1; p <= pdf.numPages; p++) {
+            const page = await pdf.getPage(p);
+            const vp = page.getViewport({ scale: 2.0 });
+            const c = document.createElement('canvas');
+            c.width = vp.width; c.height = vp.height;
+            await page.render({ canvasContext: c.getContext('2d'), viewport: vp }).promise;
+            const pageName = `page_${p}.png`;
+            attachedFilesMap[pageName] = c.toDataURL('image/png');
+          }
+        }
+      } else {
+        attachedFilesMap[file.name] = URL.createObjectURL(file);
+      }
     }
+
+    renderAttachedChips();
+    if (currentMode === 'html') runHtmlPreview();
+    statusText.textContent = `✅ Attached ${Object.keys(attachedFilesMap).length} file(s) directly to your code!`;
+    e.target.value = '';
+  }
+
+  function renderAttachedChips() {
+    const container = document.getElementById('attachedAssetsList');
+    const names = Object.keys(attachedFilesMap);
+    if (!names.length) {
+      container.innerHTML = '<span style="color:var(--muted);">No external files attached</span>';
+      return;
+    }
+    container.innerHTML = names.map(name => `
+      <span class="chip">
+        📎 ${name.slice(0, 18)}
+        <span style="cursor:pointer; color:#ef4444; font-weight:bold;" onclick="removeAttachedFile('${name}')">✕</span>
+      </span>
+    `).join('');
+  }
+
+  function removeAttachedFile(name) {
+    delete attachedFilesMap[name];
+    if (attachedAudio && attachedAudio.name === name) attachedAudio = null;
+    renderAttachedChips();
+    updateAutoDurationBadge();
+    if (currentMode === 'html') runHtmlPreview();
+  }
+
+  // ================= AUTO-DURATION DETECTION FROM CODE OR AUDIO =================
+  function detectProjectDuration(code) {
+    // 1. Check common JS/Python duration constants in the user's code (e.g., TOTAL_DURATION = 147.096)
+    const patterns = [
+      /TOTAL_DURATION\s*=\s*([0-9]+(?:\.[0-9]+)?)/i,
+      /totalDuration\s*=\s*([0-9]+(?:\.[0-9]+)?)/i,
+      /VIDEO_DURATION\s*=\s*([0-9]+(?:\.[0-9]+)?)/i,
+      /duration\s*[:=]\s*([0-9]+(?:\.[0-9]+)?)/i
+    ];
+    for (const rx of patterns) {
+      const m = code.match(rx);
+      if (m && parseFloat(m[1]) > 0.5) {
+        return parseFloat(m[1]);
+      }
+    }
+    // 2. Fallback to attached audio length if present
+    if (attachedAudio && attachedAudio.duration > 0) {
+      return attachedAudio.duration;
+    }
+    // 3. Default continuous recording until user clicks Stop (or 10s default)
+    return 0;
+  }
+
+  function updateAutoDurationBadge() {
+    const dur = detectProjectDuration(editor.value);
+    const badge = document.getElementById('detectedDurBadge');
+    badge.textContent = dur > 0 ? `⏱️ Auto: ${dur.toFixed(1)}s` : '⏱️ Auto (Until Stop)';
+  }
+
+  // ================= FULLSCREEN WITHOUT RELOADING IFRAME =================
+  function enterHtmlFullscreen() {
+    // IMPORTANT: Do NOT reload frame.srcdoc here so uploaded images & audio remain intact!
+    const container = document.getElementById('htmlPreviewContainer');
+    container.classList.add('is-fullscreen');
+    document.getElementById('exitHtmlFsBtn').classList.remove('hidden');
+    if (container.requestFullscreen) container.requestFullscreen().catch(() => {});
+  }
+
+  function enterPyFullscreen() {
+    const container = document.getElementById('pyPreviewContainer');
+    container.classList.add('is-fullscreen');
+    document.getElementById('exitPyFsBtn').classList.remove('hidden');
+    if (container.requestFullscreen) container.requestFullscreen().catch(() => {});
   }
 
   function exitAllFullscreen() {
-    ['htmlPreviewContainer', 'mediaPreviewContainer'].forEach(id => {
-      document.getElementById(id).classList.remove('is-fullscreen');
-    });
-    ['exitHtmlFsBtn', 'exitMediaFsBtn'].forEach(id => {
-      document.getElementById(id).classList.add('hidden');
-    });
-
-    if (document.fullscreenElement) {
-      document.exitFullscreen().catch(() => {});
-    }
+    document.getElementById('htmlPreviewContainer').classList.remove('is-fullscreen');
+    document.getElementById('pyPreviewContainer').classList.remove('is-fullscreen');
+    document.getElementById('exitHtmlFsBtn').classList.add('hidden');
+    document.getElementById('exitPyFsBtn').classList.add('hidden');
+    if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
     applyResolutionPreset();
   }
 
   document.addEventListener('fullscreenchange', () => {
-    if (!document.fullscreenElement) {
-      exitAllFullscreen();
-    }
+    if (!document.fullscreenElement) exitAllFullscreen();
   });
-
   document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape') exitAllFullscreen();
   });
 
-  function openHtmlFullscreenPreview() {
-    runHtmlPreview(() => {
-      enterContainerFullscreen('htmlPreviewContainer', 'exitHtmlFsBtn');
-      setTimeout(() => {
-        try {
-          frame.contentWindow.dispatchEvent(new Event('resize'));
-        } catch (e) {}
-      }, 100);
-    });
-  }
-
-  // ================= APP CORE VARIABLES =================
+  // ================= CORE EDITOR & HTML EXECUTION =================
   const editor = document.getElementById('codeEditor');
   const frame = document.getElementById('previewFrame');
-  const colabOutput = document.getElementById('colabOutput');
   const ffmpegOutput = document.getElementById('ffmpegOutput');
   const statusText = document.getElementById('statusText');
   const timerBadge = document.getElementById('timerBadge');
@@ -1328,26 +1277,14 @@
   const installAppBtn = document.getElementById('installAppBtn');
 
   let currentMode = 'html';
-  let mediaRecorder = null;
-  let recordedChunks = [];
   let isRecording = false;
-  let countdownInterval = null;
+  let activeRecorder = null;
+  let recordTimer = null;
   let deferredInstallPrompt = null;
 
-  let htmlAudioFile = null;
-  let htmlAudioElement = null;
-
-  let mediaSlides = [];
-  let mediaAudioFile = null;
-  let mediaAudioDuration = 0;
-  let mediaAnimId = null;
-  let mediaAudioEl = null;
-
-  // ================= THEME & GUIDE MODAL =================
   function toggleTheme() {
-    const html = document.documentElement;
-    const next = html.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
-    html.setAttribute('data-theme', next);
+    const next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+    document.documentElement.setAttribute('data-theme', next);
     localStorage.setItem('decoder_theme', next);
     document.getElementById('themeToggleBtn').textContent = next === 'dark' ? '☀️ Light' : '🌙 Dark';
   }
@@ -1358,119 +1295,58 @@
     document.getElementById('themeToggleBtn').textContent = saved === 'dark' ? '☀️ Light' : '🌙 Dark';
   }
 
-  function openGuideModal() {
-    document.getElementById('guideModal').classList.remove('hidden');
-  }
-
+  function openGuideModal() { document.getElementById('guideModal').classList.remove('hidden'); }
   function closeGuideModal() {
     document.getElementById('guideModal').classList.add('hidden');
     localStorage.setItem('decoder_guide_seen', 'true');
   }
 
-  // Generate & Download Real PNG Icons (192x192 & 512x512)
-  function drawLogoToCanvas(size) {
-    const c = document.createElement('canvas');
-    c.width = size;
-    c.height = size;
-    const ctx = c.getContext('2d');
-    const s = size / 512;
-    ctx.scale(s, s);
-
-    const grad = ctx.createLinearGradient(0, 0, 512, 512);
-    grad.addColorStop(0, '#38bdf8');
-    grad.addColorStop(0.5, '#6366f1');
-    grad.addColorStop(1, '#c084fc');
-
-    ctx.fillStyle = grad;
-    roundRect(ctx, 0, 0, 512, 512, 115);
-    ctx.fill();
-
-    ctx.fillStyle = '#090d16';
-    roundRect(ctx, 28, 28, 456, 456, 95);
-    ctx.fill();
-
-    ctx.strokeStyle = '#38bdf8';
-    ctx.lineWidth = 36;
-    ctx.lineCap = 'round';
-    ctx.lineJoin = 'round';
-    ctx.beginPath();
-    ctx.moveTo(165, 185);
-    ctx.lineTo(95, 256);
-    ctx.lineTo(165, 327);
-    ctx.stroke();
-
-    ctx.fillStyle = grad;
-    ctx.beginPath();
-    ctx.moveTo(222, 182);
-    ctx.lineTo(222, 330);
-    ctx.lineTo(342, 256);
-    ctx.closePath();
-    ctx.fill();
-
-    ctx.strokeStyle = '#c084fc';
-    ctx.beginPath();
-    ctx.moveTo(365, 185);
-    ctx.lineTo(425, 256);
-    ctx.lineTo(365, 327);
-    ctx.stroke();
-
-    return c;
-  }
-
-  function roundRect(ctx, x, y, w, h, r) {
-    ctx.beginPath();
-    ctx.moveTo(x + r, y);
-    ctx.arcTo(x + w, y, x + w, y + h, r);
-    ctx.arcTo(x + w, y + h, x, y + h, r);
-    ctx.arcTo(x, y + h, x, y, r);
-    ctx.arcTo(x, y, x + w, y, r);
-    ctx.closePath();
-  }
-
-  function downloadDecoderIcons() {
-    [192, 512].forEach((size, idx) => {
-      setTimeout(() => {
-        const canvas = drawLogoToCanvas(size);
-        canvas.toBlob((blob) => {
-          const url = URL.createObjectURL(blob);
-          const a = document.createElement('a');
-          a.href = url;
-          a.download = `icon-${size}.png`;
-          a.click();
-          URL.revokeObjectURL(url);
-        }, 'image/png');
-      }, idx * 350);
-    });
-    statusText.textContent = '✅ icon-192.png & icon-512.png downloaded!';
-  }
-
-  // ================= PWA INSTALL =================
+  // PWA Setup
   if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
     window.addEventListener('load', () => {
-      navigator.serviceWorker.register('./sw.js')
-        .then(() => { document.getElementById('pwaStatusBadge').textContent = '🟢 Offline App Ready'; })
-        .catch(() => {});
+      navigator.serviceWorker.register('./sw.js').catch(() => {});
     });
   }
-
   window.addEventListener('beforeinstallprompt', (e) => {
     e.preventDefault();
     deferredInstallPrompt = e;
     installAppBtn.classList.remove('hidden');
   });
-
   async function installPWA() {
     if (!deferredInstallPrompt) return;
     deferredInstallPrompt.prompt();
     const { outcome } = await deferredInstallPrompt.userChoice;
-    if (outcome === 'accepted') {
-      installAppBtn.classList.add('hidden');
-      statusText.textContent = '🎉 Decoder installed as a standalone app!';
-    }
+    if (outcome === 'accepted') installAppBtn.classList.add('hidden');
     deferredInstallPrompt = null;
   }
 
-  // ================= SAMPLE CODES =================
+  function downloadDecoderIcons() {
+    [192, 512].forEach((size, idx) => {
+      setTimeout(() => {
+        const c = document.createElement('canvas');
+        c.width = size; c.height = size;
+        const ctx = c.getContext('2d');
+        const s = size / 512;
+        ctx.scale(s, s);
+        const grad = ctx.createLinearGradient(0, 0, 512, 512);
+        grad.addColorStop(0, '#38bdf8'); grad.addColorStop(0.5, '#6366f1'); grad.addColorStop(1, '#c084fc');
+        ctx.fillStyle = grad; ctx.beginPath(); ctx.roundRect(0, 0, 512, 512, 115); ctx.fill();
+        ctx.fillStyle = '#090d16'; ctx.beginPath(); ctx.roundRect(28, 28, 456, 456, 95); ctx.fill();
+        ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 36; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+        ctx.beginPath(); ctx.moveTo(165, 185); ctx.lineTo(95, 256); ctx.lineTo(165, 327); ctx.stroke();
+        ctx.fillStyle = grad; ctx.beginPath(); ctx.moveTo(222, 182); ctx.lineTo(222, 330); ctx.lineTo(342, 256); ctx.closePath(); ctx.fill();
+        ctx.strokeStyle = '#c084fc'; ctx.beginPath(); ctx.moveTo(365, 185); ctx.lineTo(425, 256); ctx.lineTo(365, 327); ctx.stroke();
+
+        c.toBlob(blob => {
+          const a = document.createElement('a');
+          a.href = URL.createObjectURL(blob);
+          a.download = `icon-${size}.png`;
+          a.click();
+        }, 'image/png');
+      }, idx * 300);
+    });
+  }
+
   const samples = {
     html: `<!DOCTYPE html>
 <html>
@@ -1483,6 +1359,7 @@
 <body>
   <canvas id="c"></canvas>
   <script>
+    const TOTAL_DURATION = 6.0;
     const c = document.getElementById('c');
     const ctx = c.getContext('2d');
     function resize() { c.width = window.innerWidth; c.height = window.innerHeight; }
@@ -1523,35 +1400,27 @@
 
 class DecoderScene(Scene):
     def construct(self):
-        title = Text("Decoder 4K AI Animation", font_size=44, color=BLUE).to_edge(UP)
-        orb = Circle(radius=1.6, color=PURPLE, fill_opacity=0.65)
-        box = Square(side_length=2.8, color=TEAL, fill_opacity=0.65)
+        title = Text("Decoder In-App Python", font_size=48, color=BLUE)
+        circle = Circle(radius=1.5, color=PURPLE, fill_opacity=0.7)
+        square = Square(side_length=2.6, color=TEAL, fill_opacity=0.7)
         self.play(Write(title))
-        self.play(Create(orb))
-        self.play(Transform(orb, box), run_time=1.5)
+        self.play(Create(circle))
+        self.play(Transform(circle, square), run_time=1.5)
         self.wait(1)`,
 
-    ffmpeg: `ffmpeg -framerate 60 -i frame_%04d.png -i audio.mp3 -c:v libx264 -pix_fmt yuv420p -crf 18 -shortest decoder_4k.mp4`
+    ffmpeg: `ffmpeg -framerate 30 -i frame_%05d.png -i video_audio.mp3 -c:v libx264 -pix_fmt yuv420p -crf 18 -shortest decoder_output.mp4`
   };
 
-  // ================= MODE SWITCHING =================
   function switchMode(mode) {
     currentMode = mode;
-    document.querySelectorAll('.tab-btn').forEach(btn => {
-      btn.classList.toggle('active', btn.dataset.mode === mode);
-    });
-
-    ['html', 'media', 'python', 'ffmpeg'].forEach(m => {
+    document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.toggle('active', btn.dataset.mode === mode));
+    ['html', 'python', 'ffmpeg'].forEach(m => {
       document.getElementById(`toolbar-${m}`).classList.toggle('hidden', m !== mode);
       document.getElementById(`panel-${m}`).classList.remove('active');
     });
-
     document.getElementById(`panel-${mode}`).classList.add('active');
-    document.getElementById('left-code-view').classList.toggle('active', mode !== 'media');
-    document.getElementById('left-media-view').classList.toggle('active', mode === 'media');
 
     if (mode === 'html') runHtmlPreview();
-    if (mode === 'python') processPythonCode();
     if (mode === 'ffmpeg') processFfmpegCode();
   }
 
@@ -1560,22 +1429,20 @@ class DecoderScene(Scene):
     if (!clean) return currentMode;
     if (/(<html|<!doctype|<canvas|<script|<style|<svg)/i.test(clean)) return 'html';
     if (/^\s*ffmpeg\s+/im.test(clean) || (/\s-i\s+/.test(clean) && /(-c:v|-vf|\.mp4)/i.test(clean))) return 'ffmpeg';
-    if (/(from\s+manim|import\s+manim|moviepy|import\s+cv2|def\s+construct\s*\()/i.test(clean)) return 'python';
+    if (/(from\s+manim|import\s+manim|moviepy|import\s+cv2|import\s+matplotlib|def\s+construct\s*\()/i.test(clean)) return 'python';
     return currentMode;
   }
 
   function stripMarkdownFences(code) {
-    return code
-      .replace(/^```[a-zA-Z0-9_-]*\s*\n/gm, '')
-      .replace(/\n```\s*$/gm, '')
-      .replace(/^```|```$/g, '')
-      .trim();
+    return code.replace(/^```[a-zA-Z0-9_-]*\s*\n/gm, '').replace(/\n```\s*$/gm, '').replace(/^```|```$/g, '').trim();
   }
 
   editor.addEventListener('input', () => {
     const raw = editor.value;
     localStorage.setItem('decoder_saved_code', raw);
-    if (document.getElementById('autoDetectCheck').checked && currentMode !== 'media') {
+    updateAutoDurationBadge();
+
+    if (document.getElementById('autoDetectCheck').checked) {
       const detected = detectCodeType(raw);
       if (detected !== currentMode) {
         switchMode(detected);
@@ -1583,81 +1450,61 @@ class DecoderScene(Scene):
         return;
       }
     }
-    if (currentMode === 'python') processPythonCode();
     if (currentMode === 'ffmpeg') processFfmpegCode();
   });
 
-  // ================= 1. HTML / CANVAS + 2K/4K RENDERING =================
-  function getTargetDimensions(selectId) {
-    const val = document.getElementById(selectId).value;
-    if (val === 'fit') return { width: 1920, height: 1080, isFit: true };
-    const [w, h] = val.split('x').map(Number);
-    return { width: w, height: h, isFit: false };
-  }
-
   function applyResolutionPreset() {
-    const { width, height, isFit } = getTargetDimensions('resolutionSelect');
-    if (isFit) {
+    const val = document.getElementById('resolutionSelect').value;
+    if (val === 'auto') {
       frame.style.width = '100%';
       frame.style.height = '100%';
       frame.style.aspectRatio = 'auto';
     } else {
-      frame.style.aspectRatio = `${width} / ${height}`;
-      if (height > width) {
-        frame.style.width = 'auto';
-        frame.style.height = '95%';
-      } else {
-        frame.style.width = '94%';
-        frame.style.height = 'auto';
-      }
+      const [w, h] = val.split('x').map(Number);
+      frame.style.aspectRatio = `${w} / ${h}`;
+      if (h > w) { frame.style.width = 'auto'; frame.style.height = '95%'; }
+      else { frame.style.width = '94%'; frame.style.height = 'auto'; }
     }
   }
 
-  function runHtmlPreview(callback) {
-    const code = stripMarkdownFences(editor.value);
-    if (!code) {
-      statusText.textContent = '⚠️ Editor is empty.';
-      return;
+  function injectAttachedAssetsIntoHtml(rawHtml) {
+    let html = rawHtml;
+    // Replace any matching filenames (e.g. "31784.jpg", "video_audio.mp3") with their uploaded Blob URLs
+    for (const [filename, blobUrl] of Object.entries(attachedFilesMap)) {
+      const escaped = filename.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      const rx = new RegExp(`(["'])(?:\\./|/)?${escaped}\\1`, 'g');
+      html = html.replace(rx, `$1${blobUrl}$1`);
     }
+    return html;
+  }
+
+  function runHtmlPreview(callback) {
+    let code = stripMarkdownFences(editor.value);
+    if (!code) { statusText.textContent = '⚠️ Code editor is empty.'; return; }
+    code = injectAttachedAssetsIntoHtml(code);
+    updateAutoDurationBadge();
+
     frame.onload = () => {
-      statusText.textContent = '✅ Live preview running.';
+      statusText.textContent = '✅ Live preview active.';
       if (callback) callback();
     };
     frame.srcdoc = code;
   }
 
-  function handleHtmlAudioUpload(e) {
-    const file = e.target.files[0];
-    if (!file) return;
-    htmlAudioFile = file;
-    const badge = document.getElementById('htmlAudioBadge');
-    badge.textContent = `🎵 ${file.name.slice(0, 14)}...`;
-    badge.classList.remove('hidden');
-    statusText.textContent = `🎵 Audio attached: ${file.name}`;
-  }
-
-  function getSupportedMimeType() {
-    const types = [
-      'video/mp4;codecs=avc1',
-      'video/mp4',
-      'video/webm;codecs=vp9',
-      'video/webm;codecs=vp8',
-      'video/webm'
-    ];
-    return types.find(t => MediaRecorder.isTypeSupported(t)) || 'video/webm';
-  }
-
-  function toggleCanvasRecord() {
+  // ================= SMART ONE-CLICK MP4 EXPORT (HTML/CANVAS) =================
+  function toggleSmartMp4Export() {
     if (isRecording) {
-      stopRecording();
+      stopActiveRecording();
       return;
     }
 
-    const { width, height } = getTargetDimensions('resolutionSelect');
-    const fps = parseInt(document.getElementById('fpsSelect').value, 10) || 60;
-    const duration = parseInt(document.getElementById('durationInput').value, 10) || 0;
+    const duration = detectProjectDuration(editor.value);
+    const fps = parseInt(document.getElementById('fpsSelect').value, 10) || 30;
+    const resVal = document.getElementById('resolutionSelect').value;
 
-    statusText.textContent = `⏳ Preparing ${width}×${height} (${fps} FPS) render...`;
+    statusText.textContent = duration > 0
+      ? `⏳ Rendering full ${duration.toFixed(1)}s MP4 video...`
+      : '🔴 Recording MP4... Click Stop when finished.';
 
     runHtmlPreview(() => {
       setTimeout(async () => {
@@ -1665,13 +1512,25 @@ class DecoderScene(Scene):
           const doc = frame.contentDocument || frame.contentWindow.document;
           const srcCanvas = doc.querySelector('canvas');
           if (!srcCanvas) {
-            statusText.textContent = '❌ No <canvas> element found in code.';
+            statusText.textContent = '❌ No <canvas> found in code.';
             return;
           }
 
-          srcCanvas.width = width;
-          srcCanvas.height = height;
-          frame.contentWindow.dispatchEvent(new Event('resize'));
+          // Determine target width & height
+          let width = srcCanvas.width || 1920;
+          let height = srcCanvas.height || 1080;
+          if (resVal !== 'auto') {
+            [width, height] = resVal.split('x').map(Number);
+            srcCanvas.width = width;
+            srcCanvas.height = height;
+            frame.contentWindow.dispatchEvent(new Event('resize'));
+          }
+
+          // If the pasted code has a built-in master Play button (like the Constitution studio), trigger it automatically
+          const internalPlayBtn = doc.getElementById('btnPlayPause');
+          if (internalPlayBtn && internalPlayBtn.textContent.includes('Play')) {
+            internalPlayBtn.click();
+          }
 
           const exportCanvas = document.createElement('canvas');
           exportCanvas.width = width;
@@ -1680,422 +1539,327 @@ class DecoderScene(Scene):
           exportCtx.imageSmoothingEnabled = true;
           exportCtx.imageSmoothingQuality = 'high';
 
-          let renderActive = true;
-          function pumpFrame() {
-            if (!renderActive) return;
+          let active = true;
+          function copyLoop() {
+            if (!active) return;
             exportCtx.clearRect(0, 0, width, height);
             exportCtx.drawImage(srcCanvas, 0, 0, width, height);
-            requestAnimationFrame(pumpFrame);
+            requestAnimationFrame(copyLoop);
           }
-          pumpFrame();
+          copyLoop();
 
-          const videoStream = exportCanvas.captureStream(fps);
-          const combinedTracks = [...videoStream.getVideoTracks()];
+          const stream = exportCanvas.captureStream(fps);
+          const tracks = [...stream.getVideoTracks()];
 
+          // Mix attached audio or internal <audio> element
+          let audioEl = null;
           let audioCtx = null;
-          if (htmlAudioFile) {
-            htmlAudioElement = new Audio(URL.createObjectURL(htmlAudioFile));
-            htmlAudioElement.loop = true;
+          const internalAudio = doc.querySelector('audio');
+
+          if (attachedAudio) {
+            audioEl = new Audio(attachedAudio.blobUrl);
             audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-            const source = audioCtx.createMediaElementSource(htmlAudioElement);
+            const srcNode = audioCtx.createMediaElementSource(audioEl);
             const dest = audioCtx.createMediaStreamDestination();
-            source.connect(dest);
-            source.connect(audioCtx.destination);
-            combinedTracks.push(...dest.stream.getAudioTracks());
-            await htmlAudioElement.play();
+            srcNode.connect(dest);
+            srcNode.connect(audioCtx.destination);
+            tracks.push(...dest.stream.getAudioTracks());
+            await audioEl.play();
+          } else if (internalAudio && internalAudio.captureStream) {
+            try {
+              tracks.push(...internalAudio.captureStream().getAudioTracks());
+            } catch (e) {}
           }
 
-          const bitrate = width >= 3840 ? 40000000 : (width >= 2560 ? 22000000 : 12000000);
-          const finalStream = new MediaStream(combinedTracks);
+          const mime = MediaRecorder.isTypeSupported('video/mp4;codecs=avc1')
+            ? 'video/mp4;codecs=avc1'
+            : (MediaRecorder.isTypeSupported('video/mp4') ? 'video/mp4' : 'video/webm;codecs=vp9');
 
-          startMediaRecorder(finalStream, duration, bitrate, () => {
-            renderActive = false;
-            if (htmlAudioElement) { htmlAudioElement.pause(); htmlAudioElement = null; }
+          const bitrate = width >= 3840 ? 40000000 : (width >= 2560 ? 22000000 : 14000000);
+          const chunks = [];
+          activeRecorder = new MediaRecorder(new MediaStream(tracks), { mimeType: mime, videoBitsPerSecond: bitrate });
+
+          activeRecorder.ondataavailable = e => { if (e.data.size > 0) chunks.push(e.data); };
+          activeRecorder.onstop = () => {
+            active = false;
+            if (audioEl) audioEl.pause();
             if (audioCtx) audioCtx.close();
-          }, `decoder_${width}x${height}`);
+
+            const ext = mime.includes('mp4') ? 'mp4' : 'webm';
+            const blob = new Blob(chunks, { type: mime });
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(blob);
+            a.download = `decoder_${width}x${height}_${Date.now()}.${ext}`;
+            a.click();
+
+            statusText.textContent = `🎉 Video downloaded (${width}×${height} .${ext})!`;
+          };
+
+          activeRecorder.start();
+          isRecording = true;
+          recordBtn.textContent = '⏹ Stop & Save MP4';
+          recordBtn.className = 'btn-stop';
+
+          let elapsed = 0;
+          recordTimer = setInterval(() => {
+            elapsed += 0.5;
+            if (duration > 0) {
+              const pct = Math.min(100, Math.round((elapsed / duration) * 100));
+              timerBadge.textContent = `🔴 ${pct}% (${elapsed.toFixed(1)}s / ${duration.toFixed(1)}s)`;
+              if (elapsed >= duration) stopActiveRecording();
+            } else {
+              timerBadge.textContent = `🔴 ${elapsed.toFixed(1)}s`;
+            }
+          }, 500);
 
         } catch (err) {
-          statusText.textContent = '❌ Render error: ' + err.message;
+          statusText.textContent = '❌ Error: ' + err.message;
         }
-      }, 200);
+      }, 250);
     });
   }
 
-  function startMediaRecorder(stream, duration, bitrate, onCleanup, filePrefix = 'decoder_video') {
-    const mimeType = getSupportedMimeType();
-    recordedChunks = [];
-    mediaRecorder = new MediaRecorder(stream, {
-      mimeType,
-      videoBitsPerSecond: bitrate
-    });
-
-    mediaRecorder.ondataavailable = (e) => {
-      if (e.data.size > 0) recordedChunks.push(e.data);
-    };
-
-    mediaRecorder.onstop = () => {
-      const ext = mimeType.includes('mp4') ? 'mp4' : 'webm';
-      const blob = new Blob(recordedChunks, { type: mimeType });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `${filePrefix}_${Date.now()}.${ext}`;
-      a.click();
-      URL.revokeObjectURL(url);
-
-      stream.getTracks().forEach(t => t.stop());
-      if (onCleanup) onCleanup();
-      statusText.textContent = `🎉 Video exported & downloaded (.${ext})!`;
-    };
-
-    mediaRecorder.start();
-    isRecording = true;
-    recordBtn.textContent = '⏹ Stop Render';
-    recordBtn.className = 'btn-stop';
-
-    let elapsed = 0;
-    timerBadge.textContent = duration > 0 ? `🔴 0s / ${duration}s` : '🔴 Recording...';
-    statusText.textContent = '🔴 Rendering high-resolution video...';
-
-    countdownInterval = setInterval(() => {
-      elapsed++;
-      if (duration > 0) {
-        timerBadge.textContent = `🔴 ${elapsed}s / ${duration}s`;
-        if (elapsed >= duration) stopRecording();
-      } else {
-        timerBadge.textContent = `🔴 ${elapsed}s`;
-      }
-    }, 1000);
-  }
-
-  function stopRecording() {
+  function stopActiveRecording() {
     if (!isRecording) return;
-    clearInterval(countdownInterval);
-    if (mediaRecorder && mediaRecorder.state !== 'inactive') {
-      mediaRecorder.stop();
-    }
+    clearInterval(recordTimer);
+    if (activeRecorder && activeRecorder.state !== 'inactive') activeRecorder.stop();
     isRecording = false;
-    recordBtn.textContent = '⏺ Render & Download';
+    recordBtn.textContent = '⬇ Download MP4';
     recordBtn.className = 'btn-success';
-    timerBadge.textContent = 'Done';
+    timerBadge.textContent = 'Completed';
   }
 
-  // ================= 2. MEDIA STUDIO (IMAGE / PDF / AUDIO -> VIDEO) =================
-  async function handleMediaFilesUpload(e) {
-    const files = Array.from(e.target.files);
-    if (!files.length) return;
+  // ================= IN-APP PYTHON ENGINE (PYODIDE — NO COLAB NEEDED) =================
+  let pyodideInstance = null;
+  let pyAnimCancel = false;
 
-    statusText.textContent = '⏳ Processing uploaded Images / PDF...';
+  async function ensurePyodideLoaded() {
+    if (pyodideInstance) return pyodideInstance;
+    const badge = document.getElementById('pyStatusBadge');
+    const banner = document.getElementById('pyLogBanner');
+    badge.textContent = '⏳ Loading Python Engine...';
+    banner.textContent = '⏳ Initializing In-App Python Engine (first load takes ~5 seconds)...';
 
-    for (const file of files) {
-      if (file.type === 'application/pdf' || file.name.toLowerCase().endsWith('.pdf')) {
-        await extractPdfPages(file);
-      } else if (file.type.startsWith('image/')) {
-        await addImageSlide(file);
-      }
-    }
-
-    renderMediaSlidesGrid();
-    drawFirstSlidePreview();
-    statusText.textContent = `✅ Loaded ${mediaSlides.length} slide(s).`;
-    e.target.value = '';
-  }
-
-  function addImageSlide(file) {
-    return new Promise((resolve) => {
-      const reader = new FileReader();
-      reader.onload = (ev) => {
-        const img = new Image();
-        img.onload = () => {
-          mediaSlides.push({ image: img, dataUrl: ev.target.result, label: file.name });
-          resolve();
-        };
-        img.src = ev.target.result;
-      };
-      reader.readAsDataURL(file);
-    });
-  }
-
-  async function extractPdfPages(file) {
-    if (!window.pdfjsLib) {
-      statusText.textContent = '⚠️ PDF engine requires internet on first load.';
-      return;
-    }
-    const arrayBuffer = await file.arrayBuffer();
-    const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
-
-    for (let pageNum = 1; pageNum <= pdf.numPages; pageNum++) {
-      const page = await pdf.getPage(pageNum);
-      const viewport = page.getViewport({ scale: 2.5 });
-      const canvas = document.createElement('canvas');
-      canvas.width = viewport.width;
-      canvas.height = viewport.height;
-      const ctx = canvas.getContext('2d');
-      await page.render({ canvasContext: ctx, viewport }).promise;
-
-      const dataUrl = canvas.toDataURL('image/png');
-      await new Promise((resolve) => {
-        const img = new Image();
-        img.onload = () => {
-          mediaSlides.push({ image: img, dataUrl, label: `${file.name} (P.${pageNum})` });
-          resolve();
-        };
-        img.src = dataUrl;
+    if (!window.loadPyodide) {
+      await new Promise((resolve, reject) => {
+        const s = document.createElement('script');
+        s.src = 'https://cdn.jsdelivr.net/pyodide/v0.25.1/full/pyodide.js';
+        s.onload = resolve;
+        s.onerror = reject;
+        document.head.appendChild(s);
       });
     }
+
+    pyodideInstance = await loadPyodide();
+    await pyodideInstance.loadPackage(['numpy', 'pillow', 'matplotlib']);
+    badge.textContent = '🟢 Python Engine Ready';
+    return pyodideInstance;
   }
 
-  function handleMediaAudioUpload(e) {
-    const file = e.target.files[0];
-    if (!file) return;
-    mediaAudioFile = file;
-    document.getElementById('mediaAudioName').textContent = file.name;
-    document.getElementById('removeMediaAudioBtn').classList.remove('hidden');
+  async function runPythonInApp(exportMp4 = false) {
+    const userCode = stripMarkdownFences(editor.value);
+    if (!userCode) { statusText.textContent = '⚠️ Paste Python code first.'; return; }
 
-    const tempAudio = new Audio(URL.createObjectURL(file));
-    tempAudio.onloadedmetadata = () => {
-      mediaAudioDuration = Math.ceil(tempAudio.duration);
-      statusText.textContent = `🎵 Audio loaded (${mediaAudioDuration}s).`;
-    };
-  }
+    pyAnimCancel = true;
+    await new Promise(r => setTimeout(r, 50));
+    pyAnimCancel = false;
 
-  function removeMediaAudio() {
-    mediaAudioFile = null;
-    mediaAudioDuration = 0;
-    document.getElementById('mediaAudioName').textContent = 'No audio selected';
-    document.getElementById('removeMediaAudioBtn').classList.add('hidden');
-  }
-
-  function renderMediaSlidesGrid() {
-    const grid = document.getElementById('mediaSlidesGrid');
-    grid.innerHTML = '';
-    document.getElementById('mediaTimerBadge').textContent = `${mediaSlides.length} Slides`;
-
-    mediaSlides.forEach((slide, idx) => {
-      const card = document.createElement('div');
-      card.className = 'media-card';
-      card.innerHTML = `
-        <button class="remove-btn" onclick="removeMediaSlide(${idx})">✕</button>
-        <img src="${slide.dataUrl}" alt="Slide ${idx + 1}" />
-        <div style="white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">#${idx + 1} ${slide.label}</div>
-      `;
-      grid.appendChild(card);
-    });
-  }
-
-  function removeMediaSlide(index) {
-    mediaSlides.splice(index, 1);
-    renderMediaSlidesGrid();
-    drawFirstSlidePreview();
-  }
-
-  function clearMediaFiles() {
-    mediaSlides = [];
-    removeMediaAudio();
-    renderMediaSlidesGrid();
-    const canvas = document.getElementById('mediaPreviewCanvas');
-    canvas.getContext('2d').clearRect(0, 0, canvas.width, canvas.height);
-    statusText.textContent = 'Media workspace cleared.';
-  }
-
-  function drawImageContainCover(ctx, img, w, h, scaleBoost = 1, alpha = 1) {
-    ctx.save();
-    ctx.globalAlpha = alpha;
-    const bgScale = Math.max(w / img.width, h / img.height) * 1.1;
-    ctx.filter = 'blur(28px) brightness(0.35)';
-    ctx.drawImage(img, (w - img.width * bgScale) / 2, (h - img.height * bgScale) / 2, img.width * bgScale, img.height * bgScale);
-    ctx.filter = 'none';
-
-    const fitScale = Math.min(w / img.width, h / img.height) * scaleBoost;
-    const dw = img.width * fitScale;
-    const dh = img.height * fitScale;
-    ctx.drawImage(img, (w - dw) / 2, (h - dh) / 2, dw, dh);
-    ctx.restore();
-  }
-
-  function drawFirstSlidePreview() {
-    if (!mediaSlides.length) return;
-    const { width, height } = getTargetDimensions('mediaResolutionSelect');
-    const canvas = document.getElementById('mediaPreviewCanvas');
-    canvas.width = width;
-    canvas.height = height;
-    const ctx = canvas.getContext('2d');
-    ctx.fillStyle = '#000';
-    ctx.fillRect(0, 0, width, height);
-    drawImageContainCover(ctx, mediaSlides[0].image, width, height, 1, 1);
-  }
-
-  async function startMediaPreview(recordVideo = false, goFullscreen = false) {
-    if (!mediaSlides.length) {
-      statusText.textContent = '⚠️ Please upload at least one image or PDF first.';
-      return;
-    }
-
-    if (goFullscreen) {
-      enterContainerFullscreen('mediaPreviewContainer', 'exitMediaFsBtn');
-    }
-
-    if (mediaAnimId) cancelAnimationFrame(mediaAnimId);
-    if (mediaAudioEl) { mediaAudioEl.pause(); mediaAudioEl = null; }
-
-    const { width, height } = getTargetDimensions('mediaResolutionSelect');
-    const transition = document.getElementById('transitionSelect').value;
-    const syncAudio = document.getElementById('syncAudioDuration').checked;
-    let secPerSlide = parseFloat(document.getElementById('slideDurationInput').value) || 3;
-
-    if (mediaAudioFile && syncAudio && mediaAudioDuration > 0) {
-      secPerSlide = Math.max(1, mediaAudioDuration / mediaSlides.length);
-    }
-
-    const totalDuration = secPerSlide * mediaSlides.length;
-    const canvas = document.getElementById('mediaPreviewCanvas');
+    const [width, height] = document.getElementById('pyResolutionSelect').value.split('x').map(Number);
+    const canvas = document.getElementById('pyPreviewCanvas');
     canvas.width = width;
     canvas.height = height;
     const ctx = canvas.getContext('2d');
 
-    let recorder = null;
-    let chunks = [];
-    let audioCtx = null;
+    try {
+      const py = await ensurePyodideLoaded();
+      document.getElementById('pyLogBanner').textContent = '⚙️ Executing Python animation script in browser...';
 
-    if (recordVideo) {
-      const stream = canvas.captureStream(60);
-      const tracks = [...stream.getVideoTracks()];
+      // Inject built-in Manim + Animation Frame Renderer Bridge into Python
+      const bridgeSetup = `
+import sys, types, base64, io, math
+import numpy as np
+from PIL import Image, ImageDraw, ImageFont
 
-      if (mediaAudioFile) {
-        mediaAudioEl = new Audio(URL.createObjectURL(mediaAudioFile));
-        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-        const src = audioCtx.createMediaElementSource(mediaAudioEl);
-        const dest = audioCtx.createMediaStreamDestination();
-        src.connect(dest);
-        src.connect(audioCtx.destination);
-        tracks.push(...dest.stream.getAudioTracks());
-        await mediaAudioEl.play();
-      }
+_DECODER_FRAMES = []
+_W, _H = ${width}, ${height}
 
-      const mimeType = getSupportedMimeType();
-      const bitrate = width >= 3840 ? 40000000 : (width >= 2560 ? 22000000 : 12000000);
-      recorder = new MediaRecorder(new MediaStream(tracks), { mimeType, videoBitsPerSecond: bitrate });
-      recorder.ondataavailable = e => { if (e.data.size > 0) chunks.push(e.data); };
-      recorder.onstop = () => {
-        const ext = mimeType.includes('mp4') ? 'mp4' : 'webm';
-        const blob = new Blob(chunks, { type: mimeType });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = `decoder_slideshow_${width}x${height}_${Date.now()}.${ext}`;
-        a.click();
-        URL.revokeObjectURL(url);
-        if (mediaAudioEl) mediaAudioEl.pause();
-        if (audioCtx) audioCtx.close();
-        statusText.textContent = `🎉 Slideshow video exported (${width}×${height})!`;
-      };
-      recorder.start();
-      statusText.textContent = `🔴 Rendering ${totalDuration.toFixed(1)}s slideshow at ${width}×${height}...`;
-    } else {
-      if (mediaAudioFile) {
-        mediaAudioEl = new Audio(URL.createObjectURL(mediaAudioFile));
-        mediaAudioEl.play();
-      }
-      statusText.textContent = '▶ Playing fullscreen slideshow preview...';
-    }
+def _push_pil_frame(pil_img):
+    img = pil_img.convert("RGB").resize((_W, _H))
+    buf = io.BytesIO()
+    img.save(buf, format="JPEG", quality=90)
+    _DECODER_FRAMES.append("data:image/jpeg;base64," + base64.b64encode(buf.getvalue()).decode("ascii"))
 
-    const startTime = performance.now();
+# Lightweight Manim-compatible Scene shim so Manim code runs directly in-app!
+manim_mod = types.ModuleType("manim")
+manim_mod.BLUE = "#38bdf8"
+manim_mod.PURPLE = "#a855f7"
+manim_mod.TEAL = "#14b8a6"
+manim_mod.RED = "#ef4444"
+manim_mod.GREEN = "#10b981"
+manim_mod.YELLOW = "#facc15"
+manim_mod.WHITE = "#ffffff"
+manim_mod.PINK = "#ec4899"
+manim_mod.UP = (0, -1)
+manim_mod.DOWN = (0, 1)
+manim_mod.LEFT = (-1, 0)
+manim_mod.RIGHT = (1, 0)
 
-    function renderLoop(now) {
-      const elapsed = (now - startTime) / 1000;
-      if (elapsed >= totalDuration) {
-        if (recorder && recorder.state !== 'inactive') recorder.stop();
-        if (!recordVideo && mediaAudioEl) mediaAudioEl.pause();
-        document.getElementById('mediaTimerBadge').textContent = 'Finished';
+class Mobject:
+    def __init__(self, color="#ffffff", fill_opacity=0.5):
+        self.color = color
+        self.fill_opacity = fill_opacity
+        self.pos = [0, 0]
+    def to_edge(self, edge):
+        self.pos = [edge[0]*0.35, edge[1]*0.35]
+        return self
+
+class Text(Mobject):
+    def __init__(self, text, font_size=42, color="#ffffff", **kw):
+        super().__init__(color=color)
+        self.text = str(text)
+        self.font_size = font_size
+
+class Circle(Mobject):
+    def __init__(self, radius=1.5, color="#38bdf8", fill_opacity=0.6, **kw):
+        super().__init__(color=color, fill_opacity=fill_opacity)
+        self.radius = radius
+
+class Square(Mobject):
+    def __init__(self, side_length=2.5, color="#14b8a6", fill_opacity=0.6, **kw):
+        super().__init__(color=color, fill_opacity=fill_opacity)
+        self.side = side_length
+
+class AnimAction:
+    def __init__(self, kind, obj, target=None):
+        self.kind = kind
+        self.obj = obj
+        self.target = target
+
+manim_mod.Write = lambda obj: AnimAction("write", obj)
+manim_mod.Create = lambda obj: AnimAction("create", obj)
+manim_mod.FadeIn = lambda obj: AnimAction("create", obj)
+manim_mod.Transform = lambda a, b: AnimAction("transform", a, b)
+
+class Scene:
+    def __init__(self):
+        self.objects = []
+    def _render_state(self, progress=1.0, active=None):
+        img = Image.new("RGB", (_W, _H), (9, 13, 22))
+        draw = ImageDraw.Draw(img)
+        cx, cy = _W // 2, _H // 2
+        for obj in self.objects:
+            ox = int(cx + obj.pos[0] * _W)
+            oy = int(cy + obj.pos[1] * _H)
+            if isinstance(obj, Text):
+                draw.text((ox - len(obj.text)*10, oy - 24), obj.text, fill=obj.color)
+            elif isinstance(obj, Circle):
+                r = int(obj.radius * (_H * 0.14) * (progress if active and active.obj is obj else 1.0))
+                draw.ellipse([ox-r, oy-r, ox+r, oy+r], outline=obj.color, width=6)
+            elif isinstance(obj, Square):
+                s = int(obj.side * (_H * 0.12) * (progress if active and active.obj is obj else 1.0))
+                draw.rectangle([ox-s, oy-s, ox+s, oy+s], outline=obj.color, width=6)
+        _push_pil_frame(img)
+
+    def play(self, *anims, run_time=1.0):
+        steps = max(12, int(run_time * 24))
+        for a in anims:
+            if a.kind == "transform" and a.target:
+                if a.obj in self.objects: self.objects.remove(a.obj)
+                if a.target not in self.objects: self.objects.append(a.target)
+                for i in range(steps):
+                    self._render_state((i+1)/steps, AnimAction("create", a.target))
+            else:
+                if a.obj not in self.objects: self.objects.append(a.obj)
+                for i in range(steps):
+                    self._render_state((i+1)/steps, a)
+
+    def wait(self, duration=1.0):
+        steps = max(8, int(duration * 20))
+        for _ in range(steps):
+            self._render_state(1.0)
+
+manim_mod.Scene = Scene
+manim_mod.ThreeDScene = Scene
+sys.modules["manim"] = manim_mod
+`;
+
+      const runnerTail = `
+for _v in list(globals().values()):
+    if isinstance(_v, type) and issubclass(_v, Scene) and _v is not Scene:
+        _inst = _v()
+        _inst.construct()
+_DECODER_FRAMES
+`;
+
+      py.runPython(bridgeSetup);
+      const framesProxy = py.runPython(userCode + '\n' + runnerTail);
+      const frameUrls = framesProxy.toJs();
+      framesProxy.destroy();
+
+      if (!frameUrls || !frameUrls.length) {
+        document.getElementById('pyLogBanner').textContent = '⚠️ Python executed, but no animation frames were emitted. Call _push_pil_frame(img) or use a Manim Scene class.';
         return;
       }
 
-      const slideIndex = Math.min(mediaSlides.length - 1, Math.floor(elapsed / secPerSlide));
-      const slideProgress = (elapsed % secPerSlide) / secPerSlide;
+      document.getElementById('pyLogBanner').textContent = `✅ Rendered ${frameUrls.length} frames in-app! Playing now...`;
 
-      ctx.fillStyle = '#000';
-      ctx.fillRect(0, 0, width, height);
+      // Preload frame images
+      const images = await Promise.all(frameUrls.map(src => new Promise(res => {
+        const im = new Image();
+        im.onload = () => res(im);
+        im.src = src;
+      })));
 
-      const zoom = transition === 'kenburns' ? (1 + slideProgress * 0.08) : 1;
-      let alpha = 1;
-      if (transition === 'fade' && slideProgress < 0.15) {
-        alpha = slideProgress / 0.15;
+      let recorder = null;
+      let chunks = [];
+      if (exportMp4) {
+        const stream = canvas.captureStream(30);
+        const mime = MediaRecorder.isTypeSupported('video/mp4;codecs=avc1') ? 'video/mp4;codecs=avc1' : 'video/webm';
+        recorder = new MediaRecorder(stream, { mimeType: mime, videoBitsPerSecond: 16000000 });
+        recorder.ondataavailable = e => { if (e.data.size > 0) chunks.push(e.data); };
+        recorder.onstop = () => {
+          const ext = mime.includes('mp4') ? 'mp4' : 'webm';
+          const blob = new Blob(chunks, { type: mime });
+          const a = document.createElement('a');
+          a.href = URL.createObjectURL(blob);
+          a.download = `decoder_python_${width}x${height}_${Date.now()}.${ext}`;
+          a.click();
+          statusText.textContent = `🎉 Python video downloaded (.${ext})!`;
+        };
+        recorder.start();
       }
 
-      drawImageContainCover(ctx, mediaSlides[slideIndex].image, width, height, zoom, alpha);
+      let idx = 0;
+      function playFrames() {
+        if (pyAnimCancel) return;
+        ctx.drawImage(images[idx], 0, 0, width, height);
+        idx++;
+        if (idx >= images.length) {
+          if (recorder && recorder.state !== 'inactive') recorder.stop();
+          if (!exportMp4) idx = 0; // Loop in preview mode
+          else return;
+        }
+        setTimeout(() => requestAnimationFrame(playFrames), 1000 / 30);
+      }
+      playFrames();
 
-      document.getElementById('mediaTimerBadge').textContent =
-        `${recordVideo ? '🔴' : '▶'} ${elapsed.toFixed(1)}s / ${totalDuration.toFixed(1)}s`;
-
-      mediaAnimId = requestAnimationFrame(renderLoop);
+    } catch (err) {
+      document.getElementById('pyLogBanner').textContent = '❌ Python Error: ' + err.message;
     }
-
-    mediaAnimId = requestAnimationFrame(renderLoop);
   }
 
-  // ================= 3. PYTHON -> COLAB =================
-  function buildColabPackage(rawCode) {
-    const cleanCode = stripMarkdownFences(rawCode);
-    const isManim = /manim/i.test(cleanCode);
-    const isMoviePy = /moviepy/i.test(cleanCode);
-    document.getElementById('pyLibBadge').textContent = isManim ? 'Library: Manim' : (isMoviePy ? 'Library: MoviePy' : 'Library: Python');
-
-    const sceneMatch = cleanCode.match(/class\s+([A-Za-z0-9_]+)\s*\(\s*(?:ThreeDScene|MovingCameraScene|ZoomedScene|Scene)\s*\)/);
-    const sceneName = sceneMatch ? sceneMatch[1] : 'MainScene';
-    document.getElementById('detectedSceneBadge').textContent = isManim ? `Scene: ${sceneName}` : 'Auto .mp4';
-
-    const qualityFlag = document.getElementById('manimQuality').value;
-    let installBlock = '';
-    let runBlock = '';
-
-    if (isManim) {
-      installBlock = `!sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg libcairo2-dev libpango1.0-dev texlive texlive-latex-extra > /dev/null\n!pip install -q manim`;
-      runBlock = `code = r'''\n${cleanCode}\n'''\nwith open("decoder_scene.py", "w", encoding="utf-8") as f:\n    f.write(code)\n\n!manim ${qualityFlag} decoder_scene.py ${sceneName}\n\nimport glob, os\nfrom google.colab import files\nvideos = sorted(glob.glob("media/videos/**/*.mp4", recursive=True), key=os.path.getmtime)\nif videos:\n    files.download(videos[-1])`;
-    } else {
-      installBlock = `!pip install -q imageio-ffmpeg moviepy==1.0.3 opencv-python-headless matplotlib Pillow`;
-      runBlock = `import os, glob, time\nfrom google.colab import files\nstart_time = time.time()\n\n${cleanCode}\n\nmp4_files = [f for f in glob.glob("*.mp4") if os.path.getmtime(f) >= start_time - 2]\nif mp4_files:\n    files.download(max(mp4_files, key=os.path.getmtime))`;
-    }
-
-    return { installBlock, runBlock, fullScript: `${installBlock}\n\n${runBlock}` };
-  }
-
-  function processPythonCode() {
-    const raw = editor.value.trim();
-    colabOutput.value = raw ? buildColabPackage(raw).fullScript : '# Paste Python code from any AI on the left...';
-  }
-
-  function copyColabCode() {
-    navigator.clipboard.writeText(colabOutput.value);
-    statusText.textContent = '📋 Colab script copied to clipboard!';
-  }
-
-  function downloadIpynb() {
-    const pkg = buildColabPackage(editor.value.trim());
-    const nb = {
-      nbformat: 4, nbformat_minor: 0,
-      metadata: { colab: { name: "Decoder_Render.ipynb" }, kernelspec: { name: "python3", display_name: "Python 3" } },
-      cells: [
-        { cell_type: "code", execution_count: null, metadata: {}, outputs: [], source: pkg.installBlock.split('\n').map(l => l + '\n') },
-        { cell_type: "code", execution_count: null, metadata: {}, outputs: [], source: pkg.runBlock.split('\n').map(l => l + '\n') }
-      ]
-    };
-    const blob = new Blob([JSON.stringify(nb, null, 2)], { type: 'application/json' });
-    const a = document.createElement('a');
-    a.href = URL.createObjectURL(blob);
-    a.download = `Decoder_Render_${Date.now()}.ipynb`;
-    a.click();
-  }
-
-  // ================= 4. FFMPEG =================
+  // ================= FFMPEG CODE FORMATTER =================
   function processFfmpegCode() {
     const raw = stripMarkdownFences(editor.value);
-    if (!raw) { ffmpegOutput.value = '# Paste FFmpeg command from any AI on the left...'; return; }
+    if (!raw) { ffmpegOutput.value = '# Paste your FFmpeg command on the left...'; return; }
     let cmd = raw.replace(/\\\s*\n/g, ' ').replace(/`\s*\n/g, ' ').replace(/\r?\n/g, ' ').replace(/\s+/g, ' ').trim();
     if (!cmd.startsWith('ffmpeg')) cmd = 'ffmpeg ' + cmd;
     if (!/\s-y(\s|$)/.test(cmd)) cmd = cmd.replace(/^ffmpeg\s+/, 'ffmpeg -y ');
-    const customOut = document.getElementById('ffmpegOutName').value.trim();
-    if (customOut) cmd = cmd.replace(/([^\s"']+\.(mp4|mkv|webm|mov|avi))$/i, customOut);
-
+    const outName = document.getElementById('ffmpegOutName').value.trim();
+    if (outName) cmd = cmd.replace(/([^\s"']+\.(mp4|mkv|webm|mov|avi))$/i, outName);
+    if (!/-pix_fmt\s+yuv420p/i.test(cmd) && /-c:v\s+libx264/i.test(cmd)) {
+      cmd = cmd.replace(/-c:v\s+libx264/i, '-c:v libx264 -pix_fmt yuv420p');
+    }
     const fmt = document.getElementById('ffmpegOsFormat').value;
     if (fmt === 'bash') cmd = cmd.replace(/\s+(-[a-zA-Z0-9:_]+)/g, ' \\\n  $1');
     if (fmt === 'ps') cmd = cmd.replace(/\s+(-[a-zA-Z0-9:_]+)/g, ' `\n  $1');
@@ -2109,16 +1873,19 @@ class DecoderScene(Scene):
 
   function downloadBatFile() {
     const blob = new Blob([`@echo off\n${ffmpegOutput.value}\npause\n`], { type: 'text/plain' });
-    const a = document.createElement('a');
-    a.href = URL.createObjectURL(blob);
-    a.download = 'decoder_render.bat';
-    a.click();
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'decoder_render.bat'; a.click();
   }
 
-  // ================= HELPERS & INIT =================
+  function downloadShFile() {
+    const blob = new Blob([`#!/usr/bin/env bash\n${ffmpegOutput.value}\n`], { type: 'text/plain' });
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'decoder_render.sh'; a.click();
+  }
+
+  // ================= HELPERS =================
   function loadSample(type) {
     editor.value = samples[type];
     localStorage.setItem('decoder_saved_code', samples[type]);
+    updateAutoDurationBadge();
     switchMode(type === 'manim' ? 'python' : type);
   }
 
@@ -2126,15 +1893,15 @@ class DecoderScene(Scene):
     editor.value = '';
     frame.srcdoc = '';
     localStorage.removeItem('decoder_saved_code');
+    updateAutoDurationBadge();
     statusText.textContent = 'Editor cleared.';
   }
 
   function copySmartPrompt() {
     const prompts = {
-      html: `Create a smooth, high-resolution 2D animation using a single self-contained HTML file with a full-viewport <canvas> (responsive to window.innerWidth and window.innerHeight). Keep all CSS and JS inside one file without external assets. Topic: [Write your topic here]`,
-      media: `Create a clean storyboard script with slide titles and image prompts for a 5-slide presentation video about: [Write your topic here]`,
-      python: `Write a complete Python Manim script with a single Scene class for a smooth animation without external files. Topic: [Write your topic here]`,
-      ffmpeg: `Give me a single clean FFmpeg command to render a 4K 60fps H.264 MP4 video. Task: [Write task here]`
+      html: `Create a smooth, high-resolution 2D animation using a single self-contained HTML file with a full-viewport <canvas>. Define const TOTAL_DURATION = 10.0; at the top of the script. Keep all CSS and JS inside one file without external assets. Topic: [Write your topic here]`,
+      python: `Write a Python Manim script with a single Scene class (using Text, Circle, Square, Write, Create, Transform) for a clean animation without external files. Topic: [Write your topic here]`,
+      ffmpeg: `Give me a single clean FFmpeg terminal command to combine frames/videos and audio into a 1080p/4K H.264 MP4 video. Task: [Write task here]`
     };
     navigator.clipboard.writeText(prompts[currentMode]);
     statusText.textContent = `✨ Universal AI prompt copied (Works on ChatGPT, Gemini, Claude, DeepSeek, etc.)!`;
@@ -2143,14 +1910,13 @@ class DecoderScene(Scene):
   window.onload = () => {
     initTheme();
     applyResolutionPreset();
-
-    // Check existing login session
     const savedSession = JSON.parse(localStorage.getItem('decoder_auth_session') || 'null');
     applySessionState(savedSession);
 
     const saved = localStorage.getItem('decoder_saved_code');
     if (saved && saved.trim()) {
       editor.value = saved;
+      updateAutoDurationBadge();
       switchMode(detectCodeType(saved));
     } else {
       loadSample('html');
