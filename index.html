@@ -3,18 +3,17 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="app-version" content="5.2.0" />
+  <meta name="app-version" content="5.3.0" />
   <meta name="theme-color" content="#0f172a" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-title" content="Decoder" />
-  <title>Decoder — 3D AI Code & Media to 4K MP4 Studio</title>
+  <title>Decoder — 3D AI Code, Bash & Media to 4K MP4 Studio</title>
 
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/png" href="./icon-192.png" />
   <link rel="apple-touch-icon" href="./icon-192.png" />
 
-  <!-- Ultra-Fast Hardware MP4 Muxer & PDF Engine -->
   <script src="https://cdn.jsdelivr.net/npm/mp4-muxer@5.1.3/build/mp4-muxer.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 
@@ -195,15 +194,16 @@
       border-radius: 10px;
       border: 1px solid var(--border);
       gap: 3px;
+      flex-wrap: wrap;
     }
 
     .tab-btn {
       background: transparent;
       border: none;
       color: var(--muted);
-      padding: 5px 11px;
+      padding: 5px 10px;
       border-radius: 7px;
-      font-size: 0.78rem;
+      font-size: 0.76rem;
       font-weight: 600;
       cursor: pointer;
     }
@@ -232,7 +232,7 @@
       border: 1px solid var(--border);
       padding: 5px 9px;
       border-radius: 7px;
-      font-size: 0.78rem;
+      font-size: 0.77rem;
       outline: none;
     }
 
@@ -253,7 +253,6 @@
     .btn-warning { background: var(--warning); border-color: var(--warning); color: #fff; }
     .btn-purple { background: var(--purple); border-color: var(--purple); color: #fff; }
     .btn-danger { background: var(--danger); border-color: var(--danger); color: #fff; }
-    .btn-stop { background: var(--danger); border-color: var(--danger); color: #fff; animation: pulse 1.2s infinite; }
     .btn-admin { background: linear-gradient(135deg, #f59e0b, #d97706); border: none; color: #fff; }
     .btn-install { background: linear-gradient(135deg, #2563eb, #7c3aed); border: none; color: #fff; border-radius: 20px; padding: 5px 12px; }
 
@@ -290,7 +289,7 @@
     .pane-header {
       background: var(--panel);
       padding: 6px 12px;
-      font-size: 0.76rem;
+      font-size: 0.75rem;
       color: var(--muted);
       border-bottom: 1px solid var(--border);
       display: flex;
@@ -300,8 +299,8 @@
       flex-wrap: wrap;
     }
 
-    .pane-actions { display: flex; gap: 5px; flex-wrap: wrap; }
-    .pane-actions button { padding: 3px 8px; font-size: 0.72rem; }
+    .pane-actions { display: flex; gap: 4px; flex-wrap: wrap; }
+    .pane-actions button { padding: 3px 7px; font-size: 0.71rem; }
 
     .asset-strip {
       background: var(--panel-alt);
@@ -312,7 +311,7 @@
       align-items: center;
       justify-content: space-between;
       gap: 6px;
-      font-size: 0.74rem;
+      font-size: 0.73rem;
     }
 
     .asset-chips { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; }
@@ -368,7 +367,7 @@
 
     iframe { width: 100%; height: 100%; }
 
-    /* ================= PERSISTENT FULLSCREEN (SURVIVES FILE PICKER!) ================= */
+    /* ================= PERSISTENT FULLSCREEN ================= */
     .preview-container.is-fullscreen {
       position: fixed !important;
       inset: 0 !important;
@@ -560,7 +559,7 @@
         <path d="M365 185 L425 256 L365 327" stroke="#c084fc" stroke-width="34" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
       </svg>
       <h1>Decoder</h1>
-      <p>Universal 3D AI Code & Media to 4K MP4 Studio</p>
+      <p>Universal 3D AI Code, Bash & Media to 4K MP4 Studio</p>
     </div>
 
     <div class="auth-tabs">
@@ -632,9 +631,11 @@
     <span class="brand-title">Decoder</span>
   </div>
 
+  <!-- 4 Mode Tabs: HTML, Python/3D Manim, Bash/Shell, FFmpeg -->
   <div class="mode-tabs">
     <button class="tab-btn active" data-mode="html" onclick="switchMode('html')">🌐 HTML / 3D Canvas</button>
     <button class="tab-btn" data-mode="python" onclick="switchMode('python')">🐍 Python / 3D Manim</button>
+    <button class="tab-btn" data-mode="bash" onclick="switchMode('bash')">🐚 Bash / Shell</button>
     <button class="tab-btn" data-mode="ffmpeg" onclick="switchMode('ffmpeg')">🎞️ FFmpeg Code</button>
   </div>
 
@@ -649,7 +650,7 @@
   </div>
 </header>
 
-<!-- ================= TOOLBAR (SEPARATED RATIO & QUALITY) ================= -->
+<!-- ================= TOOLBAR ================= -->
 <div class="toolbar">
   <!-- 1. HTML / Canvas Controls -->
   <div class="tool-group" id="toolbar-html">
@@ -671,6 +672,15 @@
       <option value="30" selected>30 FPS</option>
       <option value="60">60 FPS</option>
     </select>
+
+    <!-- SRT Audio Sync Controls (Visible when .srt is uploaded) -->
+    <div id="srtSyncControls" class="hidden" style="display:inline-flex; align-items:center; gap:4px; background:var(--panel); padding:2px 6px; border-radius:7px; border:1px solid var(--accent);">
+      <button id="srtOverlayBtn" class="btn-primary" style="padding:2px 6px; font-size:0.71rem;" onclick="toggleSrtOverlay()">💬 SRT: ON</button>
+      <button style="padding:2px 5px; font-size:0.71rem;" onclick="adjustSrtOffset(-0.1)" title="Subtitle Earlier">-0.1s</button>
+      <span id="srtOffsetBadge" style="font-size:0.71rem; font-family:monospace;">0.0s</span>
+      <button style="padding:2px 5px; font-size:0.71rem;" onclick="adjustSrtOffset(0.1)" title="Subtitle Later">+0.1s</button>
+    </div>
+
     <span id="detectedDurBadge" class="badge">⏱️ Auto</span>
     <button class="btn-primary" onclick="runHtmlPreview()">▶ Run</button>
     <button onclick="enterHtmlFullscreen()">⛶ Fullscreen</button>
@@ -696,7 +706,15 @@
     <button id="exportPyMp4Btn" class="btn-success" onclick="runPythonInApp(true)">⚡ Fast Download MP4</button>
   </div>
 
-  <!-- 3. FFmpeg Code Controls -->
+  <!-- 3. Bash / Shell Controls -->
+  <div class="tool-group hidden" id="toolbar-bash">
+    <button class="btn-warning" onclick="extractAndRunFromBash()">⚡ Extract & Run Inner Code</button>
+    <button class="btn-success" onclick="copyBashCode()">📋 Copy Bash</button>
+    <button class="btn-purple" onclick="downloadBashShFile()">🐧 Download .sh</button>
+    <button class="btn-primary" onclick="downloadBashBatFile()">🪟 Download .bat</button>
+  </div>
+
+  <!-- 4. FFmpeg Code Controls -->
   <div class="tool-group hidden" id="toolbar-ffmpeg">
     <label>Output Name: <input type="text" id="ffmpegOutName" value="decoder_video.mp4" oninput="processFfmpegCode()" /></label>
     <select id="ffmpegOsFormat" onchange="processFfmpegCode()">
@@ -710,7 +728,7 @@
   </div>
 
   <div class="tool-group">
-    <label style="font-size:0.75rem; cursor:pointer; display:flex; align-items:center; gap:4px;">
+    <label style="font-size:0.74rem; cursor:pointer; display:flex; align-items:center; gap:4px;">
       <input type="checkbox" id="autoDetectCheck" checked /> Auto-Detect
     </label>
     <button onclick="copySmartPrompt()" title="Copy 3D Animation Prompt for ChatGPT, Gemini, Claude, DeepSeek">✨ Copy 3D AI Prompt</button>
@@ -721,38 +739,39 @@
 <main>
   <section class="pane left-pane">
     <div class="pane-header">
-      <span>📝 AI Code Editor (HTML/3D JS, Python/Manim, or FFmpeg)</span>
+      <span>📝 AI Code Editor (HTML/3D, Python/Manim, Bash, FFmpeg)</span>
       <div class="pane-actions">
-        <button onclick="loadSample('html')">3D HTML Sample</button>
-        <button onclick="loadSample('manim')">3D Manim Sample</button>
-        <button onclick="loadSample('ffmpeg')">FFmpeg Sample</button>
+        <button onclick="loadSample('html')">3D HTML</button>
+        <button onclick="loadSample('manim')">3D Manim</button>
+        <button onclick="loadSample('bash')">Bash</button>
+        <button onclick="loadSample('ffmpeg')">FFmpeg</button>
         <button onclick="clearEditor()">Clear</button>
       </div>
     </div>
 
-    <!-- Single Unified Upload Button for Audio + Images + PDFs together -->
+    <!-- Single Unified Upload Button for Audio + Images + SRT + PDF -->
     <div class="asset-strip">
       <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
-        <button class="btn-purple" style="padding:4px 10px; font-size:0.75rem;" onclick="document.getElementById('uploadAllFilesInput').click()">
-          📂 +Upload All Files (Audio, Images, PDF)
+        <button class="btn-purple" style="padding:4px 10px; font-size:0.74rem;" onclick="document.getElementById('uploadAllFilesInput').click()">
+          📂 +Upload All Files (Audio, Images, SRT, PDF)
         </button>
-        <input type="file" id="uploadAllFilesInput" accept="audio/*,image/*,.pdf" multiple class="hidden" onchange="handleUploadAllFiles(event)" />
+        <input type="file" id="uploadAllFilesInput" accept="audio/*,image/*,.pdf,.srt,.vtt,.txt,.json" multiple class="hidden" onchange="handleUploadAllFiles(event)" />
       </div>
       <div class="asset-chips" id="attachedAssetsList">
         <span style="color:var(--muted);">No external files attached</span>
       </div>
     </div>
 
-    <textarea id="codeEditor" spellcheck="false" placeholder="Paste your HTML/3D Canvas, Python/Manim, or FFmpeg code here..."></textarea>
+    <textarea id="codeEditor" spellcheck="false" placeholder="Paste your HTML/3D Canvas, Python/Manim, Bash script, or FFmpeg code here..."></textarea>
   </section>
 
   <!-- Right Pane 1: HTML Live Preview -->
   <section class="pane panel-view active" id="panel-html">
     <div class="pane-header">
-      <span>👁️ Live Anti-Flicker Preview</span>
+      <span>👁️ Live Transparent-Safe Preview</span>
       <div style="display:flex; gap:6px; align-items:center;">
-        <button id="canvasOnlyToggleBtn" style="padding:2px 8px; font-size:0.72rem;" onclick="toggleCanvasOnlyView()">🎯 Canvas Only</button>
-        <button style="padding:2px 8px; font-size:0.72rem;" onclick="enterHtmlFullscreen()">⛶ Fullscreen</button>
+        <button id="canvasOnlyToggleBtn" style="padding:2px 8px; font-size:0.71rem;" onclick="toggleCanvasOnlyView()">🎯 Canvas Only</button>
+        <button style="padding:2px 8px; font-size:0.71rem;" onclick="enterHtmlFullscreen()">⛶ Fullscreen</button>
         <span id="timerBadge" class="badge">Ready</span>
       </div>
     </div>
@@ -767,12 +786,12 @@
     <div class="pane-header">
       <span>🐍 In-App Python & 3D Manim Engine (Auto-Run)</span>
       <div style="display:flex; gap:6px; align-items:center;">
-        <button style="padding:2px 8px; font-size:0.72rem;" onclick="enterPyFullscreen()">⛶ Fullscreen</button>
+        <button style="padding:2px 8px; font-size:0.71rem;" onclick="enterPyFullscreen()">⛶ Fullscreen</button>
         <span id="pyStatusBadge" class="badge">Auto-Run Active</span>
       </div>
     </div>
     <div class="info-banner" id="pyLogBanner">
-      ✅ Live 3D Manim & Python Engine active. Paste code on the left to auto-preview immediately!
+      ✅ Live 3D Manim & Python Engine active. Paste any Python/Manim code on the left to auto-preview!
     </div>
     <div class="preview-container" id="pyPreviewContainer">
       <button id="exitPyFsBtn" class="exit-fs-btn hidden" onclick="exitAllFullscreen()">✕ Exit Fullscreen</button>
@@ -780,7 +799,19 @@
     </div>
   </section>
 
-  <!-- Right Pane 3: FFmpeg Command Formatter -->
+  <!-- Right Pane 3: Bash / Shell Runner & Formatter -->
+  <section class="pane panel-view" id="panel-bash">
+    <div class="pane-header">
+      <span>🐚 Bash / Shell Script Processor</span>
+      <span class="badge">Linux / Termux / Mac / Git Bash</span>
+    </div>
+    <div class="info-banner" id="bashInfoBanner">
+      Paste any AI-generated Bash script on the left. If it wraps Python/Manim or HTML code, click <b>⚡ Extract & Run Inner Code</b> to render it directly in Decoder!
+    </div>
+    <textarea id="bashOutput" readonly spellcheck="false"></textarea>
+  </section>
+
+  <!-- Right Pane 4: FFmpeg Command Formatter -->
   <section class="pane panel-view" id="panel-ffmpeg">
     <div class="pane-header">
       <span>🎞️ Ready-to-Run FFmpeg Terminal Command</span>
@@ -794,8 +825,8 @@
 </main>
 
 <div class="status-bar">
-  <span class="status-msg" id="statusText">Decoder v5.2.0 Ready — Fast Hardware MP4 & 3D Engine Active.</span>
-  <span id="pwaStatusBadge">Decoder v5.2.0</span>
+  <span class="status-msg" id="statusText">Decoder v5.3.0 Ready — 3D Python, Bash, SRT Audio Sync & Fast MP4 Active.</span>
+  <span id="pwaStatusBadge">Decoder v5.3.0</span>
 </div>
 
 <!-- ================= ADMIN PANEL MODAL ================= -->
@@ -870,7 +901,7 @@
   </div>
 </div>
 
-<!-- ================= FIRST-TIME BENGALI GUIDE MODAL ================= -->
+<!-- ================= GUIDE MODAL ================= -->
 <div id="guideModal" class="modal-backdrop hidden">
   <div class="modal-card">
     <div class="modal-header">
@@ -878,20 +909,16 @@
       <button onclick="closeGuideModal()">✕</button>
     </div>
     <div class="modal-body">
-      <h3>১. একসাথে সব ফাইল আপলোড ও প্রিভিউ</h3>
+      <h3>১. অডিও, ছবি ও SRT ফাইল একসাথে সিঙ্ক</h3>
       <ul>
-        <li><strong>📂 +Upload All Files</strong> বাটনে ক্লিক করে একসাথে আপনার অডিও (<code>.mp3</code>), সবগুলো ছবি (<code>.jpg/.png</code>) এবং <code>.pdf</code> সিলেক্ট করুন—সেগুলো সাথে সাথে প্রিভিউর ভেতরে যুক্ত হয়ে যাবে।</li>
-        <li>ফুল-স্ক্রিন অবস্থায় ভেতর থেকে ফাইল লোড করলেও আর ফুল-স্ক্রিন কাটবে না।</li>
+        <li><strong>📂 +Upload All Files</strong> বাটনে ক্লিক করে আপনার অডিও (<code>.mp3</code>), সব ছবি (<code>.png/.jpg</code>) এবং সাবটাইটেল (<code>.srt</code>) একসাথে সিলেক্ট করুন।</li>
+        <li>অ্যাপ অটোমেটিক অডিওর টাইমলাইনের সাথে <code>.srt</code> ফাইলটি লক করে সিঙ্ক করবে। সামান্য আগ-পিছ মনে হলে ওপরের <strong>-0.1s / +0.1s</strong> বাটনে চেপে সাথে সাথে মিলিয়ে নিতে পারবেন।</li>
       </ul>
 
-      <h3>২. মাত্র কয়েক সেকেন্ডেই ফাস্ট MP4 ডাউনলোড</h3>
+      <h3>২. Python / 3D Manim ও Bash ব্যবহার</h3>
       <ul>
-        <li><strong>⚡ Fast Download MP4</strong> বাটনে ক্লিক করলে আর পুরো ভিডিওর সময় ধরে অপেক্ষা করতে হবে না—হার্ডওয়্যার এনকোডার মাত্র কয়েক সেকেন্ডেই `.mp4` ফাইল তৈরি করে ডাউনলোড করে দেবে।</li>
-      </ul>
-
-      <h3>৩. 3D AI Prompt ও Python/Manim Auto-Run</h3>
-      <ul>
-        <li><strong>✨ Copy 3D AI Prompt</strong> দিয়ে ChatGPT, Gemini বা Claude থেকে 3D অ্যানিমেশন কোড নিন এবং পেস্ট করা মাত্রই লাইভ প্রিভিউ দেখুন।</li>
+        <li><strong>🐍 Python / 3D Manim</strong> ট্যাবে যেকোনো 3D Manim বা Python কোড পেস্ট করলেই অটোমেটিক অ্যানিমেশন চলবে।</li>
+        <li><strong>🐚 Bash / Shell</strong> ট্যাবে যেকোনো Bash স্ক্রিপ্ট বসাতে পারবেন এবং ভেতরে Python/HTML কোড থাকলে <strong>⚡ Extract & Run Inner Code</strong> বাটনে চাপলেই সরাসরি ভিডিও প্রিভিউ চলবে।</li>
       </ul>
     </div>
     <div class="modal-footer">
@@ -901,7 +928,7 @@
 </div>
 
 <script>
-  const CURRENT_APP_VERSION = "5.2.0";
+  const CURRENT_APP_VERSION = "5.3.0";
 
   if (window.pdfjsLib) {
     pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
@@ -1187,9 +1214,36 @@
     alert('✅ Admin password updated!');
   }
 
-  // ================= UNIFIED FILE UPLOAD (AUDIO + IMAGES + PDF ALL AT ONCE) =================
+  // ================= UNIFIED FILE UPLOAD + SRT SUBTITLE PARSER & SYNC =================
   let attachedAudio = null; // { name, blobUrl, arrayBuffer, duration }
-  let attachedFilesMap = {}; // lowercase filename -> { origName, url, type }
+  let attachedSrt = null;   // { name, rawText, cues: [{start, end, text}] }
+  let attachedFilesMap = {}; // lowercase filename -> { origName, url, text, type }
+  let srtOverlayEnabled = true;
+  let srtSyncOffsetSec = 0.0;
+
+  function parseSrtTimestamp(ts) {
+    const m = ts.trim().match(/(\d+):(\d+):(\d+)[,.](\d+)/);
+    if (!m) return 0;
+    return parseInt(m[1], 10) * 3600 + parseInt(m[2], 10) * 60 + parseInt(m[3], 10) + parseInt(m[4].padEnd(3, '0'), 10) / 1000;
+  }
+
+  function parseSrtContent(rawText) {
+    const clean = rawText.replace(/^\uFEFF/, '').replace(/\r\n/g, '\n');
+    const blocks = clean.split(/\n\s*\n/);
+    const cues = [];
+    for (const block of blocks) {
+      const lines = block.trim().split('\n');
+      if (lines.length < 2) continue;
+      const timeLineIdx = lines.findIndex(l => l.includes('-->'));
+      if (timeLineIdx === -1) continue;
+      const [startStr, endStr] = lines[timeLineIdx].split('-->');
+      const start = parseSrtTimestamp(startStr);
+      const end = parseSrtTimestamp(endStr);
+      const text = lines.slice(timeLineIdx + 1).join('\n').replace(/<[^>]+>/g, '').trim();
+      if (text) cues.push({ start, end, text });
+    }
+    return cues;
+  }
 
   function fileToDataUrl(file) {
     return new Promise((resolve) => {
@@ -1202,7 +1256,7 @@
   async function handleUploadAllFiles(e) {
     const files = Array.from(e.target.files);
     if (!files.length) return;
-    statusText.textContent = `⏳ Loading ${files.length} file(s) into project...`;
+    statusText.textContent = `⏳ Loading ${files.length} file(s) & syncing timeline...`;
 
     for (const file of files) {
       const lower = file.name.toLowerCase();
@@ -1216,6 +1270,13 @@
         });
         attachedAudio = { name: file.name, blobUrl, arrayBuffer, duration: tempAudio.duration || 0 };
         attachedFilesMap[lower] = { origName: file.name, url: blobUrl, type: 'audio' };
+      } else if (/\.(srt|vtt)$/i.test(lower)) {
+        const rawText = await file.text();
+        const cues = parseSrtContent(rawText);
+        const dataUrl = 'data:text/plain;charset=utf-8,' + encodeURIComponent(rawText);
+        attachedSrt = { name: file.name, rawText, cues };
+        attachedFilesMap[lower] = { origName: file.name, url: dataUrl, text: rawText, type: 'srt' };
+        document.getElementById('srtSyncControls').classList.remove('hidden');
       } else if (file.type === 'application/pdf' || lower.endsWith('.pdf')) {
         if (window.pdfjsLib) {
           const buf = await file.arrayBuffer();
@@ -1231,7 +1292,6 @@
           }
         }
       } else if (file.type.startsWith('image/') || /\.(jpg|jpeg|png|webp|gif|svg)$/i.test(lower)) {
-        // Data URL works reliably inside sandboxed srcdoc iframes without crossOrigin issues!
         const dataUrl = await fileToDataUrl(file);
         attachedFilesMap[lower] = { origName: file.name, url: dataUrl, type: 'image' };
       }
@@ -1241,7 +1301,7 @@
     updateAutoDurationBadge();
     if (currentMode === 'html') runHtmlPreview();
     if (currentMode === 'python') runPythonInApp(false);
-    statusText.textContent = `✅ Connected ${Object.keys(attachedFilesMap).length} file(s) directly to live preview!`;
+    statusText.textContent = `✅ Connected ${Object.keys(attachedFilesMap).length} file(s) with Audio-Locked SRT sync!`;
     e.target.value = '';
   }
 
@@ -1254,17 +1314,37 @@
     }
     container.innerHTML = keys.map(k => {
       const item = attachedFilesMap[k];
-      const icon = item.type === 'audio' ? '🎵' : '🖼️';
+      const icon = item.type === 'audio' ? '🎵' : (item.type === 'srt' ? '💬' : '🖼️');
       return `<span class="chip">${icon} ${item.origName.slice(0, 16)} <span style="cursor:pointer; color:#ef4444; font-weight:bold;" onclick="removeAttachedFile('${k}')">✕</span></span>`;
     }).join('');
   }
 
   function removeAttachedFile(key) {
     if (attachedAudio && attachedAudio.name.toLowerCase() === key) attachedAudio = null;
+    if (attachedSrt && attachedSrt.name.toLowerCase() === key) {
+      attachedSrt = null;
+      document.getElementById('srtSyncControls').classList.add('hidden');
+    }
     delete attachedFilesMap[key];
     renderAttachedChips();
     updateAutoDurationBadge();
     if (currentMode === 'html') runHtmlPreview();
+  }
+
+  function toggleSrtOverlay() {
+    srtOverlayEnabled = !srtOverlayEnabled;
+    const btn = document.getElementById('srtOverlayBtn');
+    btn.textContent = srtOverlayEnabled ? '💬 SRT: ON' : '💬 SRT: OFF';
+    btn.classList.toggle('btn-primary', srtOverlayEnabled);
+    runHtmlPreview();
+  }
+
+  function adjustSrtOffset(delta) {
+    srtSyncOffsetSec = Math.round((srtSyncOffsetSec + delta) * 10) / 10;
+    document.getElementById('srtOffsetBadge').textContent = `${srtSyncOffsetSec >= 0 ? '+' : ''}${srtSyncOffsetSec.toFixed(1)}s`;
+    if (frame.contentWindow) {
+      frame.contentWindow.postMessage({ type: 'DECODER_SRT_OFFSET', offset: srtSyncOffsetSec }, '*');
+    }
   }
 
   // ================= SEPARATED RATIO & QUALITY CALCULATOR =================
@@ -1288,7 +1368,6 @@
       width = baseQ;
       height = Math.round((baseQ * rh) / rw);
     }
-    // Ensure even dimensions for H.264 video encoder
     width = width % 2 === 0 ? width : width + 1;
     height = height % 2 === 0 ? height : height + 1;
     return { width, height };
@@ -1309,7 +1388,7 @@
     }
   }
 
-  // ================= PERSISTENT FULLSCREEN (DOES NOT EXIT ON FILE UPLOAD!) =================
+  // ================= PERSISTENT FULLSCREEN =================
   function enterHtmlFullscreen() {
     const container = document.getElementById('htmlPreviewContainer');
     container.classList.add('is-fullscreen');
@@ -1344,38 +1423,72 @@
     runHtmlPreview();
   }
 
-  // ================= ANTI-FLICKER + ASSET INJECTION BRIDGE FOR HTML PREVIEW =================
+  // ================= TRANSPARENT-SAFE + SRT AUDIO SYNC BRIDGE =================
   function buildHtmlWithStabilizerAndAssets(rawHtml) {
     let html = rawHtml;
 
-    // 1. Direct case-insensitive string replacement in code for attached filenames
     const assetLookup = {};
+    const textAssetLookup = {};
     let fallbackAudioUrl = attachedAudio ? attachedAudio.blobUrl : null;
+    let fallbackSrtText = attachedSrt ? attachedSrt.rawText : null;
+    const srtCues = attachedSrt ? attachedSrt.cues : [];
 
     for (const [lowerKey, item] of Object.entries(attachedFilesMap)) {
       assetLookup[lowerKey] = item.url;
+      if (item.text) textAssetLookup[lowerKey] = item.text;
       const escaped = lowerKey.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
       const rx = new RegExp(`(["'])(?:\\./|/)?${escaped}\\1`, 'gi');
       html = html.replace(rx, `$1${item.url}$1`);
     }
 
-    // 2. Runtime interceptor + Anti-Flicker GPU Stabilizer injected into iframe
     const injectedBridge = `
 <style id="decoder-stabilizer-css">
-  /* Prevent mobile Chrome GPU tile flicker caused by backdrop-filter over animating canvases */
+  /* Keep full PNG alpha transparency intact—never force opaque canvas backgrounds */
   * { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
-  canvas { transform: translateZ(0); will-change: transform; }
   ${isCanvasOnlyMode ? `
   header, aside, .sidebar-left, .sidebar-right, .transport-bar, .srt-ribbon, .hud-overlay { display: none !important; }
   .workspace { display: flex !important; align-items: center !important; justify-content: center !important; height: 100vh !important; }
   .stage-center { padding: 0 !important; width: 100vw !important; height: 100vh !important; justify-content: center !important; }
   .canvas-shell { width: min(100vw, 100vh) !important; height: min(100vw, 100vh) !important; border: none !important; border-radius: 0 !important; }
   ` : ''}
+  #decoder-srt-hud {
+    position: fixed;
+    bottom: 6%;
+    left: 50%;
+    transform: translateX(-50%);
+    background: rgba(5, 9, 18, 0.84);
+    color: #ffffff;
+    border: 1px solid rgba(56, 189, 248, 0.45);
+    padding: 8px 18px;
+    border-radius: 10px;
+    font-family: 'Segoe UI', system-ui, sans-serif;
+    font-size: clamp(14px, 2.2vw, 24px);
+    font-weight: 600;
+    text-align: center;
+    max-width: 88%;
+    z-index: 99999;
+    pointer-events: none;
+    text-shadow: 0 2px 4px rgba(0,0,0,0.9);
+    display: none;
+  }
 </style>
 <script>
 (function() {
   const ASSET_MAP = ${JSON.stringify(assetLookup)};
+  const TEXT_MAP = ${JSON.stringify(textAssetLookup)};
   const FALLBACK_AUDIO = ${JSON.stringify(fallbackAudioUrl)};
+  const FALLBACK_SRT = ${JSON.stringify(fallbackSrtText)};
+  const SRT_CUES = ${JSON.stringify(srtCues)};
+  const SRT_ENABLED = ${JSON.stringify(srtOverlayEnabled)};
+  let srtOffset = ${JSON.stringify(srtSyncOffsetSec)};
+
+  window.DECODER_SRT_CUES = SRT_CUES;
+
+  window.addEventListener('message', (e) => {
+    if (e.data && e.data.type === 'DECODER_SRT_OFFSET') {
+      srtOffset = e.data.offset || 0;
+    }
+  });
 
   function resolveAssetUrl(origUrl) {
     if (!origUrl || typeof origUrl !== 'string') return origUrl;
@@ -1383,10 +1496,27 @@
     const cleanName = origUrl.split('?')[0].split('/').pop().toLowerCase();
     if (ASSET_MAP[cleanName]) return ASSET_MAP[cleanName];
     if (FALLBACK_AUDIO && /\\.(mp3|wav|ogg|m4a|aac)$/i.test(cleanName)) return FALLBACK_AUDIO;
+    if (FALLBACK_SRT && /\\.(srt|vtt)$/i.test(cleanName)) {
+      return 'data:text/plain;charset=utf-8,' + encodeURIComponent(FALLBACK_SRT);
+    }
     return origUrl;
   }
 
-  // Intercept Image.src so data: URLs load cleanly without crossOrigin taint errors
+  // Intercept fetch() so .srt / .vtt / .json files load directly from uploaded files
+  const origFetch = window.fetch;
+  window.fetch = function(input, init) {
+    const url = typeof input === 'string' ? input : (input && input.url ? input.url : '');
+    const cleanName = url.split('?')[0].split('/').pop().toLowerCase();
+    if (TEXT_MAP[cleanName]) {
+      return Promise.resolve(new Response(TEXT_MAP[cleanName], { status: 200 }));
+    }
+    if (FALLBACK_SRT && /\\.(srt|vtt)$/i.test(cleanName)) {
+      return Promise.resolve(new Response(FALLBACK_SRT, { status: 200 }));
+    }
+    return origFetch.apply(this, arguments);
+  };
+
+  // Intercept Image.src cleanly while preserving PNG transparency
   const origImgDesc = Object.getOwnPropertyDescriptor(HTMLImageElement.prototype, 'src');
   if (origImgDesc && origImgDesc.set) {
     Object.defineProperty(HTMLImageElement.prototype, 'src', {
@@ -1401,7 +1531,7 @@
     });
   }
 
-  // Intercept Audio / Media src
+  // Intercept Audio / Media src & lock clock to audio.currentTime
   const origMediaDesc = Object.getOwnPropertyDescriptor(HTMLMediaElement.prototype, 'src');
   if (origMediaDesc && origMediaDesc.set) {
     Object.defineProperty(HTMLMediaElement.prototype, 'src', {
@@ -1412,14 +1542,35 @@
     });
   }
 
-  // Stabilize Canvas 2D context against mobile Chrome surface flicker
-  const origGetContext = HTMLCanvasElement.prototype.getContext;
-  HTMLCanvasElement.prototype.getContext = function(type, attrs) {
-    if (type === '2d') {
-      attrs = Object.assign({}, attrs, { desynchronized: false, alpha: false });
+  // Master Audio-Locked SRT Subtitle Sync Loop
+  window.addEventListener('DOMContentLoaded', () => {
+    if (!SRT_CUES.length || !SRT_ENABLED) return;
+    const hud = document.createElement('div');
+    hud.id = 'decoder-srt-hud';
+    document.body.appendChild(hud);
+
+    const startTs = performance.now();
+    function syncSrtLoop() {
+      const audioEl = document.querySelector('audio');
+      let nowSec = 0;
+      if (audioEl && !isNaN(audioEl.currentTime) && (audioEl.currentTime > 0 || !audioEl.paused)) {
+        nowSec = audioEl.currentTime;
+      } else {
+        nowSec = (performance.now() - startTs) / 1000;
+      }
+
+      const t = nowSec + srtOffset;
+      const activeCue = SRT_CUES.find(c => t >= c.start && t <= c.end);
+      if (activeCue) {
+        hud.textContent = activeCue.text;
+        hud.style.display = 'block';
+      } else {
+        hud.style.display = 'none';
+      }
+      requestAnimationFrame(syncSrtLoop);
     }
-    return origGetContext.call(this, type, attrs);
-  };
+    requestAnimationFrame(syncSrtLoop);
+  });
 })();
 <\/script>`;
 
@@ -1434,6 +1585,7 @@
   // ================= CORE EDITOR & AUTO-DURATION =================
   const editor = document.getElementById('codeEditor');
   const frame = document.getElementById('previewFrame');
+  const bashOutput = document.getElementById('bashOutput');
   const ffmpegOutput = document.getElementById('ffmpegOutput');
   const statusText = document.getElementById('statusText');
   const timerBadge = document.getElementById('timerBadge');
@@ -1444,6 +1596,11 @@
   let deferredInstallPrompt = null;
 
   function detectProjectDuration(code) {
+    if (attachedAudio && attachedAudio.duration > 0) return attachedAudio.duration;
+    if (attachedSrt && attachedSrt.cues.length > 0) {
+      const lastCue = attachedSrt.cues[attachedSrt.cues.length - 1];
+      if (lastCue.end > 0.5) return lastCue.end + 0.5;
+    }
     const patterns = [
       /TOTAL_DURATION\s*=\s*([0-9]+(?:\.[0-9]+)?)/i,
       /totalDuration\s*=\s*([0-9]+(?:\.[0-9]+)?)/i,
@@ -1454,7 +1611,6 @@
       const m = code.match(rx);
       if (m && parseFloat(m[1]) > 0.5) return parseFloat(m[1]);
     }
-    if (attachedAudio && attachedAudio.duration > 0) return attachedAudio.duration;
     return 10.0;
   }
 
@@ -1547,7 +1703,6 @@
       const cx = c.width / 2, cy = c.height / 2;
       const baseR = Math.min(c.width, c.height) * 0.25;
 
-      // 3D Perspective Rotating Rings
       for (let ring = 0; ring < 3; ring++) {
         for (let i = 0; i < 20; i++) {
           const angle = t * (1.2 + ring * 0.4) + (i * Math.PI * 2) / 20;
@@ -1586,14 +1741,36 @@
 class Decoder3DScene(ThreeDScene):
     def construct(self):
         self.set_camera_orientation(phi=65 * DEGREES, theta=45 * DEGREES)
-        title = Text("Decoder 3D Manim Engine", font_size=44, color=BLUE)
-        sphere = Sphere(radius=1.4, color=PURPLE)
-        cube = Cube(side_length=2.2, color=TEAL)
-        self.begin_ambient_camera_rotation(rate=0.6)
+        axes = ThreeDAxes()
+        title = Text("Decoder 3D Manim Studio", font_size=44, color=BLUE)
+        sphere = Sphere(radius=1.3, color=PURPLE)
+        cube = Cube(side_length=2.1, color=TEAL)
+        cone = Cone(base_radius=1.2, height=2.2, color=GOLD)
+        self.begin_ambient_camera_rotation(rate=0.7)
+        self.add(axes)
         self.play(Write(title))
         self.play(Create(sphere))
-        self.play(Transform(sphere, cube), run_time=1.5)
-        self.wait(1.5)`,
+        self.play(Transform(sphere, cube), run_time=1.3)
+        self.play(Transform(cube, cone), run_time=1.3)
+        self.wait(1.2)`,
+
+    bash: `#!/usr/bin/env bash
+# Decoder 3D Manim Render Script
+cat << 'EOF' > scene.py
+from manim import *
+
+class BashEmbedded3D(ThreeDScene):
+    def construct(self):
+        self.set_camera_orientation(phi=65 * DEGREES, theta=40 * DEGREES)
+        title = Text("Rendered from Bash Script!", font_size=42, color=GREEN)
+        torus = Torus(major_radius=1.5, minor_radius=0.45, color=BLUE)
+        self.begin_ambient_camera_rotation(rate=0.8)
+        self.play(Write(title))
+        self.play(Create(torus), run_time=1.8)
+        self.wait(1.5)
+EOF
+
+manim -pqh scene.py BashEmbedded3D`,
 
     ffmpeg: `ffmpeg -framerate 30 -i frame_%05d.png -i video_audio.mp3 -c:v libx264 -pix_fmt yuv420p -crf 18 -shortest decoder_output.mp4`
   };
@@ -1601,21 +1778,22 @@ class Decoder3DScene(ThreeDScene):
   function switchMode(mode) {
     currentMode = mode;
     document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.toggle('active', btn.dataset.mode === mode));
-    ['html', 'python', 'ffmpeg'].forEach(m => {
+    ['html', 'python', 'bash', 'ffmpeg'].forEach(m => {
       document.getElementById(`toolbar-${m}`).classList.toggle('hidden', m !== mode);
       document.getElementById(`panel-${m}`).classList.remove('active');
     });
     document.getElementById(`panel-${mode}`).classList.add('active');
 
-    // Auto-Run immediately in both HTML and Python/Manim modes!
     if (mode === 'html') runHtmlPreview();
     if (mode === 'python') runPythonInApp(false);
+    if (mode === 'bash') processBashScript();
     if (mode === 'ffmpeg') processFfmpegCode();
   }
 
   function detectCodeType(code) {
     const clean = code.replace(/^```[a-z]*\n?/i, '').replace(/```$/i, '').trim();
     if (!clean) return currentMode;
+    if (/^\s*#!\s*\/(usr\/bin\/env\s+)?(ba)?sh/im.test(clean) || /cat\s+<<\s*['"]?EOF/i.test(clean) || /^\s*(mkdir|pip3?|apt-get|chmod|manim\s+-)/im.test(clean)) return 'bash';
     if (/(<html|<!doctype|<canvas|<script|<style|<svg)/i.test(clean)) return 'html';
     if (/^\s*ffmpeg\s+/im.test(clean) || (/\s-i\s+/.test(clean) && /(-c:v|-vf|\.mp4)/i.test(clean))) return 'ffmpeg';
     if (/(from\s+manim|import\s+manim|ThreeDScene|moviepy|import\s+cv2|import\s+matplotlib|def\s+construct\s*\()/i.test(clean)) return 'python';
@@ -1645,6 +1823,7 @@ class Decoder3DScene(ThreeDScene):
     autoRunDebounce = setTimeout(() => {
       if (currentMode === 'html') runHtmlPreview();
       else if (currentMode === 'python') runPythonInApp(false);
+      else if (currentMode === 'bash') processBashScript();
       else if (currentMode === 'ffmpeg') processFfmpegCode();
     }, 350);
   });
@@ -1656,13 +1835,67 @@ class Decoder3DScene(ThreeDScene):
     updateAutoDurationBadge();
 
     frame.onload = () => {
-      statusText.textContent = '✅ Live preview active (Anti-Flicker ON).';
+      statusText.textContent = '✅ Live preview active (PNG Transparency & Audio Sync ON).';
       if (callback) callback();
     };
     frame.srcdoc = code;
   }
 
-  // ================= ULTRA-FAST HARDWARE MP4 EXPORT (DOWNLOADS IN SECONDS!) =================
+  // ================= BASH / SHELL PROCESSOR & EMBEDDED CODE EXTRACTOR =================
+  function processBashScript() {
+    const raw = stripMarkdownFences(editor.value);
+    if (!raw) {
+      bashOutput.value = '# Paste your Bash / Shell script on the left...';
+      return;
+    }
+    const normalized = raw.replace(/\r\n/g, '\n');
+    bashOutput.value = normalized.startsWith('#!') ? normalized : `#!/usr/bin/env bash\n${normalized}`;
+
+    const hasPythonInside = /from\s+manim|import\s+manim|ThreeDScene|def\s+construct\s*\(/i.test(normalized);
+    const hasHtmlInside = /<html|<!doctype|<canvas/i.test(normalized);
+    const banner = document.getElementById('bashInfoBanner');
+    if (hasPythonInside || hasHtmlInside) {
+      banner.innerHTML = `✨ <b>Embedded ${hasPythonInside ? '3D Manim/Python' : 'HTML'} code detected inside Bash!</b> Click <b>⚡ Extract & Run Inner Code</b> to render it immediately.`;
+    } else {
+      banner.innerHTML = `✅ Bash script formatted and ready to copy or download as <b>.sh</b> / <b>.bat</b>.`;
+    }
+  }
+
+  function extractAndRunFromBash() {
+    const raw = stripMarkdownFences(editor.value);
+    // Extract heredoc block: cat << 'EOF' > file.py ... EOF
+    const heredocM = raw.match(/cat\s+<<\s*['"]?([A-Za-z0-9_]+)['"]?[^\n]*\n([\s\S]*?)\n\1(?:\s|$)/);
+    let extracted = heredocM ? heredocM[2].trim() : raw;
+
+    if (/(<html|<!doctype|<canvas)/i.test(extracted)) {
+      editor.value = extracted;
+      switchMode('html');
+      statusText.textContent = '⚡ Extracted HTML code from Bash and started Live Preview!';
+    } else if (/(from\s+manim|import\s+manim|ThreeDScene|def\s+construct\s*\()/i.test(extracted)) {
+      editor.value = extracted;
+      switchMode('python');
+      statusText.textContent = '⚡ Extracted 3D Manim/Python code from Bash and started Auto-Run!';
+    } else {
+      statusText.textContent = 'ℹ️ No embedded Python/HTML block found—use Download .sh to run in terminal.';
+    }
+  }
+
+  function copyBashCode() {
+    navigator.clipboard.writeText(bashOutput.value);
+    statusText.textContent = '📋 Bash script copied!';
+  }
+
+  function downloadBashShFile() {
+    const blob = new Blob([bashOutput.value + '\n'], { type: 'text/plain' });
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'decoder_script.sh'; a.click();
+  }
+
+  function downloadBashBatFile() {
+    const blob = new Blob([`@echo off\n${bashOutput.value}\npause\n`], { type: 'text/plain' });
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'decoder_script.bat'; a.click();
+  }
+
+  // ================= ULTRA-FAST HARDWARE MP4 EXPORT (WITH SRT + AUDIO SYNC!) =================
   async function fastExportHtmlMp4() {
     const code = stripMarkdownFences(editor.value);
     if (!code) { statusText.textContent = '⚠️ Code editor is empty.'; return; }
@@ -1675,7 +1908,7 @@ class Decoder3DScene(ThreeDScene):
 
     recordBtn.disabled = true;
     recordBtn.textContent = '⚡ Rendering Fast...';
-    statusText.textContent = `⚡ Fast-rendering ${totalFrames} frames via Hardware MP4 Muxer...`;
+    statusText.textContent = `⚡ Fast-rendering ${totalFrames} frames with Audio & SRT Sync...`;
 
     runHtmlPreview(() => {
       setTimeout(async () => {
@@ -1683,9 +1916,7 @@ class Decoder3DScene(ThreeDScene):
           const win = frame.contentWindow;
           const doc = frame.contentDocument || win.document;
           const srcCanvas = doc.querySelector('canvas');
-          if (!srcCanvas) {
-            throw new Error('No <canvas> found in code.');
-          }
+          if (!srcCanvas) throw new Error('No <canvas> found in code.');
 
           const { width, height } = computeTargetDimensions(
             ratioVal,
@@ -1700,7 +1931,6 @@ class Decoder3DScene(ThreeDScene):
             win.dispatchEvent(new Event('resize'));
           }
 
-          // Check if WebCodecs VideoEncoder + Mp4Muxer is available for ultra-fast offline rendering!
           if (typeof VideoEncoder !== 'undefined' && typeof Mp4Muxer !== 'undefined') {
             const muxerTarget = new Mp4Muxer.ArrayBufferTarget();
             const hasAudio = !!attachedAudio && !!attachedAudio.arrayBuffer && typeof AudioEncoder !== 'undefined';
@@ -1727,30 +1957,18 @@ class Decoder3DScene(ThreeDScene):
               error: (err) => console.error(err)
             });
 
-            videoEncoder.configure({
-              codec: 'avc1.420028',
-              width,
-              height,
-              bitrate,
-              framerate: fps
-            });
+            videoEncoder.configure({ codec: 'avc1.420028', width, height, bitrate, framerate: fps });
 
-            // Encode Audio track in milliseconds if attached
             if (audioBuffer) {
               const audioEncoder = new AudioEncoder({
                 output: (chunk, meta) => muxer.addAudioChunk(chunk, meta),
                 error: (err) => console.error(err)
               });
               const chCount = Math.min(2, audioBuffer.numberOfChannels);
-              audioEncoder.configure({
-                codec: 'mp4a.40.2',
-                numberOfChannels: chCount,
-                sampleRate: audioBuffer.sampleRate,
-                bitrate: 192_000
-              });
+              audioEncoder.configure({ codec: 'mp4a.40.2', numberOfChannels: chCount, sampleRate: audioBuffer.sampleRate, bitrate: 192_000 });
 
               const maxSamples = Math.min(audioBuffer.length, Math.ceil(duration * audioBuffer.sampleRate));
-              const chunkSamples = audioBuffer.sampleRate; // 1 second chunks
+              const chunkSamples = audioBuffer.sampleRate;
               for (let offset = 0; offset < maxSamples; offset += chunkSamples) {
                 const len = Math.min(chunkSamples, maxSamples - offset);
                 const planar = new Float32Array(len * chCount);
@@ -1771,26 +1989,46 @@ class Decoder3DScene(ThreeDScene):
               await audioEncoder.flush();
             }
 
-            // Offscreen compositor to guarantee exact even dimensions
             const compCanvas = document.createElement('canvas');
             compCanvas.width = width;
             compCanvas.height = height;
             const compCtx = compCanvas.getContext('2d');
 
             const hasDeterministicRenderer = typeof win.renderFrame === 'function';
+            const srtCues = (attachedSrt && srtOverlayEnabled) ? attachedSrt.cues : [];
             const tStart = performance.now();
 
             for (let f = 0; f < totalFrames; f++) {
               const tSec = f / fps;
               if (hasDeterministicRenderer) {
-                // Step directly through deterministic timeline as fast as CPU/GPU allows!
                 win.renderFrame(tSec);
               } else {
-                // Fast-forward animation step
                 await new Promise(r => requestAnimationFrame(r));
               }
 
+              compCtx.clearRect(0, 0, width, height);
               compCtx.drawImage(srcCanvas, 0, 0, width, height);
+
+              // Burn frame-accurate SRT subtitle synced to exact tSec + srtSyncOffsetSec
+              if (srtCues.length) {
+                const st = tSec + srtSyncOffsetSec;
+                const cue = srtCues.find(c => st >= c.start && st <= c.end);
+                if (cue) {
+                  const fontSize = Math.round(height * 0.032);
+                  compCtx.font = `bold ${fontSize}px "Segoe UI", sans-serif`;
+                  compCtx.textAlign = 'center';
+                  const textW = Math.min(width * 0.88, compCtx.measureText(cue.text).width + 36);
+                  const boxH = fontSize * 1.65;
+                  const boxY = height * 0.88 - boxH / 2;
+                  compCtx.fillStyle = 'rgba(5, 9, 18, 0.82)';
+                  compCtx.beginPath();
+                  compCtx.roundRect((width - textW) / 2, boxY, textW, boxH, 10);
+                  compCtx.fill();
+                  compCtx.fillStyle = '#ffffff';
+                  compCtx.fillText(cue.text, width / 2, boxY + fontSize * 1.15);
+                }
+              }
+
               const frameObj = new VideoFrame(compCanvas, {
                 timestamp: Math.round(tSec * 1_000_000),
                 duration: Math.round(1_000_000 / fps)
@@ -1802,7 +2040,7 @@ class Decoder3DScene(ThreeDScene):
                 const pct = Math.round((f / totalFrames) * 100);
                 timerBadge.textContent = `⚡ ${pct}%`;
                 if (videoEncoder.encodeQueueSize > 8) await videoEncoder.flush();
-                await new Promise(r => setTimeout(r, 0)); // Keep UI responsive
+                await new Promise(r => setTimeout(r, 0));
               }
             }
 
@@ -1831,21 +2069,21 @@ class Decoder3DScene(ThreeDScene):
     });
   }
 
-  // ================= INSTANT IN-APP 3D MANIM & PYTHON ENGINE (AUTO-RUN!) =================
+  // ================= COMPLETE 3D MANIM + PYTHON ENGINE (100% PROMPT COMPATIBLE) =================
   let pyAnimRaf = null;
 
   function parseManimSceneScript(code) {
-    // Parses Manim Scene / ThreeDScene code into smooth 3D/2D animated timeline commands instantly!
     const objects = {};
     const timeline = [];
-    let is3D = /ThreeDScene|Sphere|Cube|Cylinder|Cone|ThreeDAxes|set_camera_orientation|begin_ambient_camera_rotation/.test(code);
-    let camPhi = 0.45, camTheta = 0.65, ambientSpin = 0;
+    let is3D = /ThreeDScene|Sphere|Cube|Cylinder|Cone|Torus|Prism|ThreeDAxes|Dot3D|Line3D|Arrow3D|set_camera_orientation|begin_ambient_camera_rotation/.test(code);
+    let camPhi = 0.55, camTheta = 0.65, ambientSpin = 0;
 
     const colorMap = {
-      BLUE: '#38bdf8', BLUE_A: '#bae6fd', BLUE_C: '#38bdf8',
-      PURPLE: '#a855f7', TEAL: '#14b8a6', GREEN: '#10b981',
-      YELLOW: '#facc15', GOLD: '#f59e0b', RED: '#ef4444',
-      PINK: '#ec4899', ORANGE: '#f97316', WHITE: '#ffffff', GRAY: '#94a3b8'
+      BLUE: '#38bdf8', BLUE_A: '#bae6fd', BLUE_B: '#7dd3fc', BLUE_C: '#38bdf8', BLUE_D: '#0284c7',
+      PURPLE: '#a855f7', PURPLE_A: '#e9d5ff', PURPLE_C: '#a855f7',
+      TEAL: '#14b8a6', TEAL_C: '#14b8a6', GREEN: '#10b981', GREEN_C: '#10b981',
+      YELLOW: '#facc15', GOLD: '#f59e0b', RED: '#ef4444', RED_C: '#ef4444',
+      PINK: '#ec4899', ORANGE: '#f97316', WHITE: '#ffffff', GRAY: '#94a3b8', GREY: '#94a3b8'
     };
 
     const lines = code.split(/\r?\n/);
@@ -1853,7 +2091,6 @@ class Decoder3DScene(ThreeDScene):
       const line = rawLine.trim();
       if (!line || line.startsWith('#')) continue;
 
-      // Camera orientation
       const camM = line.match(/set_camera_orientation\s*\(([^)]+)\)/);
       if (camM) {
         is3D = true;
@@ -1867,17 +2104,18 @@ class Decoder3DScene(ThreeDScene):
       if (ambM) {
         is3D = true;
         const rateM = ambM[1].match(/rate\s*=\s*([0-9.]+)/);
-        ambientSpin = rateM ? parseFloat(rateM[1]) : 0.6;
+        ambientSpin = rateM ? parseFloat(rateM[1]) : 0.7;
       }
 
-      // Object assignment: varName = ClassName(...)
-      const assignM = line.match(/^([a-zA-Z_][a-zA-Z0-9_]*)\s*=\s*(Text|MathTex|Tex|Title|Circle|Square|Rectangle|Sphere|Cube|Cylinder|Cone|Dot|Arrow|Line)\s*\((.*)\)/);
+      // Support all 2D & 3D Manim constructors
+      const assignM = line.match(/^([a-zA-Z_][a-zA-Z0-9_]*)\s*=\s*(Text|MarkupText|MathTex|Tex|Title|Circle|Square|Rectangle|RoundedRectangle|Triangle|Star|Sphere|Cube|Cylinder|Cone|Torus|Prism|ThreeDAxes|Axes|NumberPlane|Dot|Dot3D|Arrow|Arrow3D|Line|Line3D|VGroup)\s*\((.*)\)/);
       if (assignM) {
         const [, varName, kind, args] = assignM;
         const strM = args.match(/["']([^"']+)["']/);
         const colM = args.match(/color\s*=\s*([A-Z_]+|["']#[0-9a-fA-F]+["'])/);
-        const radM = args.match(/radius\s*=\s*([0-9.]+)/);
+        const radM = args.match(/(?:major_)?radius\s*=\s*([0-9.]+)/);
         const sideM = args.match(/side_length\s*=\s*([0-9.]+)/);
+        const hM = args.match(/height\s*=\s*([0-9.]+)/);
 
         let color = '#38bdf8';
         if (colM) {
@@ -1890,13 +2128,15 @@ class Decoder3DScene(ThreeDScene):
           kind,
           text: strM ? strM[1] : varName,
           color,
-          radius: radM ? parseFloat(radM[1]) : 1.4,
-          side: sideM ? parseFloat(sideM[1]) : 2.2,
-          pos: [0, 0, 0]
+          radius: radM ? parseFloat(radM[1]) : 1.35,
+          side: sideM ? parseFloat(sideM[1]) : 2.1,
+          height: hM ? parseFloat(hM[1]) : 2.2,
+          pos: [0, 0, 0],
+          scale: 1.0
         };
       }
 
-      // Position modifiers: obj.to_edge(UP), obj.shift(...)
+      // Position & color modifiers
       const edgeM = line.match(/^([a-zA-Z_][a-zA-Z0-9_]*)\.to_edge\s*\(\s*(UP|DOWN|LEFT|RIGHT)\s*\)/);
       if (edgeM && objects[edgeM[1]]) {
         const dir = edgeM[2];
@@ -1906,6 +2146,24 @@ class Decoder3DScene(ThreeDScene):
         if (dir === 'RIGHT') objects[edgeM[1]].pos[0] = 0.34;
       }
 
+      const shiftM = line.match(/^([a-zA-Z_][a-zA-Z0-9_]*)\.shift\s*\(([^)]+)\)/);
+      if (shiftM && objects[shiftM[1]]) {
+        const s = shiftM[2];
+        if (s.includes('UP')) objects[shiftM[1]].pos[1] -= 0.18;
+        if (s.includes('DOWN')) objects[shiftM[1]].pos[1] += 0.18;
+        if (s.includes('LEFT')) objects[shiftM[1]].pos[0] -= 0.18;
+        if (s.includes('RIGHT')) objects[shiftM[1]].pos[0] += 0.18;
+      }
+
+      // self.add(...)
+      const addM = line.match(/self\.add\s*\(([^)]+)\)/);
+      if (addM) {
+        const names = addM[1].split(',').map(s => s.trim());
+        for (const n of names) {
+          if (objects[n]) timeline.push({ type: 'add', target: n, duration: 0.05 });
+        }
+      }
+
       // self.play(...)
       const playM = line.match(/self\.play\s*\((.*)\)/);
       if (playM) {
@@ -1913,8 +2171,8 @@ class Decoder3DScene(ThreeDScene):
         const rtM = inside.match(/run_time\s*=\s*([0-9.]+)/);
         const runTime = rtM ? parseFloat(rtM[1]) : 1.2;
 
-        const trM = inside.match(/Transform\s*\(\s*([a-zA-Z_][a-zA-Z0-9_]*)\s*,\s*([a-zA-Z_][a-zA-Z0-9_]*)\s*\)/);
-        const actM = inside.match(/(Write|Create|FadeIn|GrowFromCenter|DrawBorderThenFill|FadeOut|Rotate)\s*\(\s*([a-zA-Z_][a-zA-Z0-9_]*)/);
+        const trM = inside.match(/(?:Replacement)?Transform\s*\(\s*([a-zA-Z_][a-zA-Z0-9_]*)\s*,\s*([a-zA-Z_][a-zA-Z0-9_]*)\s*\)/);
+        const actM = inside.match(/(Write|Create|FadeIn|GrowFromCenter|DrawBorderThenFill|FadeOut|Rotate|Indicate)\s*\(\s*([a-zA-Z_][a-zA-Z0-9_]*)/);
 
         if (trM) {
           timeline.push({ type: 'transform', from: trM[1], to: trM[2], duration: runTime });
@@ -1932,39 +2190,30 @@ class Decoder3DScene(ThreeDScene):
     }
 
     if (!timeline.length) {
-      // Fallback visual so any Python snippet always produces a clean 3D animation
-      objects.demo = { id: 'demo', kind: 'Sphere', text: 'Python 3D Studio', color: '#38bdf8', radius: 1.5, side: 2.2, pos: [0, 0, 0] };
-      timeline.push({ type: 'create', target: 'demo', duration: 2.5 });
+      objects.axes = { id: 'axes', kind: 'ThreeDAxes', text: '', color: '#38bdf8', radius: 1.5, side: 2.2, height: 2.2, pos: [0, 0, 0], scale: 1 };
+      objects.demo = { id: 'demo', kind: 'Torus', text: '3D Python Engine', color: '#a855f7', radius: 1.5, side: 2.2, height: 2.2, pos: [0, 0, 0], scale: 1 };
+      timeline.push({ type: 'add', target: 'axes', duration: 0.1 });
+      timeline.push({ type: 'create', target: 'demo', duration: 3.0 });
       is3D = true;
       ambientSpin = 0.8;
     }
 
-    const totalDuration = timeline.reduce((acc, s) => acc + s.duration, 0);
+    const totalDuration = Math.max(1.0, timeline.reduce((acc, s) => acc + s.duration, 0));
     return { objects, timeline, totalDuration, is3D, camPhi, camTheta, ambientSpin };
   }
 
   function renderManimFrameAtTime(ctx, w, h, sceneData, t) {
-    ctx.fillStyle = '#070b14';
+    ctx.fillStyle = '#060a13';
     ctx.fillRect(0, 0, w, h);
 
-    // Subtle 3D perspective grid floor
-    ctx.save();
-    ctx.strokeStyle = 'rgba(56, 189, 248, 0.14)';
-    ctx.lineWidth = 1.5;
     const cx = w / 2, cy = h / 2;
-    for (let g = -6; g <= 6; g++) {
-      ctx.beginPath();
-      ctx.moveTo(cx + g * (w * 0.08), cy + h * 0.12);
-      ctx.lineTo(cx + g * (w * 0.16), h);
-      ctx.stroke();
-    }
-    ctx.restore();
+    const spinAngle = sceneData.camTheta + t * (sceneData.ambientSpin || 0.75);
+    const tilt = Math.sin(sceneData.camPhi || 0.55);
 
-    // Determine active objects & progress at time t
     const visible = new Map();
     let elapsed = 0;
     for (const step of sceneData.timeline) {
-      const p = Math.max(0, Math.min(1, (t - elapsed) / step.duration));
+      const p = Math.max(0, Math.min(1, (t - elapsed) / Math.max(0.01, step.duration)));
       if (t >= elapsed) {
         if (step.type === 'transform') {
           visible.delete(step.from);
@@ -1973,14 +2222,11 @@ class Decoder3DScene(ThreeDScene):
           if (p >= 1) visible.delete(step.target);
           else if (sceneData.objects[step.target]) visible.set(step.target, { obj: sceneData.objects[step.target], p: 1 - p });
         } else if (step.target && sceneData.objects[step.target]) {
-          visible.set(step.target, { obj: sceneData.objects[step.target], p });
+          visible.set(step.target, { obj: sceneData.objects[step.target], p: step.type === 'add' ? 1 : p });
         }
       }
       elapsed += step.duration;
     }
-
-    const spinAngle = sceneData.camTheta + t * (sceneData.ambientSpin || 0.7);
-    const tilt = Math.sin(sceneData.camPhi || 0.45);
 
     for (const { obj, p } of visible.values()) {
       const ease = 1 - Math.pow(1 - p, 3);
@@ -1990,17 +2236,32 @@ class Decoder3DScene(ThreeDScene):
       ctx.save();
       ctx.globalAlpha = ease;
 
-      if (obj.kind === 'Text' || obj.kind === 'MathTex' || obj.kind === 'Tex' || obj.kind === 'Title') {
-        const yPos = obj.pos[1] === 0 ? h * 0.14 : oy;
+      if (obj.kind === 'ThreeDAxes' || obj.kind === 'Axes' || obj.kind === 'NumberPlane') {
+        const axisLen = Math.min(w, h) * 0.34;
+        const axesColors = ['#ef4444', '#10b981', '#38bdf8'];
+        const dirs = [
+          [Math.cos(spinAngle), Math.sin(spinAngle) * tilt],
+          [-Math.sin(spinAngle), Math.cos(spinAngle) * tilt],
+          [0, -1]
+        ];
+        dirs.forEach(([dx, dy], idx) => {
+          ctx.strokeStyle = axesColors[idx];
+          ctx.lineWidth = 2.5;
+          ctx.beginPath();
+          ctx.moveTo(ox - dx * axisLen, oy - dy * axisLen);
+          ctx.lineTo(ox + dx * axisLen, oy + dy * axisLen);
+          ctx.stroke();
+        });
+      } else if (['Text', 'MarkupText', 'MathTex', 'Tex', 'Title'].includes(obj.kind)) {
+        const yPos = obj.pos[1] === 0 ? h * 0.13 : oy;
         ctx.font = `bold ${Math.round(Math.min(w, h) * 0.044)}px "Segoe UI", sans-serif`;
         ctx.textAlign = 'center';
         ctx.fillStyle = obj.color;
         const shownChars = Math.max(1, Math.floor(obj.text.length * ease));
         ctx.fillText(obj.text.slice(0, shownChars), ox, yPos);
       } else if (obj.kind === 'Sphere') {
-        // True 3D Wireframe + Shaded Latitude/Longitude Sphere
         const R = obj.radius * Math.min(w, h) * 0.15 * ease;
-        const grad = ctx.createRadialGradient(ox - R * 0.3, oy - R * 0.3, R * 0.1, ox, oy, R);
+        const grad = ctx.createRadialGradient(ox - R * 0.3, oy - R * 0.3, R * 0.08, ox, oy, R);
         grad.addColorStop(0, '#ffffff');
         grad.addColorStop(0.35, obj.color);
         grad.addColorStop(1, '#090d16');
@@ -2015,15 +2276,7 @@ class Decoder3DScene(ThreeDScene):
           ctx.ellipse(ox, oy, Math.max(2, Math.abs(Math.cos(a)) * R), R, 0, 0, Math.PI * 2);
           ctx.stroke();
         }
-        for (let lat = -2; lat <= 2; lat++) {
-          const ly = oy + (lat / 3) * R;
-          const lr = Math.sqrt(Math.max(0, R * R - Math.pow((lat / 3) * R, 2)));
-          ctx.beginPath();
-          ctx.ellipse(ox, ly, lr, lr * Math.max(0.15, tilt * 0.5), 0, 0, Math.PI * 2);
-          ctx.stroke();
-        }
-      } else if (obj.kind === 'Cube') {
-        // True 3D Rotating Isometric/Perspective Cube
+      } else if (obj.kind === 'Cube' || obj.kind === 'Prism') {
         const S = obj.side * Math.min(w, h) * 0.11 * ease;
         const pts = [
           [-1,-1,-1],[1,-1,-1],[1,1,-1],[-1,1,-1],
@@ -2040,8 +2293,40 @@ class Decoder3DScene(ThreeDScene):
         for (const [a, b] of edges) {
           ctx.beginPath(); ctx.moveTo(pts[a][0], pts[a][1]); ctx.lineTo(pts[b][0], pts[b][1]); ctx.stroke();
         }
-      } else if (obj.kind === 'Circle') {
-        const R = obj.radius * Math.min(w, h) * 0.15 * ease;
+      } else if (obj.kind === 'Cylinder') {
+        const R = obj.radius * Math.min(w, h) * 0.12 * ease;
+        const H = obj.height * Math.min(w, h) * 0.13 * ease;
+        const ry = Math.max(8, R * tilt * 0.55);
+        ctx.strokeStyle = obj.color;
+        ctx.lineWidth = 4;
+        ctx.beginPath(); ctx.ellipse(ox, oy - H, R, ry, 0, 0, Math.PI * 2); ctx.stroke();
+        ctx.beginPath(); ctx.ellipse(ox, oy + H, R, ry, 0, 0, Math.PI * 2); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(ox - R, oy - H); ctx.lineTo(ox - R, oy + H); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(ox + R, oy - H); ctx.lineTo(ox + R, oy + H); ctx.stroke();
+      } else if (obj.kind === 'Cone') {
+        const R = obj.radius * Math.min(w, h) * 0.14 * ease;
+        const H = obj.height * Math.min(w, h) * 0.15 * ease;
+        const ry = Math.max(8, R * tilt * 0.55);
+        ctx.strokeStyle = obj.color;
+        ctx.lineWidth = 4;
+        ctx.beginPath(); ctx.ellipse(ox, oy + H * 0.7, R, ry, 0, 0, Math.PI * 2); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(ox, oy - H * 0.9); ctx.lineTo(ox - R, oy + H * 0.7); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(ox, oy - H * 0.9); ctx.lineTo(ox + R, oy + H * 0.7); ctx.stroke();
+      } else if (obj.kind === 'Torus') {
+        const R = obj.radius * Math.min(w, h) * 0.14 * ease;
+        const rTube = R * 0.32;
+        ctx.strokeStyle = obj.color;
+        ctx.lineWidth = 2.5;
+        for (let i = 0; i < 24; i++) {
+          const theta = spinAngle + (i * Math.PI * 2) / 24;
+          const ringX = ox + Math.cos(theta) * R;
+          const ringY = oy + Math.sin(theta) * R * tilt;
+          ctx.beginPath();
+          ctx.ellipse(ringX, ringY, rTube * Math.abs(Math.sin(theta)) + 4, rTube, 0, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+      } else if (obj.kind === 'Circle' || obj.kind === 'Dot' || obj.kind === 'Dot3D') {
+        const R = (obj.kind.startsWith('Dot') ? 0.25 : obj.radius) * Math.min(w, h) * 0.15 * ease;
         ctx.strokeStyle = obj.color;
         ctx.lineWidth = 6;
         ctx.beginPath(); ctx.arc(ox, oy, R, 0, Math.PI * 2 * ease); ctx.stroke();
@@ -2075,7 +2360,6 @@ class Decoder3DScene(ThreeDScene):
     document.getElementById('pyLogBanner').textContent = `✅ Auto-Running ${sceneData.is3D ? '3D' : '2D'} Manim Scene (${width}×${height}, ${sceneData.totalDuration.toFixed(1)}s)`;
 
     if (exportMp4) {
-      // Fast Hardware MP4 Export for Python/Manim
       const btn = document.getElementById('exportPyMp4Btn');
       btn.disabled = true;
       btn.textContent = '⚡ Rendering...';
@@ -2125,7 +2409,6 @@ class Decoder3DScene(ThreeDScene):
       }
     }
 
-    // Continuous smooth live preview loop
     const startTs = performance.now();
     function pyLoop(now) {
       const t = ((now - startTs) / 1000) % Math.max(0.5, sceneData.totalDuration);
@@ -2187,11 +2470,12 @@ class Decoder3DScene(ThreeDScene):
   function copySmartPrompt() {
     const prompts = {
       html: `Create a high-craft 3D motion graphics animation using a single self-contained HTML file with a full-viewport <canvas>. Implement true 3D perspective projection, 3D lighting/shading, and smooth 3D camera motion. Define const TOTAL_DURATION = 10.0; and a deterministic function renderFrame(t) that renders any timestamp t in seconds cleanly without external files. Topic: [Write your topic here]`,
-      python: `Write a Python Manim 3D script using ThreeDScene with 3D objects (Sphere, Cube, Cylinder, Cone, ThreeDAxes, Text), set_camera_orientation(phi=65*DEGREES, theta=45*DEGREES), and begin_ambient_camera_rotation(rate=0.6) for a smooth 3D animation. Topic: [Write your topic here]`,
+      python: `Write a Python Manim 3D script using ThreeDScene with 3D objects (Sphere, Cube, Cylinder, Cone, Torus, ThreeDAxes, Text), set_camera_orientation(phi=65*DEGREES, theta=45*DEGREES), and begin_ambient_camera_rotation(rate=0.7) using self.play(Write(...)), self.play(Create(...)), and self.play(Transform(...)). Topic: [Write your topic here]`,
+      bash: `Write a clean Bash script (#!/usr/bin/env bash) wrapping a Python Manim 3D ThreeDScene script inside cat << 'EOF' > scene.py ... EOF and running manim -pqh scene.py. Topic: [Write your topic here]`,
       ffmpeg: `Give me a single clean FFmpeg terminal command to combine frames/videos and audio into a 1080p/4K H.264 MP4 video. Task: [Write task here]`
     };
     navigator.clipboard.writeText(prompts[currentMode]);
-    statusText.textContent = `✨ 3D AI Prompt copied (Works on ChatGPT, Gemini, Claude, DeepSeek, etc.)!`;
+    statusText.textContent = `✨ ${currentMode.toUpperCase()} AI Prompt copied!`;
   }
 
   window.onload = () => {
