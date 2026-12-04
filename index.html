@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Decoder" />
-  <title>Decoder — Code & Media to 4K Video Studio</title>
+  <title>Decoder — AI Code & Media to 4K Video Studio</title>
 
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/png" href="./icon-192.png" />
@@ -65,11 +65,130 @@
       transition: background 0.2s, color 0.2s;
     }
 
-    /* Header */
+    /* ================= LOGIN GATE SCREEN ================= */
+    .auth-overlay {
+      position: fixed;
+      inset: 0;
+      background: radial-gradient(circle at top right, #1e1b4b, #090d16 65%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 10000;
+      padding: 16px;
+    }
+
+    .auth-card {
+      background: rgba(17, 24, 39, 0.94);
+      border: 1px solid #334155;
+      border-radius: 18px;
+      width: 100%;
+      max-width: 430px;
+      padding: 26px;
+      box-shadow: 0 25px 60px rgba(0, 0, 0, 0.7);
+      color: #f8fafc;
+    }
+
+    .auth-brand {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      margin-bottom: 20px;
+    }
+
+    .auth-brand h1 {
+      font-size: 1.6rem;
+      margin-top: 10px;
+      background: linear-gradient(135deg, #38bdf8, #818cf8, #c084fc);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .auth-brand p {
+      font-size: 0.82rem;
+      color: #94a3b8;
+      margin-top: 4px;
+    }
+
+    .auth-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      background: #090d16;
+      padding: 4px;
+      border-radius: 10px;
+      border: 1px solid #283548;
+      margin-bottom: 18px;
+    }
+
+    .auth-tab {
+      background: transparent;
+      border: none;
+      color: #94a3b8;
+      padding: 8px;
+      border-radius: 7px;
+      font-weight: 700;
+      font-size: 0.84rem;
+      cursor: pointer;
+      justify-content: center;
+    }
+
+    .auth-tab.active {
+      background: #3b82f6;
+      color: #fff;
+    }
+
+    .form-group {
+      margin-bottom: 14px;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 0.8rem;
+      color: #cbd5e1;
+      margin-bottom: 6px;
+      font-weight: 600;
+    }
+
+    .form-group input, .form-group select {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 8px;
+      background: #090d16;
+      border: 1px solid #334155;
+      color: #f8fafc;
+      font-size: 0.9rem;
+    }
+
+    .form-group input:focus {
+      border-color: #38bdf8;
+    }
+
+    .auth-submit {
+      width: 100%;
+      padding: 11px;
+      border-radius: 9px;
+      background: linear-gradient(135deg, #2563eb, #7c3aed);
+      border: none;
+      color: #fff;
+      font-size: 0.92rem;
+      font-weight: 700;
+      justify-content: center;
+      margin-top: 4px;
+    }
+
+    .auth-error {
+      color: #f87171;
+      font-size: 0.8rem;
+      margin-top: 10px;
+      text-align: center;
+      min-height: 18px;
+    }
+
+    /* ================= HEADER & TOOLBAR ================= */
     header {
       background: var(--panel);
       border-bottom: 1px solid var(--border);
-      padding: 10px 18px;
+      padding: 9px 16px;
       display: flex;
       flex-wrap: wrap;
       align-items: center;
@@ -80,10 +199,9 @@
     .brand {
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 9px;
       font-weight: 800;
-      font-size: 1.2rem;
-      letter-spacing: -0.02em;
+      font-size: 1.15rem;
     }
 
     .brand-title {
@@ -106,12 +224,11 @@
       background: transparent;
       border: none;
       color: var(--muted);
-      padding: 6px 12px;
+      padding: 6px 11px;
       border-radius: 7px;
-      font-size: 0.82rem;
+      font-size: 0.8rem;
       font-weight: 600;
       cursor: pointer;
-      transition: 0.2s;
     }
 
     .tab-btn:hover { color: var(--text); }
@@ -120,40 +237,40 @@
     .header-actions {
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 7px;
+      flex-wrap: wrap;
     }
 
-    /* Toolbar */
     .toolbar {
       background: var(--panel-alt);
       border-bottom: 1px solid var(--border);
-      padding: 8px 18px;
+      padding: 8px 16px;
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
+      gap: 8px;
     }
 
     .tool-group {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
-      gap: 8px;
+      gap: 7px;
     }
 
     select, input[type="number"], input[type="text"], button {
       background: var(--panel);
       color: var(--text);
       border: 1px solid var(--border);
-      padding: 6px 11px;
+      padding: 6px 10px;
       border-radius: 7px;
-      font-size: 0.82rem;
+      font-size: 0.8rem;
       outline: none;
     }
 
-    input[type="number"] { width: 64px; text-align: center; }
-    input[type="text"] { width: 135px; }
+    input[type="number"] { width: 62px; text-align: center; }
+    input[type="text"] { width: 130px; }
 
     button {
       cursor: pointer;
@@ -170,14 +287,21 @@
     .btn-success { background: var(--success); border-color: var(--success); color: #fff; }
     .btn-warning { background: var(--warning); border-color: var(--warning); color: #fff; }
     .btn-purple { background: var(--purple); border-color: var(--purple); color: #fff; }
+    .btn-danger { background: var(--danger); border-color: var(--danger); color: #fff; }
     .btn-stop { background: var(--danger); border-color: var(--danger); color: #fff; animation: pulse 1.2s infinite; }
+
+    .btn-admin {
+      background: linear-gradient(135deg, #f59e0b, #d97706);
+      border: none;
+      color: #fff;
+    }
 
     .btn-install {
       background: linear-gradient(135deg, #2563eb, #7c3aed);
       border: none;
       color: #fff;
       border-radius: 20px;
-      padding: 6px 14px;
+      padding: 6px 13px;
     }
 
     @keyframes pulse {
@@ -185,7 +309,7 @@
       50% { opacity: 0.72; }
     }
 
-    /* Workspace */
+    /* ================= WORKSPACE ================= */
     main {
       flex: 1;
       display: grid;
@@ -247,7 +371,7 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      padding: 16px;
+      padding: 14px;
       overflow: auto;
       position: relative;
     }
@@ -263,7 +387,49 @@
 
     iframe { width: 100%; height: 100%; }
 
-    /* Media Studio Dropzone & List */
+    /* ================= FULLSCREEN PREVIEW MODE ================= */
+    .preview-container.is-fullscreen {
+      position: fixed !important;
+      inset: 0 !important;
+      width: 100vw !important;
+      height: 100vh !important;
+      z-index: 9500 !important;
+      padding: 0 !important;
+      background: #000000 !important;
+    }
+
+    .preview-container.is-fullscreen iframe,
+    .preview-container.is-fullscreen #mediaPreviewCanvas {
+      width: 100vw !important;
+      height: 100vh !important;
+      max-width: 100vw !important;
+      max-height: 100vh !important;
+      border: none !important;
+      border-radius: 0 !important;
+      object-fit: contain;
+    }
+
+    .exit-fs-btn {
+      position: fixed;
+      top: 16px;
+      right: 18px;
+      z-index: 9600;
+      background: rgba(15, 23, 42, 0.85);
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      padding: 8px 15px;
+      border-radius: 25px;
+      font-size: 0.85rem;
+      backdrop-filter: blur(6px);
+      box-shadow: 0 6px 20px rgba(0,0,0,0.6);
+    }
+
+    .exit-fs-btn:hover {
+      background: #ef4444;
+      border-color: #ef4444;
+    }
+
+    /* Media Studio */
     .media-workspace {
       flex: 1;
       padding: 16px;
@@ -281,7 +447,6 @@
       text-align: center;
       background: var(--panel);
       cursor: pointer;
-      transition: 0.2s;
     }
 
     .upload-box:hover { border-color: var(--accent); }
@@ -370,11 +535,11 @@
     .status-msg { color: var(--accent); font-weight: 600; }
     .hidden { display: none !important; }
 
-    /* Modal (Bengali Onboarding Guide) */
+    /* ================= MODALS (GUIDE & ADMIN PANEL) ================= */
     .modal-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(0, 0, 0, 0.72);
+      background: rgba(0, 0, 0, 0.75);
       backdrop-filter: blur(5px);
       display: flex;
       align-items: center;
@@ -387,17 +552,17 @@
       background: var(--panel);
       border: 1px solid var(--border);
       border-radius: 16px;
-      max-width: 650px;
+      max-width: 660px;
       width: 100%;
       max-height: 88vh;
       display: flex;
       flex-direction: column;
-      box-shadow: 0 25px 50px rgba(0, 0, 0, 0.6);
+      box-shadow: 0 25px 50px rgba(0, 0, 0, 0.65);
       overflow: hidden;
     }
 
     .modal-header {
-      padding: 16px 20px;
+      padding: 15px 20px;
       border-bottom: 1px solid var(--border);
       display: flex;
       align-items: center;
@@ -408,13 +573,13 @@
       padding: 18px 22px;
       overflow-y: auto;
       line-height: 1.65;
-      font-size: 0.92rem;
+      font-size: 0.9rem;
     }
 
     .modal-body h3 {
       color: #38bdf8;
       margin: 14px 0 6px;
-      font-size: 1rem;
+      font-size: 0.98rem;
     }
 
     .modal-body h3:first-child { margin-top: 0; }
@@ -422,7 +587,7 @@
     .modal-body li { margin-bottom: 6px; }
 
     .modal-footer {
-      padding: 14px 20px;
+      padding: 13px 20px;
       border-top: 1px solid var(--border);
       display: flex;
       flex-wrap: wrap;
@@ -430,6 +595,40 @@
       align-items: center;
       gap: 10px;
       background: var(--panel-alt);
+    }
+
+    .generated-box {
+      background: var(--editor-bg);
+      border: 1px dashed var(--accent);
+      padding: 12px;
+      border-radius: 10px;
+      margin-top: 12px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .code-pill {
+      font-family: monospace;
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: #38bdf8;
+      letter-spacing: 0.05em;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 12px;
+      font-size: 0.8rem;
+    }
+
+    th, td {
+      border-bottom: 1px solid var(--border);
+      padding: 8px 6px;
+      text-align: left;
     }
 
     @media (max-width: 900px) {
@@ -440,10 +639,67 @@
 </head>
 <body>
 
+<!-- ================= LOGIN SCREEN ================= -->
+<div id="authOverlay" class="auth-overlay">
+  <div class="auth-card">
+    <div class="auth-brand">
+      <svg width="54" height="54" viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="loginLogoGrad" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#38bdf8"/>
+            <stop offset="50%" stop-color="#6366f1"/>
+            <stop offset="100%" stop-color="#c084fc"/>
+          </linearGradient>
+        </defs>
+        <rect width="512" height="512" rx="115" fill="url(#loginLogoGrad)"/>
+        <rect x="28" y="28" width="456" height="456" rx="95" fill="#090d16" fill-opacity="0.84"/>
+        <path d="M165 185 L95 256 L165 327" stroke="#38bdf8" stroke-width="34" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+        <polygon points="222,182 222,330 342,256" fill="url(#loginLogoGrad)"/>
+        <path d="M365 185 L425 256 L365 327" stroke="#c084fc" stroke-width="34" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+      </svg>
+      <h1>Decoder</h1>
+      <p>Universal AI Code & Media to 4K Video Studio</p>
+    </div>
+
+    <div class="auth-tabs">
+      <button id="tabUserLogin" class="auth-tab active" onclick="switchAuthTab('user')">👤 User Login</button>
+      <button id="tabAdminLogin" class="auth-tab" onclick="switchAuthTab('admin')">👑 Admin Login</button>
+    </div>
+
+    <!-- User Login Form -->
+    <form id="userLoginForm" onsubmit="handleUserLogin(event)">
+      <div class="form-group">
+        <label>Mobile Number (User ID)</label>
+        <input type="tel" id="userMobileInput" placeholder="e.g. 017XXXXXXXX" required />
+      </div>
+      <div class="form-group">
+        <label>Secret Code (Provided by Admin)</label>
+        <input type="text" id="userSecretInput" placeholder="e.g. DEC-LT-XXXX-XXXX" required style="text-transform:uppercase; font-family:monospace;" />
+      </div>
+      <button type="submit" class="auth-submit">🔓 Unlock & Login</button>
+    </form>
+
+    <!-- Admin Login Form -->
+    <form id="adminLoginForm" class="hidden" onsubmit="handleAdminLogin(event)">
+      <div class="form-group">
+        <label>Admin Username</label>
+        <input type="text" id="adminUserInput" value="admin" required />
+      </div>
+      <div class="form-group">
+        <label>Admin Password</label>
+        <input type="password" id="adminPassInput" placeholder="Enter Admin Password" required />
+      </div>
+      <button type="submit" class="auth-submit">👑 Login as Admin</button>
+    </form>
+
+    <div id="authErrorMsg" class="auth-error"></div>
+  </div>
+</div>
+
+<!-- ================= MAIN APP HEADER ================= -->
 <header>
   <div class="brand">
-    <!-- Custom Decoder Logo SVG -->
-    <svg width="34" height="34" viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg">
+    <svg width="32" height="32" viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg">
       <defs>
         <linearGradient id="decoderGrad" x1="0" y1="0" x2="1" y2="1">
           <stop offset="0%" stop-color="#38bdf8"/>
@@ -453,11 +709,8 @@
       </defs>
       <rect width="512" height="512" rx="115" fill="url(#decoderGrad)"/>
       <rect x="28" y="28" width="456" height="456" rx="95" fill="#090d16" fill-opacity="0.82"/>
-      <!-- Left Code Bracket < -->
       <path d="M165 185 L95 256 L165 327" stroke="#38bdf8" stroke-width="34" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
-      <!-- Center Play Symbol -->
       <polygon points="222,182 222,330 342,256" fill="url(#decoderGrad)"/>
-      <!-- Right Code Bracket > -->
       <path d="M365 185 L425 256 L365 327" stroke="#c084fc" stroke-width="34" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
     </svg>
     <span class="brand-title">Decoder</span>
@@ -471,13 +724,16 @@
   </div>
 
   <div class="header-actions">
-    <button id="themeToggleBtn" onclick="toggleTheme()" title="Switch Light/Dark Theme">☀️ Light</button>
-    <button onclick="openGuideModal()" title="ব্যবহারের নির্দেশিকা দেখুন">📖 Guide</button>
+    <span id="sessionUserBadge" class="badge">👤 Guest</span>
+    <button id="adminPanelBtn" class="btn-admin hidden" onclick="openAdminModal()">👑 Admin Panel</button>
+    <button id="themeToggleBtn" onclick="toggleTheme()">☀️ Light</button>
+    <button onclick="openGuideModal()">📖 Guide</button>
     <button id="installAppBtn" class="btn-install hidden" onclick="installPWA()">📲 Install App</button>
+    <button onclick="logoutSession()" title="Logout">🚪</button>
   </div>
 </header>
 
-<!-- Mode-Specific Toolbar -->
+<!-- ================= TOOLBAR ================= -->
 <div class="toolbar">
   <!-- 1. HTML / Canvas Toolbar -->
   <div class="tool-group" id="toolbar-html">
@@ -486,7 +742,7 @@
       <option value="1920x1080" selected>1080p Full HD (1920×1080)</option>
       <option value="2560x1440">2K QHD (2560×1440)</option>
       <option value="3840x2160">4K UHD (3840×2160)</option>
-      <option value="1080x1920">9:16 Shorts/Reels (1080×1920)</option>
+      <option value="1080x1920">9:16 Vertical (1080×1920)</option>
       <option value="1440x2560">9:16 2K Vertical (1440×2560)</option>
       <option value="1080x1080">1:1 Square HD (1080×1080)</option>
     </select>
@@ -497,35 +753,33 @@
     <label title="Duration in seconds (0 = manual stop)">
       ⏱️ <input type="number" id="durationInput" value="6" min="0" max="300" /> sec
     </label>
-    <label class="badge" style="cursor:pointer;" title="Optional: Attach Audio to Canvas Video">
+    <label class="badge" style="cursor:pointer;" title="Attach Background Audio">
       🎵 +Audio <input type="file" id="htmlAudioInput" accept="audio/*" class="hidden" onchange="handleHtmlAudioUpload(event)" />
     </label>
     <span id="htmlAudioBadge" class="badge hidden"></span>
-    <button class="btn-primary" onclick="runHtmlPreview()">▶ Preview</button>
+    <button class="btn-primary" onclick="openHtmlFullscreenPreview()">▶ Fullscreen Preview</button>
     <button id="recordBtn" class="btn-success" onclick="toggleCanvasRecord()">⏺ Render & Download</button>
   </div>
 
-  <!-- 2. Media Studio (Image/PDF/Audio) Toolbar -->
+  <!-- 2. Media Studio Toolbar -->
   <div class="tool-group hidden" id="toolbar-media">
-    <select id="mediaResolutionSelect" title="Export Resolution">
+    <select id="mediaResolutionSelect">
       <option value="1920x1080" selected>1080p Full HD (1920×1080)</option>
       <option value="2560x1440">2K QHD (2560×1440)</option>
       <option value="3840x2160">4K UHD (3840×2160)</option>
       <option value="1080x1920">9:16 Vertical (1080×1920)</option>
     </select>
-    <select id="transitionSelect" title="Slide Transition">
+    <select id="transitionSelect">
       <option value="kenburns" selected>Smooth Zoom (Ken Burns)</option>
       <option value="fade">Crossfade</option>
       <option value="none">None (Static)</option>
     </select>
-    <label title="Seconds per slide">
-      Slide Sec: <input type="number" id="slideDurationInput" value="3" min="1" max="60" />
+    <label>Slide Sec: <input type="number" id="slideDurationInput" value="3" min="1" max="60" /></label>
+    <label style="font-size:0.78rem; cursor:pointer;">
+      <input type="checkbox" id="syncAudioDuration" checked /> Fit to Audio
     </label>
-    <label style="font-size:0.8rem; cursor:pointer;">
-      <input type="checkbox" id="syncAudioDuration" checked /> Fit to Audio Length
-    </label>
-    <button class="btn-primary" onclick="startMediaPreview(false)">▶ Preview Slideshow</button>
-    <button id="mediaRecordBtn" class="btn-success" onclick="startMediaPreview(true)">⏺ Render & Download Video</button>
+    <button class="btn-primary" onclick="startMediaPreview(false, true)">▶ Fullscreen Preview</button>
+    <button id="mediaRecordBtn" class="btn-success" onclick="startMediaPreview(true, false)">⏺ Render & Download</button>
   </div>
 
   <!-- 3. Python (Colab) Toolbar -->
@@ -555,20 +809,20 @@
   </div>
 
   <div class="tool-group">
-    <label style="font-size:0.78rem; cursor:pointer; display:flex; align-items:center; gap:4px;">
+    <label style="font-size:0.76rem; cursor:pointer; display:flex; align-items:center; gap:4px;">
       <input type="checkbox" id="autoDetectCheck" checked /> Auto-Detect
     </label>
-    <button onclick="copySmartPrompt()" title="Copy optimized prompt for Gemini">✨ Copy Gemini Prompt</button>
+    <button onclick="copySmartPrompt()" title="Copy prompt for ChatGPT, Gemini, Claude, DeepSeek, etc.">✨ Copy AI Prompt</button>
   </div>
 </div>
 
+<!-- ================= MAIN SPLIT WORKSPACE ================= -->
 <main>
-  <!-- Left Pane: Code Editor OR Media Uploader -->
+  <!-- Left Pane -->
   <section class="pane left-pane">
-    <!-- Code Editor View (for HTML, Python, FFmpeg) -->
     <div id="left-code-view" class="panel-view active">
       <div class="pane-header">
-        <span>📝 Code Editor (Paste & Edit Code Here)</span>
+        <span>📝 AI Code Editor (ChatGPT, Gemini, Claude, DeepSeek, Grok, etc.)</span>
         <div class="pane-actions">
           <button onclick="loadSample('html')">HTML Sample</button>
           <button onclick="loadSample('manim')">Manim Sample</button>
@@ -576,13 +830,12 @@
           <button onclick="clearEditor()">Clear</button>
         </div>
       </div>
-      <textarea id="codeEditor" spellcheck="false" placeholder="Paste HTML/Canvas, Python (Manim/MoviePy), or FFmpeg code here..."></textarea>
+      <textarea id="codeEditor" spellcheck="false" placeholder="Paste animation code from any AI (ChatGPT, Gemini, Claude, DeepSeek, Grok)..."></textarea>
     </div>
 
-    <!-- Media Uploader View (for Image / PDF / Audio mode) -->
     <div id="left-media-view" class="panel-view">
       <div class="pane-header">
-        <span>📂 Upload Images, PDF Pages & Audio Track</span>
+        <span>📂 Upload Images, PDF Pages & Audio</span>
         <div class="pane-actions">
           <button onclick="clearMediaFiles()">Clear All</button>
         </div>
@@ -591,7 +844,7 @@
         <div class="upload-box" onclick="document.getElementById('mediaFilesInput').click()">
           <div style="font-size:1.6rem; margin-bottom:6px;">🖼️ 📄</div>
           <strong>Click to Upload Images or PDF File</strong>
-          <p style="font-size:0.78rem; color:var(--muted); margin-top:4px;">Supports PNG, JPG, WEBP (multiple) or a multi-page PDF document</p>
+          <p style="font-size:0.78rem; color:var(--muted); margin-top:4px;">Supports PNG, JPG, WEBP or multi-page PDF documents</p>
           <input type="file" id="mediaFilesInput" accept="image/*,.pdf" multiple class="hidden" onchange="handleMediaFilesUpload(event)" />
         </div>
 
@@ -616,37 +869,45 @@
   <section class="pane panel-view active" id="panel-html">
     <div class="pane-header">
       <span>👁️ Live Canvas Preview</span>
-      <span id="timerBadge" class="badge">Ready</span>
+      <div style="display:flex; gap:6px; align-items:center;">
+        <button style="padding:2px 8px; font-size:0.72rem;" onclick="openHtmlFullscreenPreview()">⛶ Fullscreen</button>
+        <span id="timerBadge" class="badge">Ready</span>
+      </div>
     </div>
-    <div class="preview-container">
+    <div class="preview-container" id="htmlPreviewContainer">
+      <button id="exitHtmlFsBtn" class="exit-fs-btn hidden" onclick="exitAllFullscreen()">✕ Exit Fullscreen</button>
       <iframe id="previewFrame" sandbox="allow-scripts allow-same-origin"></iframe>
     </div>
   </section>
 
-  <!-- Right Pane 2: Media Studio Live Canvas Preview -->
+  <!-- Right Pane 2: Media Studio Preview -->
   <section class="pane panel-view" id="panel-media">
     <div class="pane-header">
       <span>🎬 Slideshow & PDF Video Preview</span>
-      <span id="mediaTimerBadge" class="badge">0 Slides</span>
+      <div style="display:flex; gap:6px; align-items:center;">
+        <button style="padding:2px 8px; font-size:0.72rem;" onclick="startMediaPreview(false, true)">⛶ Fullscreen</button>
+        <span id="mediaTimerBadge" class="badge">0 Slides</span>
+      </div>
     </div>
-    <div class="preview-container">
+    <div class="preview-container" id="mediaPreviewContainer">
+      <button id="exitMediaFsBtn" class="exit-fs-btn hidden" onclick="exitAllFullscreen()">✕ Exit Fullscreen</button>
       <canvas id="mediaPreviewCanvas" width="1920" height="1080"></canvas>
     </div>
   </section>
 
-  <!-- Right Pane 3: Python -> Google Colab Output -->
+  <!-- Right Pane 3: Python -> Colab -->
   <section class="pane panel-view" id="panel-python">
     <div class="pane-header">
       <span>🐍 Google Colab Ready Script (Auto-Install + Render + Download)</span>
       <span id="detectedSceneBadge" class="badge">Scene: Auto</span>
     </div>
     <div class="info-banner">
-      Copy this script → Open Google Colab → Paste & click Play (▶). Your video will render in the cloud and download automatically.
+      Copy this script → Open Google Colab → Paste & click Play (▶). Your video renders in the cloud and downloads automatically.
     </div>
     <textarea id="colabOutput" readonly spellcheck="false"></textarea>
   </section>
 
-  <!-- Right Pane 4: FFmpeg Output -->
+  <!-- Right Pane 4: FFmpeg -->
   <section class="pane panel-view" id="panel-ffmpeg">
     <div class="pane-header">
       <span>🎞️ Optimized FFmpeg Command</span>
@@ -660,11 +921,84 @@
 </main>
 
 <div class="status-bar">
-  <span class="status-msg" id="statusText">Decoder Ready — Supports up to 4K UHD Video Export.</span>
-  <span id="pwaStatusBadge">Decoder Studio v3.0</span>
+  <span class="status-msg" id="statusText">Decoder Ready — Supports All AI Models & 4K Export.</span>
+  <span id="pwaStatusBadge">Decoder Studio v4.0</span>
 </div>
 
-<!-- First-Time Bengali Guide Modal -->
+<!-- ================= ADMIN PANEL MODAL ================= -->
+<div id="adminModal" class="modal-backdrop hidden">
+  <div class="modal-card">
+    <div class="modal-header">
+      <strong style="font-size:1.05rem;">👑 Admin Control Panel — Secret Code Generator</strong>
+      <button onclick="closeAdminModal()">✕</button>
+    </div>
+    <div class="modal-body">
+      <h3>Generate Secret Code for New User</h3>
+      <p style="font-size:0.82rem; color:var(--muted); margin-bottom:12px;">
+        Enter the user's Mobile Number. The generated code is cryptographically locked to their mobile number and works on any device without a server.
+      </p>
+
+      <div style="display:grid; grid-template-columns: 1fr 1fr; gap:10px;">
+        <div class="form-group">
+          <label>User Mobile Number (ID)</label>
+          <input type="tel" id="genUserMobile" placeholder="e.g. 01712345678" />
+        </div>
+        <div class="form-group">
+          <label>Access Validity</label>
+          <select id="genValidityDays">
+            <option value="0" selected>Lifetime Access</option>
+            <option value="7">7 Days Trial</option>
+            <option value="30">30 Days (1 Month)</option>
+            <option value="90">90 Days (3 Months)</option>
+            <option value="365">365 Days (1 Year)</option>
+          </select>
+        </div>
+      </div>
+
+      <button class="btn-primary" style="width:100%; justify-content:center; padding:9px;" onclick="adminGenerateCode()">
+        🔑 Generate User Secret Code
+      </button>
+
+      <div id="generatedResultBox" class="generated-box hidden">
+        <div>
+          <div style="font-size:0.75rem; color:var(--muted);">Secret Code for <strong id="resMobileLabel"></strong>:</div>
+          <div class="code-pill" id="resCodeLabel"></div>
+        </div>
+        <div style="display:flex; gap:6px;">
+          <button class="btn-success" onclick="copyGeneratedCodeOnly()">📋 Copy Code</button>
+          <button class="btn-purple" onclick="copyFullInviteMessage()">📤 Copy Invite Msg</button>
+        </div>
+      </div>
+
+      <h3>Recent Generated Codes</h3>
+      <div style="max-height:160px; overflow-y:auto;">
+        <table>
+          <thead>
+            <tr>
+              <th>Mobile ID</th>
+              <th>Secret Code</th>
+              <th>Validity</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody id="adminHistoryTable"></tbody>
+        </table>
+      </div>
+
+      <h3>Change Admin Password</h3>
+      <div style="display:flex; gap:8px; margin-top:6px;">
+        <input type="password" id="newAdminPassInput" placeholder="New Admin Password" style="flex:1;" />
+        <button class="btn-warning" onclick="updateAdminPassword()">Update Password</button>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-purple" onclick="downloadDecoderIcons()">🎨 Download App Icons (.png)</button>
+      <button onclick="closeAdminModal()">Close</button>
+    </div>
+  </div>
+</div>
+
+<!-- ================= FIRST-TIME BENGALI GUIDE MODAL ================= -->
 <div id="guideModal" class="modal-backdrop hidden">
   <div class="modal-card">
     <div class="modal-header">
@@ -672,29 +1006,27 @@
       <button onclick="closeGuideModal()">✕</button>
     </div>
     <div class="modal-body">
-      <h3>১. HTML / Canvas কোড থেকে ভিডিও (1080p / 2K / 4K)</h3>
+      <h3>১. লগইন ও অ্যাক্সেস নিয়ম</h3>
       <ul>
-        <li>Gemini-এর দেওয়া HTML/Canvas অ্যানিমেশন কোডটি বাম পাশের এডিটরে পেস্ট করুন।</li>
-        <li>ওপরের মেনু থেকে রেজোলিউশন (<strong>1080p, 2K বা 4K</strong>) এবং কত সেকেন্ড ভিডিও চান তা সিলেক্ট করুন।</li>
-        <li>চাইলে <strong>+Audio</strong> বাটনে ক্লিক করে ব্যাকগ্রাউন্ড মিউজিক যুক্ত করতে পারেন।</li>
-        <li><strong>Render & Download</strong> বাটনে ক্লিক করলেই অ্যানিমেশনটি শুরু থেকে রেকর্ড হয়ে সরাসরি ভিডিও ফাইল হিসেবে ডাউনলোড হবে।</li>
+        <li><strong>নতুন ইউজার:</strong> লগইন করতে আপনার <strong>মোবাইল নাম্বার (User ID)</strong> এবং অ্যাডমিনের দেওয়া <strong>Secret Code</strong> ব্যবহার করুন।</li>
+        <li><strong>অ্যাডমিন:</strong> Admin Login ট্যাব থেকে লগইন করে হেডারের <strong>👑 Admin Panel</strong> বাটনে ক্লিক করলে নতুন ইউজারদের মোবাইল নাম্বার দিয়ে সিক্রেট কোড তৈরি করতে পারবেন।</li>
       </ul>
 
-      <h3>২. ছবি, PDF ও অডিও দিয়ে ভিডিও তৈরি</h3>
+      <h3>২. যেকোনো AI কোড থেকে ভিডিও (1080p / 2K / 4K)</h3>
       <ul>
-        <li>ওপরের <strong>Image / PDF / Audio</strong> ট্যাবে যান।</li>
-        <li>একাধিক ছবি (JPG/PNG) অথবা যেকোনো <strong>PDF ফাইল</strong> আপলোড করলে প্রতিটি পৃষ্ঠা অটোমেটিক স্লাইড হয়ে যাবে।</li>
-        <li>নিচে অডিও ফাইল যুক্ত করে <strong>Render & Download Video</strong> চাপলেই স্লাইডশো ভিডিও তৈরি হয়ে যাবে।</li>
+        <li><strong>ChatGPT, Gemini, Claude, DeepSeek বা Grok</strong>—যেকোনো AI-এর দেওয়া HTML/Canvas অ্যানিমেশন কোড বাম পাশের এডিটরে পেস্ট করুন।</li>
+        <li><strong>▶ Fullscreen Preview</strong> বাটনে ক্লিক করলে ভিডিওটি সরাসরি ফুল-স্ক্রিনে দেখা যাবে।</li>
+        <li>ওপরের মেনু থেকে <strong>1080p, 2K বা 4K</strong> সিলেক্ট করে <strong>⏺ Render & Download</strong> চাপলেই ভিডিও ডাউনলোড হয়ে যাবে।</li>
       </ul>
 
-      <h3>৩. Python (Manim / MoviePy) ও FFmpeg কোড</h3>
+      <h3>৩. ছবি, PDF ও অডিও দিয়ে ভিডিও তৈরি</h3>
       <ul>
-        <li>Python কোড পেস্ট করলে অ্যাপটি অটোমেটিক তা <strong>Google Colab</strong>-এর উপযোগী করে দেবে। শুধু কপি করে Colab-এ চালালেই পিসিতে কিছু ইনস্টল ছাড়াই ভিডিও ডাউনলোড হবে।</li>
+        <li><strong>Image / PDF / Audio</strong> ট্যাবে গিয়ে একাধিক ছবি বা যেকোনো <strong>PDF ফাইল</strong> আপলোড করুন এবং অডিও যুক্ত করে ফুল-স্ক্রিন প্রিভিউ ও ভিডিও রেন্ডার করুন।</li>
       </ul>
 
-      <h3>৪. মোবাইল ও পিসিতে আসল অ্যাপ হিসেবে ইনস্টল</h3>
+      <h3>৪. Python (Manim / MoviePy) ও FFmpeg কোড</h3>
       <ul>
-        <li>অ্যাপটি ব্রাউজারে ওয়েব পেজের বদলে <strong>আসল অ্যাপ</strong> হিসেবে ইনস্টল করতে ফোল্ডারে <code>icon-192.png</code> ও <code>icon-512.png</code> ফাইল দুটি থাকা জরুরি। নিচের বাটন থেকে এক ক্লিকে আইকন দুটি ডাউনলোড করে ফোল্ডারে রাখুন।</li>
+        <li>যেকোনো AI থেকে পাওয়া Python কোড পেস্ট করলে তা অটোমেটিক <strong>Google Colab</strong>-এর উপযোগী হয়ে যাবে—কপি করে Colab-এ চালালেই ভিডিও ডাউনলোড হবে।</li>
       </ul>
     </div>
     <div class="modal-footer">
@@ -705,11 +1037,287 @@
 </div>
 
 <script>
-  // Configure PDF.js worker if loaded
   if (window.pdfjsLib) {
     pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
   }
 
+  // ================= CRYPTOGRAPHIC ACCESS CONTROL (OFFLINE & CROSS-DEVICE) =================
+  // নোট: আপনি চাইলে নিচের সিক্রেট কী-এর লেখাটি পরিবর্তন করে নিজের মতো গোপন রাখতে পারেন
+  const MASTER_SIGNING_KEY = "DECODER_STUDIO_MASTER_KEY_2026_#99X";
+  const DEFAULT_ADMIN_USER = "admin";
+  const DEFAULT_ADMIN_PASS = "admin2026";
+
+  function normalizeMobile(raw) {
+    let digits = String(raw || '').replace(/\D/g, '');
+    if (digits.startsWith('880') && digits.length === 13) {
+      digits = '0' + digits.slice(3);
+    }
+    return digits;
+  }
+
+  // Deterministic 64-bit mixing hash (works on file://, http://, and https://)
+  function computeSignature(mobile, tag) {
+    const payload = `${MASTER_SIGNING_KEY}::${mobile}::${tag}`;
+    let h1 = 0xdeadbeef ^ payload.length;
+    let h2 = 0x41c6ce57 ^ payload.length;
+    for (let i = 0; i < payload.length; i++) {
+      const ch = payload.charCodeAt(i);
+      h1 = Math.imul(h1 ^ ch, 2654435761);
+      h2 = Math.imul(h2 ^ ch, 1597334677);
+    }
+    h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
+    h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
+
+    const part1 = (h1 >>> 0).toString(36).toUpperCase().padStart(4, '0').slice(0, 4);
+    const part2 = (h2 >>> 0).toString(36).toUpperCase().padStart(4, '0').slice(0, 4);
+    return `${part1}-${part2}`;
+  }
+
+  function generateUserSecretCode(mobileInput, validityDays) {
+    const mobile = normalizeMobile(mobileInput);
+    let tag = 'LT';
+    if (validityDays > 0) {
+      const expDay = Math.floor(Date.now() / 86400000) + parseInt(validityDays, 10);
+      tag = expDay.toString(36).toUpperCase();
+    }
+    const sig = computeSignature(mobile, tag);
+    return `DEC-${tag}-${sig}`;
+  }
+
+  function verifyUserSecretCode(mobileInput, codeInput) {
+    const mobile = normalizeMobile(mobileInput);
+    if (mobile.length < 8) {
+      return { valid: false, reason: 'Please enter a valid mobile number.' };
+    }
+    const cleanCode = String(codeInput || '').trim().toUpperCase();
+    const parts = cleanCode.split('-');
+    if (parts.length !== 4 || parts[0] !== 'DEC') {
+      return { valid: false, reason: 'Invalid Secret Code format! Contact Admin.' };
+    }
+    const tag = parts[1];
+    const providedSig = `${parts[2]}-${parts[3]}`;
+
+    if (tag !== 'LT') {
+      const expDay = parseInt(tag, 36);
+      const today = Math.floor(Date.now() / 86400000);
+      if (isNaN(expDay) || today > expDay) {
+        return { valid: false, reason: 'This Secret Code has expired! Contact Admin.' };
+      }
+    }
+
+    const expectedSig = computeSignature(mobile, tag);
+    if (providedSig !== expectedSig) {
+      return { valid: false, reason: 'Secret Code does not match this Mobile Number!' };
+    }
+
+    return { valid: true };
+  }
+
+  // ================= AUTHENTICATION UI LOGIC =================
+  function switchAuthTab(tab) {
+    document.getElementById('tabUserLogin').classList.toggle('active', tab === 'user');
+    document.getElementById('tabAdminLogin').classList.toggle('active', tab === 'admin');
+    document.getElementById('userLoginForm').classList.toggle('hidden', tab !== 'user');
+    document.getElementById('adminLoginForm').classList.toggle('hidden', tab !== 'admin');
+    document.getElementById('authErrorMsg').textContent = '';
+  }
+
+  function handleUserLogin(e) {
+    e.preventDefault();
+    const mobile = document.getElementById('userMobileInput').value;
+    const code = document.getElementById('userSecretInput').value;
+    const check = verifyUserSecretCode(mobile, code);
+
+    if (!check.valid) {
+      document.getElementById('authErrorMsg').textContent = '❌ ' + check.reason;
+      return;
+    }
+
+    const normMobile = normalizeMobile(mobile);
+    const session = { role: 'user', id: normMobile, code: code.trim().toUpperCase() };
+    localStorage.setItem('decoder_auth_session', JSON.stringify(session));
+    applySessionState(session);
+  }
+
+  function handleAdminLogin(e) {
+    e.preventDefault();
+    const user = document.getElementById('adminUserInput').value.trim();
+    const pass = document.getElementById('adminPassInput').value;
+    const savedAdminPass = localStorage.getItem('decoder_admin_password') || DEFAULT_ADMIN_PASS;
+
+    if (user === DEFAULT_ADMIN_USER && pass === savedAdminPass) {
+      const session = { role: 'admin', id: 'Admin' };
+      localStorage.setItem('decoder_auth_session', JSON.stringify(session));
+      applySessionState(session);
+    } else {
+      document.getElementById('authErrorMsg').textContent = '❌ Incorrect Admin Username or Password!';
+    }
+  }
+
+  function applySessionState(session) {
+    if (!session) {
+      document.getElementById('authOverlay').classList.remove('hidden');
+      return;
+    }
+
+    // Re-verify user code on reload in case time-limited code expired
+    if (session.role === 'user') {
+      const check = verifyUserSecretCode(session.id, session.code);
+      if (!check.valid) {
+        localStorage.removeItem('decoder_auth_session');
+        document.getElementById('authOverlay').classList.remove('hidden');
+        document.getElementById('authErrorMsg').textContent = '⚠️ ' + check.reason;
+        return;
+      }
+    }
+
+    document.getElementById('authOverlay').classList.add('hidden');
+    const badge = document.getElementById('sessionUserBadge');
+    const adminBtn = document.getElementById('adminPanelBtn');
+
+    if (session.role === 'admin') {
+      badge.textContent = '👑 Admin';
+      adminBtn.classList.remove('hidden');
+    } else {
+      badge.textContent = `👤 ${session.id}`;
+      adminBtn.classList.add('hidden');
+    }
+
+    // Show Bengali Guide ONLY on first login
+    if (!localStorage.getItem('decoder_guide_seen')) {
+      openGuideModal();
+    }
+  }
+
+  function logoutSession() {
+    localStorage.removeItem('decoder_auth_session');
+    document.getElementById('authOverlay').classList.remove('hidden');
+    document.getElementById('authErrorMsg').textContent = '';
+  }
+
+  // ================= ADMIN PANEL FUNCTIONS =================
+  let lastGeneratedEntry = null;
+
+  function openAdminModal() {
+    renderAdminHistory();
+    document.getElementById('adminModal').classList.remove('hidden');
+  }
+
+  function closeAdminModal() {
+    document.getElementById('adminModal').classList.add('hidden');
+  }
+
+  function adminGenerateCode() {
+    const rawMobile = document.getElementById('genUserMobile').value;
+    const mobile = normalizeMobile(rawMobile);
+    if (mobile.length < 8) {
+      alert('Please enter a valid mobile number (at least 8 digits).');
+      return;
+    }
+    const days = parseInt(document.getElementById('genValidityDays').value, 10);
+    const code = generateUserSecretCode(mobile, days);
+    const validityLabel = days === 0 ? 'Lifetime' : `${days} Days`;
+
+    lastGeneratedEntry = { mobile, code, validity: validityLabel, date: new Date().toLocaleDateString() };
+
+    document.getElementById('resMobileLabel').textContent = mobile;
+    document.getElementById('resCodeLabel').textContent = code;
+    document.getElementById('generatedResultBox').classList.remove('hidden');
+
+    // Save to Admin local log
+    const history = JSON.parse(localStorage.getItem('decoder_admin_codes') || '[]');
+    history.unshift(lastGeneratedEntry);
+    localStorage.setItem('decoder_admin_codes', JSON.stringify(history.slice(0, 30)));
+    renderAdminHistory();
+  }
+
+  function copyGeneratedCodeOnly() {
+    if (!lastGeneratedEntry) return;
+    navigator.clipboard.writeText(lastGeneratedEntry.code);
+    statusText.textContent = `📋 Copied Secret Code: ${lastGeneratedEntry.code}`;
+  }
+
+  function copyFullInviteMessage() {
+    if (!lastGeneratedEntry) return;
+    const msg = `🎬 Decoder 4K Video Studio Access\n\nApp Link: ${window.location.href}\nUser ID (Mobile): ${lastGeneratedEntry.mobile}\nSecret Code: ${lastGeneratedEntry.code}\nValidity: ${lastGeneratedEntry.validity}`;
+    navigator.clipboard.writeText(msg);
+    statusText.textContent = '📤 Full login invite message copied!';
+  }
+
+  function renderAdminHistory() {
+    const tbody = document.getElementById('adminHistoryTable');
+    const history = JSON.parse(localStorage.getItem('decoder_admin_codes') || '[]');
+    tbody.innerHTML = history.map(item => `
+      <tr>
+        <td>${item.mobile}</td>
+        <td style="font-family:monospace; color:#38bdf8; font-weight:700;">${item.code}</td>
+        <td>${item.validity}</td>
+        <td><button style="padding:2px 7px; font-size:0.72rem;" onclick="navigator.clipboard.writeText('${item.code}')">Copy</button></td>
+      </tr>
+    `).join('');
+  }
+
+  function updateAdminPassword() {
+    const newPass = document.getElementById('newAdminPassInput').value.trim();
+    if (newPass.length < 4) {
+      alert('Password must be at least 4 characters.');
+      return;
+    }
+    localStorage.setItem('decoder_admin_password', newPass);
+    document.getElementById('newAdminPassInput').value = '';
+    alert('✅ Admin password updated successfully!');
+  }
+
+  // ================= FULLSCREEN PREVIEW ENGINE =================
+  function enterContainerFullscreen(containerId, exitBtnId) {
+    const container = document.getElementById(containerId);
+    const exitBtn = document.getElementById(exitBtnId);
+    container.classList.add('is-fullscreen');
+    exitBtn.classList.remove('hidden');
+
+    if (container.requestFullscreen) {
+      container.requestFullscreen().catch(() => {});
+    } else if (container.webkitRequestFullscreen) {
+      container.webkitRequestFullscreen();
+    }
+  }
+
+  function exitAllFullscreen() {
+    ['htmlPreviewContainer', 'mediaPreviewContainer'].forEach(id => {
+      document.getElementById(id).classList.remove('is-fullscreen');
+    });
+    ['exitHtmlFsBtn', 'exitMediaFsBtn'].forEach(id => {
+      document.getElementById(id).classList.add('hidden');
+    });
+
+    if (document.fullscreenElement) {
+      document.exitFullscreen().catch(() => {});
+    }
+    applyResolutionPreset();
+  }
+
+  document.addEventListener('fullscreenchange', () => {
+    if (!document.fullscreenElement) {
+      exitAllFullscreen();
+    }
+  });
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') exitAllFullscreen();
+  });
+
+  function openHtmlFullscreenPreview() {
+    runHtmlPreview(() => {
+      enterContainerFullscreen('htmlPreviewContainer', 'exitHtmlFsBtn');
+      setTimeout(() => {
+        try {
+          frame.contentWindow.dispatchEvent(new Event('resize'));
+        } catch (e) {}
+      }, 100);
+    });
+  }
+
+  // ================= APP CORE VARIABLES =================
   const editor = document.getElementById('codeEditor');
   const frame = document.getElementById('previewFrame');
   const colabOutput = document.getElementById('colabOutput');
@@ -726,18 +1334,16 @@
   let countdownInterval = null;
   let deferredInstallPrompt = null;
 
-  // Audio for HTML Canvas mode
   let htmlAudioFile = null;
   let htmlAudioElement = null;
 
-  // Media Studio state
-  let mediaSlides = []; // Array of { image: HTMLImageElement, dataUrl: string, label: string }
+  let mediaSlides = [];
   let mediaAudioFile = null;
   let mediaAudioDuration = 0;
   let mediaAnimId = null;
   let mediaAudioEl = null;
 
-  // ================= THEME & BENGALI GUIDE MODAL =================
+  // ================= THEME & GUIDE MODAL =================
   function toggleTheme() {
     const html = document.documentElement;
     const next = html.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
@@ -761,7 +1367,7 @@
     localStorage.setItem('decoder_guide_seen', 'true');
   }
 
-  // Generate & Download Real PNG Icons (192x192 & 512x512) for PWA Install
+  // Generate & Download Real PNG Icons (192x192 & 512x512)
   function drawLogoToCanvas(size) {
     const c = document.createElement('canvas');
     c.width = size;
@@ -770,7 +1376,6 @@
     const s = size / 512;
     ctx.scale(s, s);
 
-    // Outer gradient rounded square
     const grad = ctx.createLinearGradient(0, 0, 512, 512);
     grad.addColorStop(0, '#38bdf8');
     grad.addColorStop(0.5, '#6366f1');
@@ -780,12 +1385,10 @@
     roundRect(ctx, 0, 0, 512, 512, 115);
     ctx.fill();
 
-    // Inner dark badge
     ctx.fillStyle = '#090d16';
     roundRect(ctx, 28, 28, 456, 456, 95);
     ctx.fill();
 
-    // Left bracket <
     ctx.strokeStyle = '#38bdf8';
     ctx.lineWidth = 36;
     ctx.lineCap = 'round';
@@ -796,7 +1399,6 @@
     ctx.lineTo(165, 327);
     ctx.stroke();
 
-    // Center Play Triangle
     ctx.fillStyle = grad;
     ctx.beginPath();
     ctx.moveTo(222, 182);
@@ -805,7 +1407,6 @@
     ctx.closePath();
     ctx.fill();
 
-    // Right bracket >
     ctx.strokeStyle = '#c084fc';
     ctx.beginPath();
     ctx.moveTo(365, 185);
@@ -840,16 +1441,14 @@
         }, 'image/png');
       }, idx * 350);
     });
-    statusText.textContent = '✅ icon-192.png & icon-512.png downloaded! Place them in your app folder.';
+    statusText.textContent = '✅ icon-192.png & icon-512.png downloaded!';
   }
 
-  // ================= PWA SERVICE WORKER & INSTALL =================
+  // ================= PWA INSTALL =================
   if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
     window.addEventListener('load', () => {
       navigator.serviceWorker.register('./sw.js')
-        .then(() => {
-          document.getElementById('pwaStatusBadge').textContent = '🟢 Offline App Ready';
-        })
+        .then(() => { document.getElementById('pwaStatusBadge').textContent = '🟢 Offline App Ready'; })
         .catch(() => {});
     });
   }
@@ -924,7 +1523,7 @@
 
 class DecoderScene(Scene):
     def construct(self):
-        title = Text("Decoder 4K Manim Render", font_size=44, color=BLUE).to_edge(UP)
+        title = Text("Decoder 4K AI Animation", font_size=44, color=BLUE).to_edge(UP)
         orb = Circle(radius=1.6, color=PURPLE, fill_opacity=0.65)
         box = Square(side_length=2.8, color=TEAL, fill_opacity=0.65)
         self.play(Write(title))
@@ -948,8 +1547,6 @@ class DecoderScene(Scene):
     });
 
     document.getElementById(`panel-${mode}`).classList.add('active');
-
-    // Left pane toggle between Code Editor and Media Uploader
     document.getElementById('left-code-view').classList.toggle('active', mode !== 'media');
     document.getElementById('left-media-view').classList.toggle('active', mode === 'media');
 
@@ -1034,7 +1631,7 @@ class DecoderScene(Scene):
     if (!file) return;
     htmlAudioFile = file;
     const badge = document.getElementById('htmlAudioBadge');
-    badge.textContent = `🎵 ${file.name.slice(0, 16)}...`;
+    badge.textContent = `🎵 ${file.name.slice(0, 14)}...`;
     badge.classList.remove('hidden');
     statusText.textContent = `🎵 Audio attached: ${file.name}`;
   }
@@ -1068,16 +1665,14 @@ class DecoderScene(Scene):
           const doc = frame.contentDocument || frame.contentWindow.document;
           const srcCanvas = doc.querySelector('canvas');
           if (!srcCanvas) {
-            statusText.textContent = '❌ No <canvas> element found in HTML code.';
+            statusText.textContent = '❌ No <canvas> element found in code.';
             return;
           }
 
-          // Force source canvas to match target 2K/4K resolution if possible
           srcCanvas.width = width;
           srcCanvas.height = height;
           frame.contentWindow.dispatchEvent(new Event('resize'));
 
-          // High-Resolution Compositor Canvas ensures exact 2K/4K output dimensions
           const exportCanvas = document.createElement('canvas');
           exportCanvas.width = width;
           exportCanvas.height = height;
@@ -1097,7 +1692,6 @@ class DecoderScene(Scene):
           const videoStream = exportCanvas.captureStream(fps);
           const combinedTracks = [...videoStream.getVideoTracks()];
 
-          // Mix attached audio if uploaded
           let audioCtx = null;
           if (htmlAudioFile) {
             htmlAudioElement = new Audio(URL.createObjectURL(htmlAudioFile));
@@ -1111,7 +1705,6 @@ class DecoderScene(Scene):
             await htmlAudioElement.play();
           }
 
-          // High bitrate for 2K (22 Mbps) and 4K (40 Mbps)
           const bitrate = width >= 3840 ? 40000000 : (width >= 2560 ? 22000000 : 12000000);
           const finalStream = new MediaStream(combinedTracks);
 
@@ -1204,7 +1797,7 @@ class DecoderScene(Scene):
 
     renderMediaSlidesGrid();
     drawFirstSlidePreview();
-    statusText.textContent = `✅ Loaded ${mediaSlides.length} slide(s). Ready to preview or render!`;
+    statusText.textContent = `✅ Loaded ${mediaSlides.length} slide(s).`;
     e.target.value = '';
   }
 
@@ -1233,7 +1826,7 @@ class DecoderScene(Scene):
 
     for (let pageNum = 1; pageNum <= pdf.numPages; pageNum++) {
       const page = await pdf.getPage(pageNum);
-      const viewport = page.getViewport({ scale: 2.5 }); // High-res PDF page render
+      const viewport = page.getViewport({ scale: 2.5 });
       const canvas = document.createElement('canvas');
       canvas.width = viewport.width;
       canvas.height = viewport.height;
@@ -1308,13 +1901,11 @@ class DecoderScene(Scene):
   function drawImageContainCover(ctx, img, w, h, scaleBoost = 1, alpha = 1) {
     ctx.save();
     ctx.globalAlpha = alpha;
-    // Draw blurred background fill for non-matching aspect ratios (like portrait PDFs)
     const bgScale = Math.max(w / img.width, h / img.height) * 1.1;
     ctx.filter = 'blur(28px) brightness(0.35)';
     ctx.drawImage(img, (w - img.width * bgScale) / 2, (h - img.height * bgScale) / 2, img.width * bgScale, img.height * bgScale);
     ctx.filter = 'none';
 
-    // Draw sharp main image centered
     const fitScale = Math.min(w / img.width, h / img.height) * scaleBoost;
     const dw = img.width * fitScale;
     const dh = img.height * fitScale;
@@ -1334,10 +1925,14 @@ class DecoderScene(Scene):
     drawImageContainCover(ctx, mediaSlides[0].image, width, height, 1, 1);
   }
 
-  async function startMediaPreview(recordVideo = false) {
+  async function startMediaPreview(recordVideo = false, goFullscreen = false) {
     if (!mediaSlides.length) {
       statusText.textContent = '⚠️ Please upload at least one image or PDF first.';
       return;
+    }
+
+    if (goFullscreen) {
+      enterContainerFullscreen('mediaPreviewContainer', 'exitMediaFsBtn');
     }
 
     if (mediaAnimId) cancelAnimationFrame(mediaAnimId);
@@ -1348,7 +1943,7 @@ class DecoderScene(Scene):
     const syncAudio = document.getElementById('syncAudioDuration').checked;
     let secPerSlide = parseFloat(document.getElementById('slideDurationInput').value) || 3;
 
-    if (recordVideo && mediaAudioFile && syncAudio && mediaAudioDuration > 0) {
+    if (mediaAudioFile && syncAudio && mediaAudioDuration > 0) {
       secPerSlide = Math.max(1, mediaAudioDuration / mediaSlides.length);
     }
 
@@ -1401,7 +1996,7 @@ class DecoderScene(Scene):
         mediaAudioEl = new Audio(URL.createObjectURL(mediaAudioFile));
         mediaAudioEl.play();
       }
-      statusText.textContent = '▶ Playing slideshow preview...';
+      statusText.textContent = '▶ Playing fullscreen slideshow preview...';
     }
 
     const startTime = performance.now();
@@ -1466,7 +2061,7 @@ class DecoderScene(Scene):
 
   function processPythonCode() {
     const raw = editor.value.trim();
-    colabOutput.value = raw ? buildColabPackage(raw).fullScript : '# Paste Python code on the left...';
+    colabOutput.value = raw ? buildColabPackage(raw).fullScript : '# Paste Python code from any AI on the left...';
   }
 
   function copyColabCode() {
@@ -1494,7 +2089,7 @@ class DecoderScene(Scene):
   // ================= 4. FFMPEG =================
   function processFfmpegCode() {
     const raw = stripMarkdownFences(editor.value);
-    if (!raw) { ffmpegOutput.value = '# Paste FFmpeg command on the left...'; return; }
+    if (!raw) { ffmpegOutput.value = '# Paste FFmpeg command from any AI on the left...'; return; }
     let cmd = raw.replace(/\\\s*\n/g, ' ').replace(/`\s*\n/g, ' ').replace(/\r?\n/g, ' ').replace(/\s+/g, ' ').trim();
     if (!cmd.startsWith('ffmpeg')) cmd = 'ffmpeg ' + cmd;
     if (!/\s-y(\s|$)/.test(cmd)) cmd = cmd.replace(/^ffmpeg\s+/, 'ffmpeg -y ');
@@ -1542,17 +2137,16 @@ class DecoderScene(Scene):
       ffmpeg: `Give me a single clean FFmpeg command to render a 4K 60fps H.264 MP4 video. Task: [Write task here]`
     };
     navigator.clipboard.writeText(prompts[currentMode]);
-    statusText.textContent = `✨ Gemini prompt copied for ${currentMode.toUpperCase()} mode!`;
+    statusText.textContent = `✨ Universal AI prompt copied (Works on ChatGPT, Gemini, Claude, DeepSeek, etc.)!`;
   }
 
   window.onload = () => {
     initTheme();
     applyResolutionPreset();
 
-    // Show Bengali Guide ONLY on first visit
-    if (!localStorage.getItem('decoder_guide_seen')) {
-      openGuideModal();
-    }
+    // Check existing login session
+    const savedSession = JSON.parse(localStorage.getItem('decoder_auth_session') || 'null');
+    applySessionState(savedSession);
 
     const saved = localStorage.getItem('decoder_saved_code');
     if (saved && saved.trim()) {
