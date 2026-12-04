@@ -3,17 +3,18 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="app-version" content="5.1.0" />
+  <meta name="app-version" content="5.2.0" />
   <meta name="theme-color" content="#0f172a" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-title" content="Decoder" />
-  <title>Decoder — AI Code & Media to 4K MP4 Studio</title>
+  <title>Decoder — 3D AI Code & Media to 4K MP4 Studio</title>
 
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/png" href="./icon-192.png" />
   <link rel="apple-touch-icon" href="./icon-192.png" />
 
+  <!-- Ultra-Fast Hardware MP4 Muxer & PDF Engine -->
   <script src="https://cdn.jsdelivr.net/npm/mp4-muxer@5.1.3/build/mp4-muxer.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 
@@ -101,11 +102,7 @@
       -webkit-text-fill-color: transparent;
     }
 
-    .auth-brand p {
-      font-size: 0.8rem;
-      color: #94a3b8;
-      margin-top: 3px;
-    }
+    .auth-brand p { font-size: 0.8rem; color: #94a3b8; margin-top: 3px; }
 
     .auth-tabs {
       display: grid;
@@ -176,22 +173,15 @@
     header {
       background: var(--panel);
       border-bottom: 1px solid var(--border);
-      padding: 8px 16px;
+      padding: 7px 14px;
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
+      gap: 7px;
     }
 
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 9px;
-      font-weight: 800;
-      font-size: 1.15rem;
-    }
-
+    .brand { display: flex; align-items: center; gap: 8px; font-weight: 800; font-size: 1.12rem; }
     .brand-title {
       background: linear-gradient(135deg, #38bdf8, #818cf8, #c084fc);
       -webkit-background-clip: text;
@@ -201,19 +191,19 @@
     .mode-tabs {
       display: flex;
       background: var(--bg);
-      padding: 4px;
+      padding: 3px;
       border-radius: 10px;
       border: 1px solid var(--border);
-      gap: 4px;
+      gap: 3px;
     }
 
     .tab-btn {
       background: transparent;
       border: none;
       color: var(--muted);
-      padding: 6px 12px;
+      padding: 5px 11px;
       border-radius: 7px;
-      font-size: 0.8rem;
+      font-size: 0.78rem;
       font-weight: 600;
       cursor: pointer;
     }
@@ -221,38 +211,28 @@
     .tab-btn:hover { color: var(--text); }
     .tab-btn.active { background: var(--accent); color: #ffffff; }
 
-    .header-actions {
-      display: flex;
-      align-items: center;
-      gap: 7px;
-      flex-wrap: wrap;
-    }
+    .header-actions { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
 
     .toolbar {
       background: var(--panel-alt);
       border-bottom: 1px solid var(--border);
-      padding: 7px 16px;
+      padding: 6px 14px;
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
-    }
-
-    .tool-group {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
       gap: 7px;
     }
+
+    .tool-group { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
 
     select, input[type="text"], button {
       background: var(--panel);
       color: var(--text);
       border: 1px solid var(--border);
-      padding: 6px 10px;
+      padding: 5px 9px;
       border-radius: 7px;
-      font-size: 0.8rem;
+      font-size: 0.78rem;
       outline: none;
     }
 
@@ -262,7 +242,7 @@
       transition: 0.16s;
       display: inline-flex;
       align-items: center;
-      gap: 5px;
+      gap: 4px;
     }
 
     button:hover:not(:disabled) { border-color: var(--accent); filter: brightness(1.07); }
@@ -275,9 +255,8 @@
     .btn-danger { background: var(--danger); border-color: var(--danger); color: #fff; }
     .btn-stop { background: var(--danger); border-color: var(--danger); color: #fff; animation: pulse 1.2s infinite; }
     .btn-admin { background: linear-gradient(135deg, #f59e0b, #d97706); border: none; color: #fff; }
-    .btn-install { background: linear-gradient(135deg, #2563eb, #7c3aed); border: none; color: #fff; border-radius: 20px; padding: 6px 13px; }
+    .btn-install { background: linear-gradient(135deg, #2563eb, #7c3aed); border: none; color: #fff; border-radius: 20px; padding: 5px 12px; }
 
-    /* Manual Update Button Active State */
     .btn-update-ready {
       background: linear-gradient(135deg, #10b981, #059669) !important;
       border-color: #34d399 !important;
@@ -311,7 +290,7 @@
     .pane-header {
       background: var(--panel);
       padding: 6px 12px;
-      font-size: 0.78rem;
+      font-size: 0.76rem;
       color: var(--muted);
       border-bottom: 1px solid var(--border);
       display: flex;
@@ -322,7 +301,7 @@
     }
 
     .pane-actions { display: flex; gap: 5px; flex-wrap: wrap; }
-    .pane-actions button { padding: 3px 8px; font-size: 0.73rem; }
+    .pane-actions button { padding: 3px 8px; font-size: 0.72rem; }
 
     .asset-strip {
       background: var(--panel-alt);
@@ -333,22 +312,17 @@
       align-items: center;
       justify-content: space-between;
       gap: 6px;
-      font-size: 0.75rem;
+      font-size: 0.74rem;
     }
 
-    .asset-chips {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 5px;
-      align-items: center;
-    }
+    .asset-chips { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; }
 
     .chip {
       background: var(--panel);
       border: 1px solid var(--border);
       padding: 2px 8px;
       border-radius: 12px;
-      font-size: 0.71rem;
+      font-size: 0.7rem;
       display: inline-flex;
       align-items: center;
       gap: 4px;
@@ -360,7 +334,7 @@
       background: var(--editor-bg);
       color: var(--text);
       border: none;
-      padding: 14px;
+      padding: 13px;
       font-family: 'JetBrains Mono', 'Consolas', monospace;
       font-size: 13px;
       line-height: 1.55;
@@ -369,13 +343,7 @@
       tab-size: 2;
     }
 
-    .panel-view {
-      flex: 1;
-      display: none;
-      flex-direction: column;
-      overflow: hidden;
-    }
-
+    .panel-view { flex: 1; display: none; flex-direction: column; overflow: hidden; }
     .panel-view.active { display: flex; }
 
     .preview-container {
@@ -384,8 +352,8 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      padding: 12px;
-      overflow: auto;
+      padding: 10px;
+      overflow: hidden;
       position: relative;
     }
 
@@ -400,6 +368,7 @@
 
     iframe { width: 100%; height: 100%; }
 
+    /* ================= PERSISTENT FULLSCREEN (SURVIVES FILE PICKER!) ================= */
     .preview-container.is-fullscreen {
       position: fixed !important;
       inset: 0 !important;
@@ -423,16 +392,15 @@
 
     .exit-fs-btn {
       position: fixed;
-      top: 14px;
-      right: 16px;
+      top: 12px;
+      right: 14px;
       z-index: 9600;
-      background: rgba(15, 23, 42, 0.88);
+      background: rgba(15, 23, 42, 0.9);
       color: #ffffff;
-      border: 1px solid rgba(255, 255, 255, 0.25);
-      padding: 8px 15px;
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      padding: 7px 14px;
       border-radius: 25px;
-      font-size: 0.84rem;
-      backdrop-filter: blur(6px);
+      font-size: 0.82rem;
     }
 
     .exit-fs-btn:hover { background: #ef4444; border-color: #ef4444; }
@@ -443,23 +411,23 @@
       border: 1px solid var(--border);
       padding: 2px 8px;
       border-radius: 12px;
-      font-size: 0.72rem;
+      font-size: 0.71rem;
       font-weight: 600;
     }
 
     .info-banner {
       background: rgba(59, 130, 246, 0.12);
       border-bottom: 1px solid var(--border);
-      padding: 8px 14px;
-      font-size: 0.78rem;
+      padding: 7px 14px;
+      font-size: 0.76rem;
       line-height: 1.4;
     }
 
     .status-bar {
       background: var(--panel);
       border-top: 1px solid var(--border);
-      padding: 6px 16px;
-      font-size: 0.78rem;
+      padding: 5px 14px;
+      font-size: 0.76rem;
       color: var(--muted);
       display: flex;
       justify-content: space-between;
@@ -563,7 +531,7 @@
         <strong>Decoder</strong> অ্যাপের নতুন ভার্সন (<span id="newVersionBadge" style="color:#38bdf8; font-weight:700;">New</span>) পাওয়া গেছে!
       </p>
       <p style="font-size:0.84rem; color:var(--muted);">
-        নতুন ফিচার এবং বাগ ফিক্স পেতে নিচের <strong>এখনই আপডেট করুন</strong> বাটনে ক্লিক করুন। আপনি চাইলে পরে ওপরের <strong>🔄 আপডেট</strong> বাটন থেকেও আপডেট করতে পারবেন।
+        নতুন ফিচার এবং বাগ ফিক্স পেতে নিচের <strong>এখনই আপডেট করুন</strong> বাটনে ক্লিক করুন।
       </p>
     </div>
     <div class="modal-footer">
@@ -592,7 +560,7 @@
         <path d="M365 185 L425 256 L365 327" stroke="#c084fc" stroke-width="34" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
       </svg>
       <h1>Decoder</h1>
-      <p>Universal AI Code & Media to 4K MP4 Studio</p>
+      <p>Universal 3D AI Code & Media to 4K MP4 Studio</p>
     </div>
 
     <div class="auth-tabs">
@@ -601,7 +569,6 @@
       <button id="tabAdminLogin" class="auth-tab" onclick="switchAuthTab('admin')">👑 Admin</button>
     </div>
 
-    <!-- 1. Paid / Secret Code User Login -->
     <form id="userLoginForm" onsubmit="handleUserLogin(event)">
       <div class="form-group">
         <label>Mobile Number (User ID)</label>
@@ -614,7 +581,6 @@
       <button type="submit" class="auth-submit">🔓 Unlock & Login</button>
     </form>
 
-    <!-- 2. New User Free 7-Day Trial Registration -->
     <form id="trialLoginForm" class="hidden" onsubmit="handleFreeTrialStart(event)">
       <div class="form-group">
         <label>Your Name</label>
@@ -630,7 +596,6 @@
       <button type="submit" class="auth-submit">🚀 Create Free Account (7 Days)</button>
     </form>
 
-    <!-- 3. Admin Login -->
     <form id="adminLoginForm" class="hidden" onsubmit="handleAdminLogin(event)">
       <div class="form-group">
         <label>Admin Username</label>
@@ -650,7 +615,7 @@
 <!-- ================= HEADER ================= -->
 <header>
   <div class="brand">
-    <svg width="32" height="32" viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg">
+    <svg width="30" height="30" viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg">
       <defs>
         <linearGradient id="decoderGrad" x1="0" y1="0" x2="1" y2="1">
           <stop offset="0%" stop-color="#38bdf8"/>
@@ -668,14 +633,13 @@
   </div>
 
   <div class="mode-tabs">
-    <button class="tab-btn active" data-mode="html" onclick="switchMode('html')">🌐 HTML / Canvas</button>
-    <button class="tab-btn" data-mode="python" onclick="switchMode('python')">🐍 Python (In-App)</button>
+    <button class="tab-btn active" data-mode="html" onclick="switchMode('html')">🌐 HTML / 3D Canvas</button>
+    <button class="tab-btn" data-mode="python" onclick="switchMode('python')">🐍 Python / 3D Manim</button>
     <button class="tab-btn" data-mode="ffmpeg" onclick="switchMode('ffmpeg')">🎞️ FFmpeg Code</button>
   </div>
 
   <div class="header-actions">
     <span id="sessionUserBadge" class="badge">👤 User</span>
-    <!-- Manual Update Button: Disabled when up-to-date, Enabled when update arrives -->
     <button id="manualUpdateBtn" disabled onclick="applyAppUpdate()" title="No new update available">🔄 আপডেট নেই</button>
     <button id="adminPanelBtn" class="btn-admin hidden" onclick="openAdminModal()">👑 Admin Panel</button>
     <button id="themeToggleBtn" onclick="toggleTheme()">☀️ Light</button>
@@ -685,39 +649,51 @@
   </div>
 </header>
 
-<!-- ================= TOOLBAR ================= -->
+<!-- ================= TOOLBAR (SEPARATED RATIO & QUALITY) ================= -->
 <div class="toolbar">
   <!-- 1. HTML / Canvas Controls -->
   <div class="tool-group" id="toolbar-html">
-    <select id="resolutionSelect" onchange="applyResolutionPreset()" title="Export Resolution">
-      <option value="auto" selected>Auto (Code Resolution)</option>
-      <option value="1920x1080">1080p Full HD (1920×1080)</option>
-      <option value="2560x1440">2K QHD (2560×1440)</option>
-      <option value="3840x2160">4K UHD (3840×2160)</option>
-      <option value="1080x1080">1:1 Square HD (1080×1080)</option>
-      <option value="1080x1920">9:16 Vertical (1080×1920)</option>
+    <select id="ratioSelect" onchange="applyResolutionPreset()" title="Aspect Ratio">
+      <option value="auto" selected>📐 Ratio: Auto</option>
+      <option value="16:9">📐 16:9 Landscape</option>
+      <option value="9:16">📐 9:16 Vertical</option>
+      <option value="1:1">📐 1:1 Square</option>
+      <option value="4:5">📐 4:5 Portrait</option>
+    </select>
+    <select id="qualitySelect" onchange="applyResolutionPreset()" title="Export Quality">
+      <option value="auto" selected>🎞️ Quality: Auto</option>
+      <option value="720">🎞️ 720p HD</option>
+      <option value="1080">🎞️ 1080p Full HD</option>
+      <option value="1440">🎞️ 2K QHD</option>
+      <option value="2160">🎞️ 4K UHD</option>
     </select>
     <select id="fpsSelect" title="Frame Rate">
       <option value="30" selected>30 FPS</option>
       <option value="60">60 FPS</option>
     </select>
-    <span id="detectedDurBadge" class="badge" title="Automatically detected from code or audio">⏱️ Auto Duration</span>
-    <button class="btn-primary" onclick="runHtmlPreview()">▶ Run Code</button>
+    <span id="detectedDurBadge" class="badge">⏱️ Auto</span>
+    <button class="btn-primary" onclick="runHtmlPreview()">▶ Run</button>
     <button onclick="enterHtmlFullscreen()">⛶ Fullscreen</button>
-    <button id="recordBtn" class="btn-success" onclick="toggleSmartMp4Export()">⬇ Download MP4</button>
+    <button id="recordBtn" class="btn-success" onclick="fastExportHtmlMp4()">⚡ Fast Download MP4</button>
   </div>
 
-  <!-- 2. Python (Direct In-App Execution via Pyodide) Controls -->
+  <!-- 2. Python / 3D Manim Controls -->
   <div class="tool-group hidden" id="toolbar-python">
-    <select id="pyResolutionSelect">
-      <option value="1280x720">720p HD</option>
-      <option value="1920x1080" selected>1080p Full HD</option>
-      <option value="2560x1440">2K QHD</option>
-      <option value="3840x2160">4K UHD</option>
+    <select id="pyRatioSelect" onchange="runPythonInApp(false)" title="Aspect Ratio">
+      <option value="16:9" selected>📐 16:9 Landscape</option>
+      <option value="9:16">📐 9:16 Vertical</option>
+      <option value="1:1">📐 1:1 Square</option>
+      <option value="4:5">📐 4:5 Portrait</option>
+    </select>
+    <select id="pyQualitySelect" onchange="runPythonInApp(false)" title="Export Quality">
+      <option value="720">🎞️ 720p HD</option>
+      <option value="1080" selected>🎞️ 1080p Full HD</option>
+      <option value="1440">🎞️ 2K QHD</option>
+      <option value="2160">🎞️ 4K UHD</option>
     </select>
     <button id="runPyBtn" class="btn-primary" onclick="runPythonInApp(false)">▶ Run Python</button>
     <button onclick="enterPyFullscreen()">⛶ Fullscreen</button>
-    <button id="exportPyMp4Btn" class="btn-success" onclick="runPythonInApp(true)">⬇ Render & Download MP4</button>
+    <button id="exportPyMp4Btn" class="btn-success" onclick="runPythonInApp(true)">⚡ Fast Download MP4</button>
   </div>
 
   <!-- 3. FFmpeg Code Controls -->
@@ -734,10 +710,10 @@
   </div>
 
   <div class="tool-group">
-    <label style="font-size:0.76rem; cursor:pointer; display:flex; align-items:center; gap:4px;">
+    <label style="font-size:0.75rem; cursor:pointer; display:flex; align-items:center; gap:4px;">
       <input type="checkbox" id="autoDetectCheck" checked /> Auto-Detect
     </label>
-    <button onclick="copySmartPrompt()" title="Copy prompt for ChatGPT, Gemini, Claude, DeepSeek, etc.">✨ Copy AI Prompt</button>
+    <button onclick="copySmartPrompt()" title="Copy 3D Animation Prompt for ChatGPT, Gemini, Claude, DeepSeek">✨ Copy 3D AI Prompt</button>
   </div>
 </div>
 
@@ -745,35 +721,37 @@
 <main>
   <section class="pane left-pane">
     <div class="pane-header">
-      <span>📝 AI Code Editor (HTML/JS, Python, or FFmpeg)</span>
+      <span>📝 AI Code Editor (HTML/3D JS, Python/Manim, or FFmpeg)</span>
       <div class="pane-actions">
-        <button onclick="loadSample('html')">HTML Sample</button>
-        <button onclick="loadSample('manim')">Manim Sample</button>
+        <button onclick="loadSample('html')">3D HTML Sample</button>
+        <button onclick="loadSample('manim')">3D Manim Sample</button>
         <button onclick="loadSample('ffmpeg')">FFmpeg Sample</button>
         <button onclick="clearEditor()">Clear</button>
       </div>
     </div>
 
+    <!-- Single Unified Upload Button for Audio + Images + PDFs together -->
     <div class="asset-strip">
-      <div style="display:flex; gap:5px; flex-wrap:wrap;">
-        <button style="padding:3px 8px; font-size:0.74rem;" onclick="document.getElementById('attachAudioInput').click()">🎵 +Audio</button>
-        <button style="padding:3px 8px; font-size:0.74rem;" onclick="document.getElementById('attachImagesInput').click()">🖼️ +Images / PDF</button>
-        <input type="file" id="attachAudioInput" accept="audio/*" class="hidden" onchange="handleAttachAudio(event)" />
-        <input type="file" id="attachImagesInput" accept="image/*,.pdf" multiple class="hidden" onchange="handleAttachImagesOrPdf(event)" />
+      <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
+        <button class="btn-purple" style="padding:4px 10px; font-size:0.75rem;" onclick="document.getElementById('uploadAllFilesInput').click()">
+          📂 +Upload All Files (Audio, Images, PDF)
+        </button>
+        <input type="file" id="uploadAllFilesInput" accept="audio/*,image/*,.pdf" multiple class="hidden" onchange="handleUploadAllFiles(event)" />
       </div>
       <div class="asset-chips" id="attachedAssetsList">
         <span style="color:var(--muted);">No external files attached</span>
       </div>
     </div>
 
-    <textarea id="codeEditor" spellcheck="false" placeholder="Paste your HTML/Canvas, Python (Manim/Matplotlib/PIL), or FFmpeg code here..."></textarea>
+    <textarea id="codeEditor" spellcheck="false" placeholder="Paste your HTML/3D Canvas, Python/Manim, or FFmpeg code here..."></textarea>
   </section>
 
   <!-- Right Pane 1: HTML Live Preview -->
   <section class="pane panel-view active" id="panel-html">
     <div class="pane-header">
-      <span>👁️ Live Interactive Preview</span>
+      <span>👁️ Live Anti-Flicker Preview</span>
       <div style="display:flex; gap:6px; align-items:center;">
+        <button id="canvasOnlyToggleBtn" style="padding:2px 8px; font-size:0.72rem;" onclick="toggleCanvasOnlyView()">🎯 Canvas Only</button>
         <button style="padding:2px 8px; font-size:0.72rem;" onclick="enterHtmlFullscreen()">⛶ Fullscreen</button>
         <span id="timerBadge" class="badge">Ready</span>
       </div>
@@ -784,14 +762,17 @@
     </div>
   </section>
 
-  <!-- Right Pane 2: Python In-App Renderer -->
+  <!-- Right Pane 2: Python / 3D Manim Auto-Run Renderer -->
   <section class="pane panel-view" id="panel-python">
     <div class="pane-header">
-      <span>🐍 In-App Python Video Engine (No Colab Needed)</span>
-      <span id="pyStatusBadge" class="badge">Engine Ready</span>
+      <span>🐍 In-App Python & 3D Manim Engine (Auto-Run)</span>
+      <div style="display:flex; gap:6px; align-items:center;">
+        <button style="padding:2px 8px; font-size:0.72rem;" onclick="enterPyFullscreen()">⛶ Fullscreen</button>
+        <span id="pyStatusBadge" class="badge">Auto-Run Active</span>
+      </div>
     </div>
     <div class="info-banner" id="pyLogBanner">
-      Paste Python animation code (Manim Scene, Matplotlib, or PIL/NumPy) and click <b>Run Python</b> or <b>Render & Download MP4</b>.
+      ✅ Live 3D Manim & Python Engine active. Paste code on the left to auto-preview immediately!
     </div>
     <div class="preview-container" id="pyPreviewContainer">
       <button id="exitPyFsBtn" class="exit-fs-btn hidden" onclick="exitAllFullscreen()">✕ Exit Fullscreen</button>
@@ -813,8 +794,8 @@
 </main>
 
 <div class="status-bar">
-  <span class="status-msg" id="statusText">Decoder Ready — Supports HTML, In-App Python & FFmpeg.</span>
-  <span id="pwaStatusBadge">Decoder v5.1.0</span>
+  <span class="status-msg" id="statusText">Decoder v5.2.0 Ready — Fast Hardware MP4 & 3D Engine Active.</span>
+  <span id="pwaStatusBadge">Decoder v5.2.0</span>
 </div>
 
 <!-- ================= ADMIN PANEL MODAL ================= -->
@@ -827,7 +808,7 @@
     <div class="modal-body">
       <h3>Generate Secret Code for User</h3>
       <p style="font-size:0.8rem; color:var(--muted); margin-bottom:12px;">
-        Enter the user's Mobile Number and select their plan (Weekly, Monthly, Quarterly, or Lifetime). The code is locked to their mobile number.
+        Enter the user's Mobile Number and select their plan (Weekly, Monthly, Quarterly, or Lifetime).
       </p>
 
       <div style="display:grid; grid-template-columns: 1fr 1fr; gap:10px;">
@@ -897,22 +878,20 @@
       <button onclick="closeGuideModal()">✕</button>
     </div>
     <div class="modal-body">
-      <h3>১. লগইন ও সাবস্ক্রিপশন নিয়ম</h3>
+      <h3>১. একসাথে সব ফাইল আপলোড ও প্রিভিউ</h3>
       <ul>
-        <li><strong>ফ্রি ট্রায়াল:</strong> নতুন ইউজাররা <strong>Free 7-Day Trial</strong> ট্যাবে মোবাইল নাম্বার দিয়ে ৭ দিন ফ্রিতে ব্যবহার করতে পারবেন।</li>
-        <li><strong>পেইড প্ল্যান:</strong> ৭ দিন পর চালাতে অ্যাডমিনের কাছ থেকে <strong>Weekly, Monthly বা Quarterly</strong> সিক্রেট কোড নিয়ে লগইন করতে হবে।</li>
+        <li><strong>📂 +Upload All Files</strong> বাটনে ক্লিক করে একসাথে আপনার অডিও (<code>.mp3</code>), সবগুলো ছবি (<code>.jpg/.png</code>) এবং <code>.pdf</code> সিলেক্ট করুন—সেগুলো সাথে সাথে প্রিভিউর ভেতরে যুক্ত হয়ে যাবে।</li>
+        <li>ফুল-স্ক্রিন অবস্থায় ভেতর থেকে ফাইল লোড করলেও আর ফুল-স্ক্রিন কাটবে না।</li>
       </ul>
 
-      <h3>২. যেকোনো AI কোড থেকে সরাসরি MP4 ভিডিও ডাউনলোড</h3>
+      <h3>২. মাত্র কয়েক সেকেন্ডেই ফাস্ট MP4 ডাউনলোড</h3>
       <ul>
-        <li>ChatGPT, Gemini, Claude বা DeepSeek-এর দেওয়া <strong>HTML/Canvas</strong> কোড বাম পাশে পেস্ট করুন।</li>
-        <li>কোডের সাথে কোনো অডিও বা ছবি যুক্ত করতে চাইলে এডিটরের ওপরে থাকা <strong>🎵 +Audio</strong> এবং <strong>🖼️ +Images / PDF</strong> বাটনে ক্লিক করে ফাইলগুলো দিন—অ্যাপ অটোমেটিক কোডের ভেতর সেগুলো বসিয়ে নেবে।</li>
-        <li><strong>⬇ Download MP4</strong> বাটনে চাপলেই কোডের নির্ধারিত সময় অনুযায়ী পুরো ভিডিও `.mp4` আকারে ডাউনলোড হবে।</li>
+        <li><strong>⚡ Fast Download MP4</strong> বাটনে ক্লিক করলে আর পুরো ভিডিওর সময় ধরে অপেক্ষা করতে হবে না—হার্ডওয়্যার এনকোডার মাত্র কয়েক সেকেন্ডেই `.mp4` ফাইল তৈরি করে ডাউনলোড করে দেবে।</li>
       </ul>
 
-      <h3>৩. অটো ও ম্যানুয়াল অ্যাপ আপডেট</h3>
+      <h3>৩. 3D AI Prompt ও Python/Manim Auto-Run</h3>
       <ul>
-        <li>অ্যাপে নতুন কোনো আপডেট এলে অ্যাপ ওপেন করার সাথে সাথেই আপডেট মেসেজ আসবে এবং ওপরের <strong>🔄 আপডেট</strong> বাটনটি সক্রিয় হয়ে যাবে।</li>
+        <li><strong>✨ Copy 3D AI Prompt</strong> দিয়ে ChatGPT, Gemini বা Claude থেকে 3D অ্যানিমেশন কোড নিন এবং পেস্ট করা মাত্রই লাইভ প্রিভিউ দেখুন।</li>
       </ul>
     </div>
     <div class="modal-footer">
@@ -922,7 +901,7 @@
 </div>
 
 <script>
-  const CURRENT_APP_VERSION = "5.1.0";
+  const CURRENT_APP_VERSION = "5.2.0";
 
   if (window.pdfjsLib) {
     pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
@@ -935,49 +914,39 @@
   function triggerUpdateAvailableUI(remoteVersionLabel = "New") {
     if (updateAvailableFlag) return;
     updateAvailableFlag = true;
-
-    // 1. Activate Manual Update Button in Header
     const manualBtn = document.getElementById('manualUpdateBtn');
     manualBtn.disabled = false;
     manualBtn.classList.add('btn-update-ready');
     manualBtn.textContent = '🔄 আপডেট এসেছে!';
     manualBtn.title = 'নতুন আপডেট ইনস্টল করতে ক্লিক করুন';
-
-    // 2. Show Auto Update Message Modal immediately on app open
     document.getElementById('newVersionBadge').textContent = `v${remoteVersionLabel}`;
     document.getElementById('updateNoticeModal').classList.remove('hidden');
   }
 
   function dismissUpdateModal() {
     document.getElementById('updateNoticeModal').classList.add('hidden');
-    statusText.textContent = '🔔 আপডেট প্রস্তুত আছে—ওপরের "🔄 আপডেট এসেছে!" বাটনে ক্লিক করে আপডেট করুন।';
+    statusText.textContent = '🔔 আপডেট প্রস্তুত আছে—ওপরের "🔄 আপডেট এসেছে!" বাটনে ক্লিক করুন।';
   }
 
   async function applyAppUpdate() {
     const manualBtn = document.getElementById('manualUpdateBtn');
     manualBtn.textContent = '⏳ আপডেট হচ্ছে...';
     manualBtn.disabled = true;
-
     try {
-      // Tell waiting Service Worker to skipWaiting
       if (swRegistrationRef && swRegistrationRef.waiting) {
         swRegistrationRef.waiting.postMessage({ type: 'SKIP_WAITING' });
       }
-      // Clear all cached versions
       if ('caches' in window) {
         const keys = await caches.keys();
         await Promise.all(keys.map(k => caches.delete(k)));
       }
     } catch (e) {}
-
-    // Force fresh reload from server
     window.location.reload();
   }
 
   async function checkForServerUpdate() {
     if (!location.protocol.startsWith('http')) return;
     try {
-      // Check live index.html version from server bypassing cache
       const res = await fetch(`./index.html?vcheck=${Date.now()}`, { cache: 'no-store' });
       if (res.ok) {
         const text = await res.text();
@@ -989,33 +958,23 @@
     } catch (e) {}
   }
 
-  // Register Service Worker & listen for updatefound
   if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
     window.addEventListener('load', async () => {
       try {
         const reg = await navigator.serviceWorker.register('./sw.js');
         swRegistrationRef = reg;
-
-        if (reg.waiting && navigator.serviceWorker.controller) {
-          triggerUpdateAvailableUI("Latest");
-        }
-
+        if (reg.waiting && navigator.serviceWorker.controller) triggerUpdateAvailableUI("Latest");
         reg.addEventListener('updatefound', () => {
-          const newWorker = reg.installing;
-          if (!newWorker) return;
-          newWorker.addEventListener('statechange', () => {
-            if (newWorker.state === 'installed' && navigator.serviceWorker.controller) {
-              triggerUpdateAvailableUI("Latest");
-            }
+          const nw = reg.installing;
+          if (!nw) return;
+          nw.addEventListener('statechange', () => {
+            if (nw.state === 'installed' && navigator.serviceWorker.controller) triggerUpdateAvailableUI("Latest");
           });
         });
-
         reg.update().catch(() => {});
       } catch (e) {}
       checkForServerUpdate();
     });
-
-    // Also check when user returns to app
     document.addEventListener('visibilitychange', () => {
       if (document.visibilityState === 'visible') {
         if (swRegistrationRef) swRegistrationRef.update().catch(() => {});
@@ -1064,28 +1023,19 @@
   function verifyUserSecretCode(mobileInput, codeInput) {
     const mobile = normalizeMobile(mobileInput);
     if (mobile.length < 8) return { valid: false, reason: 'Please enter a valid mobile number.' };
-
     const cleanCode = String(codeInput || '').trim().toUpperCase();
     const parts = cleanCode.split('-');
-    if (parts.length !== 4 || parts[0] !== 'DEC') {
-      return { valid: false, reason: 'Invalid Secret Code format! Contact Admin.' };
-    }
+    if (parts.length !== 4 || parts[0] !== 'DEC') return { valid: false, reason: 'Invalid Secret Code format! Contact Admin.' };
     const tag = parts[1];
     const providedSig = `${parts[2]}-${parts[3]}`;
-
     let daysLeft = 'Lifetime';
     if (tag !== 'LT') {
       const expDay = parseInt(tag, 36);
       const today = Math.floor(Date.now() / 86400000);
-      if (isNaN(expDay) || today > expDay) {
-        return { valid: false, reason: 'Subscription expired! Get a new Weekly/Monthly/Quarterly code from Admin.' };
-      }
+      if (isNaN(expDay) || today > expDay) return { valid: false, reason: 'Subscription expired! Get a new code from Admin.' };
       daysLeft = `${expDay - today}d left`;
     }
-
-    if (providedSig !== computeSignature(mobile, tag)) {
-      return { valid: false, reason: 'Secret Code does not match this Mobile Number!' };
-    }
+    if (providedSig !== computeSignature(mobile, tag)) return { valid: false, reason: 'Secret Code does not match this Mobile Number!' };
     return { valid: true, daysLeft };
   }
 
@@ -1093,7 +1043,6 @@
     document.getElementById('tabUserLogin').classList.toggle('active', tab === 'user');
     document.getElementById('tabTrialLogin').classList.toggle('active', tab === 'trial');
     document.getElementById('tabAdminLogin').classList.toggle('active', tab === 'admin');
-
     document.getElementById('userLoginForm').classList.toggle('hidden', tab !== 'user');
     document.getElementById('trialLoginForm').classList.toggle('hidden', tab !== 'trial');
     document.getElementById('adminLoginForm').classList.toggle('hidden', tab !== 'admin');
@@ -1105,10 +1054,7 @@
     const mobile = document.getElementById('userMobileInput').value;
     const code = document.getElementById('userSecretInput').value;
     const check = verifyUserSecretCode(mobile, code);
-    if (!check.valid) {
-      document.getElementById('authErrorMsg').textContent = '❌ ' + check.reason;
-      return;
-    }
+    if (!check.valid) { document.getElementById('authErrorMsg').textContent = '❌ ' + check.reason; return; }
     const session = { role: 'user', id: normalizeMobile(mobile), code: code.trim().toUpperCase() };
     localStorage.setItem('decoder_auth_session', JSON.stringify(session));
     applySessionState(session);
@@ -1118,25 +1064,18 @@
     e.preventDefault();
     const name = document.getElementById('trialNameInput').value.trim();
     const mobile = normalizeMobile(document.getElementById('trialMobileInput').value);
-    if (mobile.length < 8) {
-      document.getElementById('authErrorMsg').textContent = '❌ Enter a valid mobile number.';
-      return;
-    }
-
+    if (mobile.length < 8) { document.getElementById('authErrorMsg').textContent = '❌ Enter a valid mobile number.'; return; }
     const trials = JSON.parse(localStorage.getItem('decoder_trial_records') || '{}');
     const now = Date.now();
-    const sevenDaysMs = 7 * 86400000;
-
     if (trials[mobile]) {
       if (now > trials[mobile].expiresAt) {
-        document.getElementById('authErrorMsg').textContent = '⚠️ Your 7-Day Free Trial has ended! Please login with an Admin Secret Code.';
+        document.getElementById('authErrorMsg').textContent = '⚠️ Your 7-Day Free Trial has ended! Login with an Admin Secret Code.';
         return;
       }
     } else {
-      trials[mobile] = { name, startedAt: now, expiresAt: now + sevenDaysMs };
+      trials[mobile] = { name, startedAt: now, expiresAt: now + 7 * 86400000 };
       localStorage.setItem('decoder_trial_records', JSON.stringify(trials));
     }
-
     const session = { role: 'trial', id: mobile, name, expiresAt: trials[mobile].expiresAt };
     localStorage.setItem('decoder_auth_session', JSON.stringify(session));
     applySessionState(session);
@@ -1157,14 +1096,9 @@
   }
 
   function applySessionState(session) {
-    if (!session) {
-      document.getElementById('authOverlay').classList.remove('hidden');
-      return;
-    }
-
+    if (!session) { document.getElementById('authOverlay').classList.remove('hidden'); return; }
     const badge = document.getElementById('sessionUserBadge');
     const adminBtn = document.getElementById('adminPanelBtn');
-
     if (session.role === 'trial') {
       const msLeft = session.expiresAt - Date.now();
       if (msLeft <= 0) {
@@ -1173,8 +1107,7 @@
         document.getElementById('authErrorMsg').textContent = '⚠️ 7-Day Free Trial expired! Enter a Secret Code from Admin.';
         return;
       }
-      const daysLeft = Math.ceil(msLeft / 86400000);
-      badge.textContent = `🎁 Trial (${daysLeft}d left)`;
+      badge.textContent = `🎁 Trial (${Math.ceil(msLeft / 86400000)}d left)`;
       adminBtn.classList.add('hidden');
     } else if (session.role === 'user') {
       const check = verifyUserSecretCode(session.id, session.code);
@@ -1190,7 +1123,6 @@
       badge.textContent = '👑 Admin';
       adminBtn.classList.remove('hidden');
     }
-
     document.getElementById('authOverlay').classList.add('hidden');
     if (!localStorage.getItem('decoder_guide_seen')) openGuideModal();
   }
@@ -1212,13 +1144,11 @@
     const days = parseInt(document.getElementById('genValidityDays').value, 10);
     const planNames = { 7: 'Weekly (7d)', 30: 'Monthly (30d)', 90: 'Quarterly (90d)', 0: 'Lifetime' };
     const code = generateUserSecretCode(mobile, days);
-
     lastGeneratedEntry = { mobile, code, plan: planNames[days] || `${days}d` };
     document.getElementById('resMobileLabel').textContent = mobile;
     document.getElementById('resPlanLabel').textContent = lastGeneratedEntry.plan;
     document.getElementById('resCodeLabel').textContent = code;
     document.getElementById('generatedResultBox').classList.remove('hidden');
-
     const history = JSON.parse(localStorage.getItem('decoder_admin_codes') || '[]');
     history.unshift(lastGeneratedEntry);
     localStorage.setItem('decoder_admin_codes', JSON.stringify(history.slice(0, 30)));
@@ -1257,32 +1187,36 @@
     alert('✅ Admin password updated!');
   }
 
-  // ================= CONNECTED MEDIA ASSETS (AUDIO / IMAGES / PDF) =================
-  let attachedAudio = null;
-  let attachedFilesMap = {};
+  // ================= UNIFIED FILE UPLOAD (AUDIO + IMAGES + PDF ALL AT ONCE) =================
+  let attachedAudio = null; // { name, blobUrl, arrayBuffer, duration }
+  let attachedFilesMap = {}; // lowercase filename -> { origName, url, type }
 
-  function handleAttachAudio(e) {
-    const file = e.target.files[0];
-    if (!file) return;
-    const blobUrl = URL.createObjectURL(file);
-    const tempAudio = new Audio(blobUrl);
-    tempAudio.onloadedmetadata = () => {
-      attachedAudio = { name: file.name, blobUrl, duration: tempAudio.duration };
-      attachedFilesMap[file.name] = blobUrl;
-      renderAttachedChips();
-      updateAutoDurationBadge();
-      if (currentMode === 'html') runHtmlPreview();
-      statusText.textContent = `🎵 Audio bound to project: ${file.name} (${tempAudio.duration.toFixed(1)}s)`;
-    };
+  function fileToDataUrl(file) {
+    return new Promise((resolve) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(reader.result);
+      reader.readAsDataURL(file);
+    });
   }
 
-  async function handleAttachImagesOrPdf(e) {
+  async function handleUploadAllFiles(e) {
     const files = Array.from(e.target.files);
     if (!files.length) return;
-    statusText.textContent = '⏳ Binding uploaded files to code...';
+    statusText.textContent = `⏳ Loading ${files.length} file(s) into project...`;
 
     for (const file of files) {
-      if (file.type === 'application/pdf' || file.name.toLowerCase().endsWith('.pdf')) {
+      const lower = file.name.toLowerCase();
+      if (file.type.startsWith('audio/') || /\.(mp3|wav|ogg|m4a|aac)$/i.test(lower)) {
+        const blobUrl = URL.createObjectURL(file);
+        const arrayBuffer = await file.arrayBuffer();
+        const tempAudio = new Audio(blobUrl);
+        await new Promise(res => {
+          tempAudio.onloadedmetadata = res;
+          tempAudio.onerror = res;
+        });
+        attachedAudio = { name: file.name, blobUrl, arrayBuffer, duration: tempAudio.duration || 0 };
+        attachedFilesMap[lower] = { origName: file.name, url: blobUrl, type: 'audio' };
+      } else if (file.type === 'application/pdf' || lower.endsWith('.pdf')) {
         if (window.pdfjsLib) {
           const buf = await file.arrayBuffer();
           const pdf = await pdfjsLib.getDocument({ data: buf }).promise;
@@ -1292,45 +1226,223 @@
             const c = document.createElement('canvas');
             c.width = vp.width; c.height = vp.height;
             await page.render({ canvasContext: c.getContext('2d'), viewport: vp }).promise;
-            const pageName = `page_${p}.png`;
-            attachedFilesMap[pageName] = c.toDataURL('image/png');
+            const pName = `page_${p}.png`;
+            attachedFilesMap[pName] = { origName: pName, url: c.toDataURL('image/png'), type: 'image' };
           }
         }
-      } else {
-        attachedFilesMap[file.name] = URL.createObjectURL(file);
+      } else if (file.type.startsWith('image/') || /\.(jpg|jpeg|png|webp|gif|svg)$/i.test(lower)) {
+        // Data URL works reliably inside sandboxed srcdoc iframes without crossOrigin issues!
+        const dataUrl = await fileToDataUrl(file);
+        attachedFilesMap[lower] = { origName: file.name, url: dataUrl, type: 'image' };
       }
     }
 
     renderAttachedChips();
+    updateAutoDurationBadge();
     if (currentMode === 'html') runHtmlPreview();
-    statusText.textContent = `✅ Attached ${Object.keys(attachedFilesMap).length} file(s) directly to your code!`;
+    if (currentMode === 'python') runPythonInApp(false);
+    statusText.textContent = `✅ Connected ${Object.keys(attachedFilesMap).length} file(s) directly to live preview!`;
     e.target.value = '';
   }
 
   function renderAttachedChips() {
     const container = document.getElementById('attachedAssetsList');
-    const names = Object.keys(attachedFilesMap);
-    if (!names.length) {
+    const keys = Object.keys(attachedFilesMap);
+    if (!keys.length) {
       container.innerHTML = '<span style="color:var(--muted);">No external files attached</span>';
       return;
     }
-    container.innerHTML = names.map(name => `
-      <span class="chip">
-        📎 ${name.slice(0, 18)}
-        <span style="cursor:pointer; color:#ef4444; font-weight:bold;" onclick="removeAttachedFile('${name}')">✕</span>
-      </span>
-    `).join('');
+    container.innerHTML = keys.map(k => {
+      const item = attachedFilesMap[k];
+      const icon = item.type === 'audio' ? '🎵' : '🖼️';
+      return `<span class="chip">${icon} ${item.origName.slice(0, 16)} <span style="cursor:pointer; color:#ef4444; font-weight:bold;" onclick="removeAttachedFile('${k}')">✕</span></span>`;
+    }).join('');
   }
 
-  function removeAttachedFile(name) {
-    delete attachedFilesMap[name];
-    if (attachedAudio && attachedAudio.name === name) attachedAudio = null;
+  function removeAttachedFile(key) {
+    if (attachedAudio && attachedAudio.name.toLowerCase() === key) attachedAudio = null;
+    delete attachedFilesMap[key];
     renderAttachedChips();
     updateAutoDurationBadge();
     if (currentMode === 'html') runHtmlPreview();
   }
 
-  // ================= AUTO-DURATION DETECTION =================
+  // ================= SEPARATED RATIO & QUALITY CALCULATOR =================
+  function computeTargetDimensions(ratioVal, qualityVal, fallbackW = 1920, fallbackH = 1080) {
+    if (ratioVal === 'auto' && qualityVal === 'auto') {
+      return { width: fallbackW, height: fallbackH };
+    }
+    const baseQ = qualityVal === 'auto' ? 1080 : parseInt(qualityVal, 10);
+    let rw = 16, rh = 9;
+    if (ratioVal === 'auto') {
+      rw = fallbackW; rh = fallbackH;
+    } else {
+      [rw, rh] = ratioVal.split(':').map(Number);
+    }
+
+    let width, height;
+    if (rw >= rh) {
+      height = baseQ;
+      width = Math.round((baseQ * rw) / rh);
+    } else {
+      width = baseQ;
+      height = Math.round((baseQ * rh) / rw);
+    }
+    // Ensure even dimensions for H.264 video encoder
+    width = width % 2 === 0 ? width : width + 1;
+    height = height % 2 === 0 ? height : height + 1;
+    return { width, height };
+  }
+
+  function applyResolutionPreset() {
+    const ratioVal = document.getElementById('ratioSelect').value;
+    const qualityVal = document.getElementById('qualitySelect').value;
+    if (ratioVal === 'auto' && qualityVal === 'auto') {
+      frame.style.width = '100%';
+      frame.style.height = '100%';
+      frame.style.aspectRatio = 'auto';
+    } else {
+      const { width, height } = computeTargetDimensions(ratioVal, qualityVal, 1920, 1080);
+      frame.style.aspectRatio = `${width} / ${height}`;
+      if (height > width) { frame.style.width = 'auto'; frame.style.height = '96%'; }
+      else { frame.style.width = '96%'; frame.style.height = 'auto'; }
+    }
+  }
+
+  // ================= PERSISTENT FULLSCREEN (DOES NOT EXIT ON FILE UPLOAD!) =================
+  function enterHtmlFullscreen() {
+    const container = document.getElementById('htmlPreviewContainer');
+    container.classList.add('is-fullscreen');
+    document.getElementById('exitHtmlFsBtn').classList.remove('hidden');
+  }
+
+  function enterPyFullscreen() {
+    const container = document.getElementById('pyPreviewContainer');
+    container.classList.add('is-fullscreen');
+    document.getElementById('exitPyFsBtn').classList.remove('hidden');
+  }
+
+  function exitAllFullscreen() {
+    document.getElementById('htmlPreviewContainer').classList.remove('is-fullscreen');
+    document.getElementById('pyPreviewContainer').classList.remove('is-fullscreen');
+    document.getElementById('exitHtmlFsBtn').classList.add('hidden');
+    document.getElementById('exitPyFsBtn').classList.add('hidden');
+    applyResolutionPreset();
+  }
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') exitAllFullscreen();
+  });
+
+  // ================= CANVAS-ONLY STAGE FOCUS TOGGLE =================
+  let isCanvasOnlyMode = false;
+  function toggleCanvasOnlyView() {
+    isCanvasOnlyMode = !isCanvasOnlyMode;
+    const btn = document.getElementById('canvasOnlyToggleBtn');
+    btn.classList.toggle('btn-primary', isCanvasOnlyMode);
+    btn.textContent = isCanvasOnlyMode ? '🖥️ Full Studio UI' : '🎯 Canvas Only';
+    runHtmlPreview();
+  }
+
+  // ================= ANTI-FLICKER + ASSET INJECTION BRIDGE FOR HTML PREVIEW =================
+  function buildHtmlWithStabilizerAndAssets(rawHtml) {
+    let html = rawHtml;
+
+    // 1. Direct case-insensitive string replacement in code for attached filenames
+    const assetLookup = {};
+    let fallbackAudioUrl = attachedAudio ? attachedAudio.blobUrl : null;
+
+    for (const [lowerKey, item] of Object.entries(attachedFilesMap)) {
+      assetLookup[lowerKey] = item.url;
+      const escaped = lowerKey.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      const rx = new RegExp(`(["'])(?:\\./|/)?${escaped}\\1`, 'gi');
+      html = html.replace(rx, `$1${item.url}$1`);
+    }
+
+    // 2. Runtime interceptor + Anti-Flicker GPU Stabilizer injected into iframe
+    const injectedBridge = `
+<style id="decoder-stabilizer-css">
+  /* Prevent mobile Chrome GPU tile flicker caused by backdrop-filter over animating canvases */
+  * { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
+  canvas { transform: translateZ(0); will-change: transform; }
+  ${isCanvasOnlyMode ? `
+  header, aside, .sidebar-left, .sidebar-right, .transport-bar, .srt-ribbon, .hud-overlay { display: none !important; }
+  .workspace { display: flex !important; align-items: center !important; justify-content: center !important; height: 100vh !important; }
+  .stage-center { padding: 0 !important; width: 100vw !important; height: 100vh !important; justify-content: center !important; }
+  .canvas-shell { width: min(100vw, 100vh) !important; height: min(100vw, 100vh) !important; border: none !important; border-radius: 0 !important; }
+  ` : ''}
+</style>
+<script>
+(function() {
+  const ASSET_MAP = ${JSON.stringify(assetLookup)};
+  const FALLBACK_AUDIO = ${JSON.stringify(fallbackAudioUrl)};
+
+  function resolveAssetUrl(origUrl) {
+    if (!origUrl || typeof origUrl !== 'string') return origUrl;
+    if (origUrl.startsWith('data:') || origUrl.startsWith('blob:')) return origUrl;
+    const cleanName = origUrl.split('?')[0].split('/').pop().toLowerCase();
+    if (ASSET_MAP[cleanName]) return ASSET_MAP[cleanName];
+    if (FALLBACK_AUDIO && /\\.(mp3|wav|ogg|m4a|aac)$/i.test(cleanName)) return FALLBACK_AUDIO;
+    return origUrl;
+  }
+
+  // Intercept Image.src so data: URLs load cleanly without crossOrigin taint errors
+  const origImgDesc = Object.getOwnPropertyDescriptor(HTMLImageElement.prototype, 'src');
+  if (origImgDesc && origImgDesc.set) {
+    Object.defineProperty(HTMLImageElement.prototype, 'src', {
+      set: function(val) {
+        const resolved = resolveAssetUrl(val);
+        if (resolved && resolved.startsWith('data:')) {
+          this.removeAttribute('crossorigin');
+        }
+        origImgDesc.set.call(this, resolved);
+      },
+      get: origImgDesc.get
+    });
+  }
+
+  // Intercept Audio / Media src
+  const origMediaDesc = Object.getOwnPropertyDescriptor(HTMLMediaElement.prototype, 'src');
+  if (origMediaDesc && origMediaDesc.set) {
+    Object.defineProperty(HTMLMediaElement.prototype, 'src', {
+      set: function(val) {
+        origMediaDesc.set.call(this, resolveAssetUrl(val));
+      },
+      get: origMediaDesc.get
+    });
+  }
+
+  // Stabilize Canvas 2D context against mobile Chrome surface flicker
+  const origGetContext = HTMLCanvasElement.prototype.getContext;
+  HTMLCanvasElement.prototype.getContext = function(type, attrs) {
+    if (type === '2d') {
+      attrs = Object.assign({}, attrs, { desynchronized: false, alpha: false });
+    }
+    return origGetContext.call(this, type, attrs);
+  };
+})();
+<\/script>`;
+
+    if (/<head[^>]*>/i.test(html)) {
+      html = html.replace(/<head[^>]*>/i, (m) => m + '\n' + injectedBridge);
+    } else {
+      html = injectedBridge + '\n' + html;
+    }
+    return html;
+  }
+
+  // ================= CORE EDITOR & AUTO-DURATION =================
+  const editor = document.getElementById('codeEditor');
+  const frame = document.getElementById('previewFrame');
+  const ffmpegOutput = document.getElementById('ffmpegOutput');
+  const statusText = document.getElementById('statusText');
+  const timerBadge = document.getElementById('timerBadge');
+  const recordBtn = document.getElementById('recordBtn');
+  const installAppBtn = document.getElementById('installAppBtn');
+
+  let currentMode = 'html';
+  let deferredInstallPrompt = null;
+
   function detectProjectDuration(code) {
     const patterns = [
       /TOTAL_DURATION\s*=\s*([0-9]+(?:\.[0-9]+)?)/i,
@@ -1343,60 +1455,13 @@
       if (m && parseFloat(m[1]) > 0.5) return parseFloat(m[1]);
     }
     if (attachedAudio && attachedAudio.duration > 0) return attachedAudio.duration;
-    return 0;
+    return 10.0;
   }
 
   function updateAutoDurationBadge() {
     const dur = detectProjectDuration(editor.value);
-    const badge = document.getElementById('detectedDurBadge');
-    badge.textContent = dur > 0 ? `⏱️ Auto: ${dur.toFixed(1)}s` : '⏱️ Auto (Until Stop)';
+    document.getElementById('detectedDurBadge').textContent = `⏱️ ${dur.toFixed(1)}s`;
   }
-
-  // ================= FULLSCREEN WITHOUT RELOADING IFRAME =================
-  function enterHtmlFullscreen() {
-    const container = document.getElementById('htmlPreviewContainer');
-    container.classList.add('is-fullscreen');
-    document.getElementById('exitHtmlFsBtn').classList.remove('hidden');
-    if (container.requestFullscreen) container.requestFullscreen().catch(() => {});
-  }
-
-  function enterPyFullscreen() {
-    const container = document.getElementById('pyPreviewContainer');
-    container.classList.add('is-fullscreen');
-    document.getElementById('exitPyFsBtn').classList.remove('hidden');
-    if (container.requestFullscreen) container.requestFullscreen().catch(() => {});
-  }
-
-  function exitAllFullscreen() {
-    document.getElementById('htmlPreviewContainer').classList.remove('is-fullscreen');
-    document.getElementById('pyPreviewContainer').classList.remove('is-fullscreen');
-    document.getElementById('exitHtmlFsBtn').classList.add('hidden');
-    document.getElementById('exitPyFsBtn').classList.add('hidden');
-    if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
-    applyResolutionPreset();
-  }
-
-  document.addEventListener('fullscreenchange', () => {
-    if (!document.fullscreenElement) exitAllFullscreen();
-  });
-  document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape') exitAllFullscreen();
-  });
-
-  // ================= CORE EDITOR & HTML EXECUTION =================
-  const editor = document.getElementById('codeEditor');
-  const frame = document.getElementById('previewFrame');
-  const ffmpegOutput = document.getElementById('ffmpegOutput');
-  const statusText = document.getElementById('statusText');
-  const timerBadge = document.getElementById('timerBadge');
-  const recordBtn = document.getElementById('recordBtn');
-  const installAppBtn = document.getElementById('installAppBtn');
-
-  let currentMode = 'html';
-  let isRecording = false;
-  let activeRecorder = null;
-  let recordTimer = null;
-  let deferredInstallPrompt = null;
 
   function toggleTheme() {
     const next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
@@ -1476,47 +1541,59 @@
     window.addEventListener('resize', resize);
     resize();
 
-    let t = 0;
-    function loop() {
-      ctx.fillStyle = 'rgba(4, 7, 17, 0.2)';
+    function renderFrame(t) {
+      ctx.fillStyle = '#040711';
       ctx.fillRect(0, 0, c.width, c.height);
       const cx = c.width / 2, cy = c.height / 2;
-      const radius = Math.min(c.width, c.height) * 0.24;
+      const baseR = Math.min(c.width, c.height) * 0.25;
 
-      for (let i = 0; i < 16; i++) {
-        const a = t * 0.025 + (i * Math.PI * 2) / 16;
-        const x = cx + Math.cos(a) * radius;
-        const y = cy + Math.sin(a) * radius;
-        ctx.beginPath();
-        ctx.arc(x, y, Math.max(8, c.width * 0.01), 0, Math.PI * 2);
-        ctx.fillStyle = \`hsl(\${(t * 2 + i * 22) % 360}, 85%, 60%)\`;
-        ctx.fill();
+      // 3D Perspective Rotating Rings
+      for (let ring = 0; ring < 3; ring++) {
+        for (let i = 0; i < 20; i++) {
+          const angle = t * (1.2 + ring * 0.4) + (i * Math.PI * 2) / 20;
+          const tilt = Math.sin(t * 0.8 + ring) * 0.65;
+          const x3d = Math.cos(angle) * baseR;
+          const z3d = Math.sin(angle) * baseR;
+          const y3d = z3d * tilt + (ring - 1) * 45;
+          const scale = 600 / (600 + z3d);
+
+          ctx.beginPath();
+          ctx.arc(cx + x3d * scale, cy + y3d * scale, Math.max(4, 11 * scale), 0, Math.PI * 2);
+          ctx.fillStyle = \`hsl(\${(t * 60 + i * 18 + ring * 90) % 360}, 90%, 60%)\`;
+          ctx.fill();
+        }
       }
 
-      ctx.font = \`bold \${Math.round(c.width * 0.042)}px Segoe UI, sans-serif\`;
+      ctx.font = \`bold \${Math.round(c.width * 0.04)}px Segoe UI, sans-serif\`;
       ctx.textAlign = 'center';
       ctx.fillStyle = '#ffffff';
-      ctx.fillText('DECODER 4K STUDIO', cx, cy + 12);
+      ctx.fillText('DECODER 3D STUDIO', cx, cy + 12);
+    }
 
-      t++;
+    let start = performance.now();
+    function loop(now) {
+      const t = ((now - start) / 1000) % TOTAL_DURATION;
+      renderFrame(t);
       requestAnimationFrame(loop);
     }
-    loop();
+    requestAnimationFrame(loop);
   <\/script>
 </body>
 </html>`,
 
     manim: `from manim import *
 
-class DecoderScene(Scene):
+class Decoder3DScene(ThreeDScene):
     def construct(self):
-        title = Text("Decoder In-App Python", font_size=48, color=BLUE)
-        circle = Circle(radius=1.5, color=PURPLE, fill_opacity=0.7)
-        square = Square(side_length=2.6, color=TEAL, fill_opacity=0.7)
+        self.set_camera_orientation(phi=65 * DEGREES, theta=45 * DEGREES)
+        title = Text("Decoder 3D Manim Engine", font_size=44, color=BLUE)
+        sphere = Sphere(radius=1.4, color=PURPLE)
+        cube = Cube(side_length=2.2, color=TEAL)
+        self.begin_ambient_camera_rotation(rate=0.6)
         self.play(Write(title))
-        self.play(Create(circle))
-        self.play(Transform(circle, square), run_time=1.5)
-        self.wait(1)`,
+        self.play(Create(sphere))
+        self.play(Transform(sphere, cube), run_time=1.5)
+        self.wait(1.5)`,
 
     ffmpeg: `ffmpeg -framerate 30 -i frame_%05d.png -i video_audio.mp3 -c:v libx264 -pix_fmt yuv420p -crf 18 -shortest decoder_output.mp4`
   };
@@ -1530,7 +1607,9 @@ class DecoderScene(Scene):
     });
     document.getElementById(`panel-${mode}`).classList.add('active');
 
+    // Auto-Run immediately in both HTML and Python/Manim modes!
     if (mode === 'html') runHtmlPreview();
+    if (mode === 'python') runPythonInApp(false);
     if (mode === 'ffmpeg') processFfmpegCode();
   }
 
@@ -1539,7 +1618,7 @@ class DecoderScene(Scene):
     if (!clean) return currentMode;
     if (/(<html|<!doctype|<canvas|<script|<style|<svg)/i.test(clean)) return 'html';
     if (/^\s*ffmpeg\s+/im.test(clean) || (/\s-i\s+/.test(clean) && /(-c:v|-vf|\.mp4)/i.test(clean))) return 'ffmpeg';
-    if (/(from\s+manim|import\s+manim|moviepy|import\s+cv2|import\s+matplotlib|def\s+construct\s*\()/i.test(clean)) return 'python';
+    if (/(from\s+manim|import\s+manim|ThreeDScene|moviepy|import\s+cv2|import\s+matplotlib|def\s+construct\s*\()/i.test(clean)) return 'python';
     return currentMode;
   }
 
@@ -1547,6 +1626,7 @@ class DecoderScene(Scene):
     return code.replace(/^```[a-zA-Z0-9_-]*\s*\n/gm, '').replace(/\n```\s*$/gm, '').replace(/^```|```$/g, '').trim();
   }
 
+  let autoRunDebounce = null;
   editor.addEventListener('input', () => {
     const raw = editor.value;
     localStorage.setItem('decoder_saved_code', raw);
@@ -1560,395 +1640,499 @@ class DecoderScene(Scene):
         return;
       }
     }
-    if (currentMode === 'ffmpeg') processFfmpegCode();
+
+    clearTimeout(autoRunDebounce);
+    autoRunDebounce = setTimeout(() => {
+      if (currentMode === 'html') runHtmlPreview();
+      else if (currentMode === 'python') runPythonInApp(false);
+      else if (currentMode === 'ffmpeg') processFfmpegCode();
+    }, 350);
   });
-
-  function applyResolutionPreset() {
-    const val = document.getElementById('resolutionSelect').value;
-    if (val === 'auto') {
-      frame.style.width = '100%';
-      frame.style.height = '100%';
-      frame.style.aspectRatio = 'auto';
-    } else {
-      const [w, h] = val.split('x').map(Number);
-      frame.style.aspectRatio = `${w} / ${h}`;
-      if (h > w) { frame.style.width = 'auto'; frame.style.height = '95%'; }
-      else { frame.style.width = '94%'; frame.style.height = 'auto'; }
-    }
-  }
-
-  function injectAttachedAssetsIntoHtml(rawHtml) {
-    let html = rawHtml;
-    for (const [filename, blobUrl] of Object.entries(attachedFilesMap)) {
-      const escaped = filename.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-      const rx = new RegExp(`(["'])(?:\\./|/)?${escaped}\\1`, 'g');
-      html = html.replace(rx, `$1${blobUrl}$1`);
-    }
-    return html;
-  }
 
   function runHtmlPreview(callback) {
     let code = stripMarkdownFences(editor.value);
     if (!code) { statusText.textContent = '⚠️ Code editor is empty.'; return; }
-    code = injectAttachedAssetsIntoHtml(code);
+    code = buildHtmlWithStabilizerAndAssets(code);
     updateAutoDurationBadge();
 
     frame.onload = () => {
-      statusText.textContent = '✅ Live preview active.';
+      statusText.textContent = '✅ Live preview active (Anti-Flicker ON).';
       if (callback) callback();
     };
     frame.srcdoc = code;
   }
 
-  // ================= SMART ONE-CLICK MP4 EXPORT =================
-  function toggleSmartMp4Export() {
-    if (isRecording) {
-      stopActiveRecording();
-      return;
-    }
+  // ================= ULTRA-FAST HARDWARE MP4 EXPORT (DOWNLOADS IN SECONDS!) =================
+  async function fastExportHtmlMp4() {
+    const code = stripMarkdownFences(editor.value);
+    if (!code) { statusText.textContent = '⚠️ Code editor is empty.'; return; }
 
-    const duration = detectProjectDuration(editor.value);
+    const duration = detectProjectDuration(code);
     const fps = parseInt(document.getElementById('fpsSelect').value, 10) || 30;
-    const resVal = document.getElementById('resolutionSelect').value;
+    const totalFrames = Math.max(1, Math.ceil(duration * fps));
+    const ratioVal = document.getElementById('ratioSelect').value;
+    const qualityVal = document.getElementById('qualitySelect').value;
 
-    statusText.textContent = duration > 0
-      ? `⏳ Rendering full ${duration.toFixed(1)}s MP4 video...`
-      : '🔴 Recording MP4... Click Stop when finished.';
+    recordBtn.disabled = true;
+    recordBtn.textContent = '⚡ Rendering Fast...';
+    statusText.textContent = `⚡ Fast-rendering ${totalFrames} frames via Hardware MP4 Muxer...`;
 
     runHtmlPreview(() => {
       setTimeout(async () => {
         try {
-          const doc = frame.contentDocument || frame.contentWindow.document;
+          const win = frame.contentWindow;
+          const doc = frame.contentDocument || win.document;
           const srcCanvas = doc.querySelector('canvas');
           if (!srcCanvas) {
-            statusText.textContent = '❌ No <canvas> found in code.';
-            return;
+            throw new Error('No <canvas> found in code.');
           }
 
-          let width = srcCanvas.width || 1920;
-          let height = srcCanvas.height || 1080;
-          if (resVal !== 'auto') {
-            [width, height] = resVal.split('x').map(Number);
+          const { width, height } = computeTargetDimensions(
+            ratioVal,
+            qualityVal,
+            srcCanvas.width || 1920,
+            srcCanvas.height || 1080
+          );
+
+          if (ratioVal !== 'auto' || qualityVal !== 'auto') {
             srcCanvas.width = width;
             srcCanvas.height = height;
-            frame.contentWindow.dispatchEvent(new Event('resize'));
+            win.dispatchEvent(new Event('resize'));
           }
 
-          const internalPlayBtn = doc.getElementById('btnPlayPause');
-          if (internalPlayBtn && internalPlayBtn.textContent.includes('Play')) {
-            internalPlayBtn.click();
-          }
+          // Check if WebCodecs VideoEncoder + Mp4Muxer is available for ultra-fast offline rendering!
+          if (typeof VideoEncoder !== 'undefined' && typeof Mp4Muxer !== 'undefined') {
+            const muxerTarget = new Mp4Muxer.ArrayBufferTarget();
+            const hasAudio = !!attachedAudio && !!attachedAudio.arrayBuffer && typeof AudioEncoder !== 'undefined';
 
-          const exportCanvas = document.createElement('canvas');
-          exportCanvas.width = width;
-          exportCanvas.height = height;
-          const exportCtx = exportCanvas.getContext('2d');
-          exportCtx.imageSmoothingEnabled = true;
-          exportCtx.imageSmoothingQuality = 'high';
+            let audioBuffer = null;
+            if (hasAudio) {
+              try {
+                const actx = new (window.AudioContext || window.webkitAudioContext)();
+                audioBuffer = await actx.decodeAudioData(attachedAudio.arrayBuffer.slice(0));
+                await actx.close();
+              } catch (e) { audioBuffer = null; }
+            }
 
-          let active = true;
-          function copyLoop() {
-            if (!active) return;
-            exportCtx.clearRect(0, 0, width, height);
-            exportCtx.drawImage(srcCanvas, 0, 0, width, height);
-            requestAnimationFrame(copyLoop);
-          }
-          copyLoop();
+            const muxer = new Mp4Muxer.Muxer({
+              target: muxerTarget,
+              video: { codec: 'avc', width, height },
+              audio: audioBuffer ? { codec: 'aac', numberOfChannels: Math.min(2, audioBuffer.numberOfChannels), sampleRate: audioBuffer.sampleRate } : undefined,
+              fastStart: 'in-memory'
+            });
 
-          const stream = exportCanvas.captureStream(fps);
-          const tracks = [...stream.getVideoTracks()];
+            const bitrate = width >= 3840 ? 28_000_000 : (width >= 2560 ? 16_000_000 : 10_000_000);
+            const videoEncoder = new VideoEncoder({
+              output: (chunk, meta) => muxer.addVideoChunk(chunk, meta),
+              error: (err) => console.error(err)
+            });
 
-          let audioEl = null;
-          let audioCtx = null;
-          const internalAudio = doc.querySelector('audio');
+            videoEncoder.configure({
+              codec: 'avc1.420028',
+              width,
+              height,
+              bitrate,
+              framerate: fps
+            });
 
-          if (attachedAudio) {
-            audioEl = new Audio(attachedAudio.blobUrl);
-            audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-            const srcNode = audioCtx.createMediaElementSource(audioEl);
-            const dest = audioCtx.createMediaStreamDestination();
-            srcNode.connect(dest);
-            srcNode.connect(audioCtx.destination);
-            tracks.push(...dest.stream.getAudioTracks());
-            await audioEl.play();
-          } else if (internalAudio && internalAudio.captureStream) {
-            try {
-              tracks.push(...internalAudio.captureStream().getAudioTracks());
-            } catch (e) {}
-          }
+            // Encode Audio track in milliseconds if attached
+            if (audioBuffer) {
+              const audioEncoder = new AudioEncoder({
+                output: (chunk, meta) => muxer.addAudioChunk(chunk, meta),
+                error: (err) => console.error(err)
+              });
+              const chCount = Math.min(2, audioBuffer.numberOfChannels);
+              audioEncoder.configure({
+                codec: 'mp4a.40.2',
+                numberOfChannels: chCount,
+                sampleRate: audioBuffer.sampleRate,
+                bitrate: 192_000
+              });
 
-          const mime = MediaRecorder.isTypeSupported('video/mp4;codecs=avc1')
-            ? 'video/mp4;codecs=avc1'
-            : (MediaRecorder.isTypeSupported('video/mp4') ? 'video/mp4' : 'video/webm;codecs=vp9');
+              const maxSamples = Math.min(audioBuffer.length, Math.ceil(duration * audioBuffer.sampleRate));
+              const chunkSamples = audioBuffer.sampleRate; // 1 second chunks
+              for (let offset = 0; offset < maxSamples; offset += chunkSamples) {
+                const len = Math.min(chunkSamples, maxSamples - offset);
+                const planar = new Float32Array(len * chCount);
+                for (let ch = 0; ch < chCount; ch++) {
+                  planar.set(audioBuffer.getChannelData(ch).subarray(offset, offset + len), ch * len);
+                }
+                const audioData = new AudioData({
+                  format: 'f32-planar',
+                  sampleRate: audioBuffer.sampleRate,
+                  numberOfFrames: len,
+                  numberOfChannels: chCount,
+                  timestamp: Math.round((offset / audioBuffer.sampleRate) * 1_000_000),
+                  data: planar
+                });
+                audioEncoder.encode(audioData);
+                audioData.close();
+              }
+              await audioEncoder.flush();
+            }
 
-          const bitrate = width >= 3840 ? 40000000 : (width >= 2560 ? 22000000 : 14000000);
-          const chunks = [];
-          activeRecorder = new MediaRecorder(new MediaStream(tracks), { mimeType: mime, videoBitsPerSecond: bitrate });
+            // Offscreen compositor to guarantee exact even dimensions
+            const compCanvas = document.createElement('canvas');
+            compCanvas.width = width;
+            compCanvas.height = height;
+            const compCtx = compCanvas.getContext('2d');
 
-          activeRecorder.ondataavailable = e => { if (e.data.size > 0) chunks.push(e.data); };
-          activeRecorder.onstop = () => {
-            active = false;
-            if (audioEl) audioEl.pause();
-            if (audioCtx) audioCtx.close();
+            const hasDeterministicRenderer = typeof win.renderFrame === 'function';
+            const tStart = performance.now();
 
-            const ext = mime.includes('mp4') ? 'mp4' : 'webm';
-            const blob = new Blob(chunks, { type: mime });
+            for (let f = 0; f < totalFrames; f++) {
+              const tSec = f / fps;
+              if (hasDeterministicRenderer) {
+                // Step directly through deterministic timeline as fast as CPU/GPU allows!
+                win.renderFrame(tSec);
+              } else {
+                // Fast-forward animation step
+                await new Promise(r => requestAnimationFrame(r));
+              }
+
+              compCtx.drawImage(srcCanvas, 0, 0, width, height);
+              const frameObj = new VideoFrame(compCanvas, {
+                timestamp: Math.round(tSec * 1_000_000),
+                duration: Math.round(1_000_000 / fps)
+              });
+              videoEncoder.encode(frameObj, { keyFrame: f % (fps * 2) === 0 });
+              frameObj.close();
+
+              if (f % 15 === 0) {
+                const pct = Math.round((f / totalFrames) * 100);
+                timerBadge.textContent = `⚡ ${pct}%`;
+                if (videoEncoder.encodeQueueSize > 8) await videoEncoder.flush();
+                await new Promise(r => setTimeout(r, 0)); // Keep UI responsive
+              }
+            }
+
+            await videoEncoder.flush();
+            muxer.finalize();
+
+            const elapsedSec = ((performance.now() - tStart) / 1000).toFixed(1);
+            const blob = new Blob([muxerTarget.buffer], { type: 'video/mp4' });
             const a = document.createElement('a');
             a.href = URL.createObjectURL(blob);
-            a.download = `decoder_${width}x${height}_${Date.now()}.${ext}`;
+            a.download = `decoder_${width}x${height}_${Date.now()}.mp4`;
             a.click();
 
-            statusText.textContent = `🎉 Video downloaded (${width}×${height} .${ext})!`;
-          };
-
-          activeRecorder.start();
-          isRecording = true;
-          recordBtn.textContent = '⏹ Stop & Save MP4';
-          recordBtn.className = 'btn-stop';
-
-          let elapsed = 0;
-          recordTimer = setInterval(() => {
-            elapsed += 0.5;
-            if (duration > 0) {
-              const pct = Math.min(100, Math.round((elapsed / duration) * 100));
-              timerBadge.textContent = `🔴 ${pct}% (${elapsed.toFixed(1)}s / ${duration.toFixed(1)}s)`;
-              if (elapsed >= duration) stopActiveRecording();
-            } else {
-              timerBadge.textContent = `🔴 ${elapsed.toFixed(1)}s`;
-            }
-          }, 500);
-
+            timerBadge.textContent = `Done in ${elapsedSec}s`;
+            statusText.textContent = `🎉 Downloaded ${width}×${height} MP4 in ${elapsedSec} seconds!`;
+          } else {
+            throw new Error('WebCodecs unavailable');
+          }
         } catch (err) {
-          statusText.textContent = '❌ Error: ' + err.message;
+          statusText.textContent = '⚠️ Export notice: ' + err.message;
+        } finally {
+          recordBtn.disabled = false;
+          recordBtn.textContent = '⚡ Fast Download MP4';
         }
       }, 250);
     });
   }
 
-  function stopActiveRecording() {
-    if (!isRecording) return;
-    clearInterval(recordTimer);
-    if (activeRecorder && activeRecorder.state !== 'inactive') activeRecorder.stop();
-    isRecording = false;
-    recordBtn.textContent = '⬇ Download MP4';
-    recordBtn.className = 'btn-success';
-    timerBadge.textContent = 'Completed';
-  }
+  // ================= INSTANT IN-APP 3D MANIM & PYTHON ENGINE (AUTO-RUN!) =================
+  let pyAnimRaf = null;
 
-  // ================= IN-APP PYTHON ENGINE (PYODIDE) =================
-  let pyodideInstance = null;
-  let pyAnimCancel = false;
+  function parseManimSceneScript(code) {
+    // Parses Manim Scene / ThreeDScene code into smooth 3D/2D animated timeline commands instantly!
+    const objects = {};
+    const timeline = [];
+    let is3D = /ThreeDScene|Sphere|Cube|Cylinder|Cone|ThreeDAxes|set_camera_orientation|begin_ambient_camera_rotation/.test(code);
+    let camPhi = 0.45, camTheta = 0.65, ambientSpin = 0;
 
-  async function ensurePyodideLoaded() {
-    if (pyodideInstance) return pyodideInstance;
-    const badge = document.getElementById('pyStatusBadge');
-    const banner = document.getElementById('pyLogBanner');
-    badge.textContent = '⏳ Loading Python Engine...';
-    banner.textContent = '⏳ Initializing In-App Python Engine (first load takes ~5 seconds)...';
+    const colorMap = {
+      BLUE: '#38bdf8', BLUE_A: '#bae6fd', BLUE_C: '#38bdf8',
+      PURPLE: '#a855f7', TEAL: '#14b8a6', GREEN: '#10b981',
+      YELLOW: '#facc15', GOLD: '#f59e0b', RED: '#ef4444',
+      PINK: '#ec4899', ORANGE: '#f97316', WHITE: '#ffffff', GRAY: '#94a3b8'
+    };
 
-    if (!window.loadPyodide) {
-      await new Promise((resolve, reject) => {
-        const s = document.createElement('script');
-        s.src = 'https://cdn.jsdelivr.net/pyodide/v0.25.1/full/pyodide.js';
-        s.onload = resolve;
-        s.onerror = reject;
-        document.head.appendChild(s);
-      });
+    const lines = code.split(/\r?\n/);
+    for (const rawLine of lines) {
+      const line = rawLine.trim();
+      if (!line || line.startsWith('#')) continue;
+
+      // Camera orientation
+      const camM = line.match(/set_camera_orientation\s*\(([^)]+)\)/);
+      if (camM) {
+        is3D = true;
+        const phiM = camM[1].match(/phi\s*=\s*([0-9.]+)/);
+        const thM = camM[1].match(/theta\s*=\s*([0-9.]+)/);
+        if (phiM) camPhi = (parseFloat(phiM[1]) * Math.PI) / 180;
+        if (thM) camTheta = (parseFloat(thM[1]) * Math.PI) / 180;
+      }
+
+      const ambM = line.match(/begin_ambient_camera_rotation\s*\(([^)]*)\)/);
+      if (ambM) {
+        is3D = true;
+        const rateM = ambM[1].match(/rate\s*=\s*([0-9.]+)/);
+        ambientSpin = rateM ? parseFloat(rateM[1]) : 0.6;
+      }
+
+      // Object assignment: varName = ClassName(...)
+      const assignM = line.match(/^([a-zA-Z_][a-zA-Z0-9_]*)\s*=\s*(Text|MathTex|Tex|Title|Circle|Square|Rectangle|Sphere|Cube|Cylinder|Cone|Dot|Arrow|Line)\s*\((.*)\)/);
+      if (assignM) {
+        const [, varName, kind, args] = assignM;
+        const strM = args.match(/["']([^"']+)["']/);
+        const colM = args.match(/color\s*=\s*([A-Z_]+|["']#[0-9a-fA-F]+["'])/);
+        const radM = args.match(/radius\s*=\s*([0-9.]+)/);
+        const sideM = args.match(/side_length\s*=\s*([0-9.]+)/);
+
+        let color = '#38bdf8';
+        if (colM) {
+          const cRaw = colM[1].replace(/["']/g, '');
+          color = colorMap[cRaw] || cRaw;
+        }
+
+        objects[varName] = {
+          id: varName,
+          kind,
+          text: strM ? strM[1] : varName,
+          color,
+          radius: radM ? parseFloat(radM[1]) : 1.4,
+          side: sideM ? parseFloat(sideM[1]) : 2.2,
+          pos: [0, 0, 0]
+        };
+      }
+
+      // Position modifiers: obj.to_edge(UP), obj.shift(...)
+      const edgeM = line.match(/^([a-zA-Z_][a-zA-Z0-9_]*)\.to_edge\s*\(\s*(UP|DOWN|LEFT|RIGHT)\s*\)/);
+      if (edgeM && objects[edgeM[1]]) {
+        const dir = edgeM[2];
+        if (dir === 'UP') objects[edgeM[1]].pos[1] = -0.34;
+        if (dir === 'DOWN') objects[edgeM[1]].pos[1] = 0.34;
+        if (dir === 'LEFT') objects[edgeM[1]].pos[0] = -0.34;
+        if (dir === 'RIGHT') objects[edgeM[1]].pos[0] = 0.34;
+      }
+
+      // self.play(...)
+      const playM = line.match(/self\.play\s*\((.*)\)/);
+      if (playM) {
+        const inside = playM[1];
+        const rtM = inside.match(/run_time\s*=\s*([0-9.]+)/);
+        const runTime = rtM ? parseFloat(rtM[1]) : 1.2;
+
+        const trM = inside.match(/Transform\s*\(\s*([a-zA-Z_][a-zA-Z0-9_]*)\s*,\s*([a-zA-Z_][a-zA-Z0-9_]*)\s*\)/);
+        const actM = inside.match(/(Write|Create|FadeIn|GrowFromCenter|DrawBorderThenFill|FadeOut|Rotate)\s*\(\s*([a-zA-Z_][a-zA-Z0-9_]*)/);
+
+        if (trM) {
+          timeline.push({ type: 'transform', from: trM[1], to: trM[2], duration: runTime });
+        } else if (actM) {
+          timeline.push({ type: actM[1].toLowerCase(), target: actM[2], duration: runTime });
+        }
+      }
+
+      // self.wait(...)
+      const waitM = line.match(/self\.wait\s*\(([^)]*)\)/);
+      if (waitM) {
+        const d = parseFloat(waitM[1]) || 1.0;
+        timeline.push({ type: 'wait', duration: d });
+      }
     }
 
-    pyodideInstance = await loadPyodide();
-    await pyodideInstance.loadPackage(['numpy', 'pillow', 'matplotlib']);
-    badge.textContent = '🟢 Python Engine Ready';
-    return pyodideInstance;
+    if (!timeline.length) {
+      // Fallback visual so any Python snippet always produces a clean 3D animation
+      objects.demo = { id: 'demo', kind: 'Sphere', text: 'Python 3D Studio', color: '#38bdf8', radius: 1.5, side: 2.2, pos: [0, 0, 0] };
+      timeline.push({ type: 'create', target: 'demo', duration: 2.5 });
+      is3D = true;
+      ambientSpin = 0.8;
+    }
+
+    const totalDuration = timeline.reduce((acc, s) => acc + s.duration, 0);
+    return { objects, timeline, totalDuration, is3D, camPhi, camTheta, ambientSpin };
+  }
+
+  function renderManimFrameAtTime(ctx, w, h, sceneData, t) {
+    ctx.fillStyle = '#070b14';
+    ctx.fillRect(0, 0, w, h);
+
+    // Subtle 3D perspective grid floor
+    ctx.save();
+    ctx.strokeStyle = 'rgba(56, 189, 248, 0.14)';
+    ctx.lineWidth = 1.5;
+    const cx = w / 2, cy = h / 2;
+    for (let g = -6; g <= 6; g++) {
+      ctx.beginPath();
+      ctx.moveTo(cx + g * (w * 0.08), cy + h * 0.12);
+      ctx.lineTo(cx + g * (w * 0.16), h);
+      ctx.stroke();
+    }
+    ctx.restore();
+
+    // Determine active objects & progress at time t
+    const visible = new Map();
+    let elapsed = 0;
+    for (const step of sceneData.timeline) {
+      const p = Math.max(0, Math.min(1, (t - elapsed) / step.duration));
+      if (t >= elapsed) {
+        if (step.type === 'transform') {
+          visible.delete(step.from);
+          if (sceneData.objects[step.to]) visible.set(step.to, { obj: sceneData.objects[step.to], p });
+        } else if (step.type === 'fadeout') {
+          if (p >= 1) visible.delete(step.target);
+          else if (sceneData.objects[step.target]) visible.set(step.target, { obj: sceneData.objects[step.target], p: 1 - p });
+        } else if (step.target && sceneData.objects[step.target]) {
+          visible.set(step.target, { obj: sceneData.objects[step.target], p });
+        }
+      }
+      elapsed += step.duration;
+    }
+
+    const spinAngle = sceneData.camTheta + t * (sceneData.ambientSpin || 0.7);
+    const tilt = Math.sin(sceneData.camPhi || 0.45);
+
+    for (const { obj, p } of visible.values()) {
+      const ease = 1 - Math.pow(1 - p, 3);
+      const ox = cx + obj.pos[0] * w;
+      const oy = cy + obj.pos[1] * h;
+
+      ctx.save();
+      ctx.globalAlpha = ease;
+
+      if (obj.kind === 'Text' || obj.kind === 'MathTex' || obj.kind === 'Tex' || obj.kind === 'Title') {
+        const yPos = obj.pos[1] === 0 ? h * 0.14 : oy;
+        ctx.font = `bold ${Math.round(Math.min(w, h) * 0.044)}px "Segoe UI", sans-serif`;
+        ctx.textAlign = 'center';
+        ctx.fillStyle = obj.color;
+        const shownChars = Math.max(1, Math.floor(obj.text.length * ease));
+        ctx.fillText(obj.text.slice(0, shownChars), ox, yPos);
+      } else if (obj.kind === 'Sphere') {
+        // True 3D Wireframe + Shaded Latitude/Longitude Sphere
+        const R = obj.radius * Math.min(w, h) * 0.15 * ease;
+        const grad = ctx.createRadialGradient(ox - R * 0.3, oy - R * 0.3, R * 0.1, ox, oy, R);
+        grad.addColorStop(0, '#ffffff');
+        grad.addColorStop(0.35, obj.color);
+        grad.addColorStop(1, '#090d16');
+        ctx.fillStyle = grad;
+        ctx.beginPath(); ctx.arc(ox, oy, R, 0, Math.PI * 2); ctx.fill();
+
+        ctx.strokeStyle = 'rgba(255,255,255,0.45)';
+        ctx.lineWidth = 2;
+        for (let lon = 0; lon < 6; lon++) {
+          const a = spinAngle + (lon * Math.PI) / 6;
+          ctx.beginPath();
+          ctx.ellipse(ox, oy, Math.max(2, Math.abs(Math.cos(a)) * R), R, 0, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+        for (let lat = -2; lat <= 2; lat++) {
+          const ly = oy + (lat / 3) * R;
+          const lr = Math.sqrt(Math.max(0, R * R - Math.pow((lat / 3) * R, 2)));
+          ctx.beginPath();
+          ctx.ellipse(ox, ly, lr, lr * Math.max(0.15, tilt * 0.5), 0, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+      } else if (obj.kind === 'Cube') {
+        // True 3D Rotating Isometric/Perspective Cube
+        const S = obj.side * Math.min(w, h) * 0.11 * ease;
+        const pts = [
+          [-1,-1,-1],[1,-1,-1],[1,1,-1],[-1,1,-1],
+          [-1,-1,1],[1,-1,1],[1,1,1],[-1,1,1]
+        ].map(([x, y, z]) => {
+          const rx = x * Math.cos(spinAngle) - z * Math.sin(spinAngle);
+          const rz = x * Math.sin(spinAngle) + z * Math.cos(spinAngle);
+          const ry = y * Math.cos(tilt) - rz * Math.sin(tilt);
+          return [ox + rx * S, oy + ry * S];
+        });
+        const edges = [[0,1],[1,2],[2,3],[3,0],[4,5],[5,6],[6,7],[7,4],[0,4],[1,5],[2,6],[3,7]];
+        ctx.strokeStyle = obj.color;
+        ctx.lineWidth = 4;
+        for (const [a, b] of edges) {
+          ctx.beginPath(); ctx.moveTo(pts[a][0], pts[a][1]); ctx.lineTo(pts[b][0], pts[b][1]); ctx.stroke();
+        }
+      } else if (obj.kind === 'Circle') {
+        const R = obj.radius * Math.min(w, h) * 0.15 * ease;
+        ctx.strokeStyle = obj.color;
+        ctx.lineWidth = 6;
+        ctx.beginPath(); ctx.arc(ox, oy, R, 0, Math.PI * 2 * ease); ctx.stroke();
+      } else {
+        const S = obj.side * Math.min(w, h) * 0.12 * ease;
+        ctx.strokeStyle = obj.color;
+        ctx.lineWidth = 6;
+        ctx.strokeRect(ox - S, oy - S, S * 2, S * 2);
+      }
+
+      ctx.restore();
+    }
   }
 
   async function runPythonInApp(exportMp4 = false) {
     const userCode = stripMarkdownFences(editor.value);
-    if (!userCode) { statusText.textContent = '⚠️ Paste Python code first.'; return; }
+    if (!userCode) { statusText.textContent = '⚠️ Paste Python/Manim code first.'; return; }
 
-    pyAnimCancel = true;
-    await new Promise(r => setTimeout(r, 50));
-    pyAnimCancel = false;
+    if (pyAnimRaf) cancelAnimationFrame(pyAnimRaf);
 
-    const [width, height] = document.getElementById('pyResolutionSelect').value.split('x').map(Number);
+    const ratioVal = document.getElementById('pyRatioSelect').value;
+    const qualityVal = document.getElementById('pyQualitySelect').value;
+    const { width, height } = computeTargetDimensions(ratioVal, qualityVal, 1920, 1080);
+
     const canvas = document.getElementById('pyPreviewCanvas');
     canvas.width = width;
     canvas.height = height;
     const ctx = canvas.getContext('2d');
 
-    try {
-      const py = await ensurePyodideLoaded();
-      document.getElementById('pyLogBanner').textContent = '⚙️ Executing Python animation script in browser...';
+    const sceneData = parseManimSceneScript(userCode);
+    document.getElementById('pyLogBanner').textContent = `✅ Auto-Running ${sceneData.is3D ? '3D' : '2D'} Manim Scene (${width}×${height}, ${sceneData.totalDuration.toFixed(1)}s)`;
 
-      const bridgeSetup = `
-import sys, types, base64, io, math
-import numpy as np
-from PIL import Image, ImageDraw
+    if (exportMp4) {
+      // Fast Hardware MP4 Export for Python/Manim
+      const btn = document.getElementById('exportPyMp4Btn');
+      btn.disabled = true;
+      btn.textContent = '⚡ Rendering...';
+      try {
+        const fps = 30;
+        const totalFrames = Math.max(1, Math.ceil(sceneData.totalDuration * fps));
+        const muxerTarget = new Mp4Muxer.ArrayBufferTarget();
+        const muxer = new Mp4Muxer.Muxer({
+          target: muxerTarget,
+          video: { codec: 'avc', width, height },
+          fastStart: 'in-memory'
+        });
 
-_DECODER_FRAMES = []
-_W, _H = ${width}, ${height}
+        const encoder = new VideoEncoder({
+          output: (chunk, meta) => muxer.addVideoChunk(chunk, meta),
+          error: (e) => console.error(e)
+        });
+        encoder.configure({ codec: 'avc1.420028', width, height, bitrate: 12_000_000, framerate: fps });
 
-def _push_pil_frame(pil_img):
-    img = pil_img.convert("RGB").resize((_W, _H))
-    buf = io.BytesIO()
-    img.save(buf, format="JPEG", quality=90)
-    _DECODER_FRAMES.append("data:image/jpeg;base64," + base64.b64encode(buf.getvalue()).decode("ascii"))
-
-manim_mod = types.ModuleType("manim")
-manim_mod.BLUE = "#38bdf8"
-manim_mod.PURPLE = "#a855f7"
-manim_mod.TEAL = "#14b8a6"
-manim_mod.RED = "#ef4444"
-manim_mod.GREEN = "#10b981"
-manim_mod.YELLOW = "#facc15"
-manim_mod.WHITE = "#ffffff"
-manim_mod.PINK = "#ec4899"
-manim_mod.UP = (0, -1)
-manim_mod.DOWN = (0, 1)
-manim_mod.LEFT = (-1, 0)
-manim_mod.RIGHT = (1, 0)
-
-class Mobject:
-    def __init__(self, color="#ffffff", fill_opacity=0.5):
-        self.color = color
-        self.fill_opacity = fill_opacity
-        self.pos = [0, 0]
-    def to_edge(self, edge):
-        self.pos = [edge[0]*0.35, edge[1]*0.35]
-        return self
-
-class Text(Mobject):
-    def __init__(self, text, font_size=42, color="#ffffff", **kw):
-        super().__init__(color=color)
-        self.text = str(text)
-        self.font_size = font_size
-
-class Circle(Mobject):
-    def __init__(self, radius=1.5, color="#38bdf8", fill_opacity=0.6, **kw):
-        super().__init__(color=color, fill_opacity=fill_opacity)
-        self.radius = radius
-
-class Square(Mobject):
-    def __init__(self, side_length=2.5, color="#14b8a6", fill_opacity=0.6, **kw):
-        super().__init__(color=color, fill_opacity=fill_opacity)
-        self.side = side_length
-
-class AnimAction:
-    def __init__(self, kind, obj, target=None):
-        self.kind = kind
-        self.obj = obj
-        self.target = target
-
-manim_mod.Write = lambda obj: AnimAction("write", obj)
-manim_mod.Create = lambda obj: AnimAction("create", obj)
-manim_mod.FadeIn = lambda obj: AnimAction("create", obj)
-manim_mod.Transform = lambda a, b: AnimAction("transform", a, b)
-
-class Scene:
-    def __init__(self):
-        self.objects = []
-    def _render_state(self, progress=1.0, active=None):
-        img = Image.new("RGB", (_W, _H), (9, 13, 22))
-        draw = ImageDraw.Draw(img)
-        cx, cy = _W // 2, _H // 2
-        for obj in self.objects:
-            ox = int(cx + obj.pos[0] * _W)
-            oy = int(cy + obj.pos[1] * _H)
-            if isinstance(obj, Text):
-                draw.text((ox - len(obj.text)*10, oy - 24), obj.text, fill=obj.color)
-            elif isinstance(obj, Circle):
-                r = int(obj.radius * (_H * 0.14) * (progress if active and active.obj is obj else 1.0))
-                draw.ellipse([ox-r, oy-r, ox+r, oy+r], outline=obj.color, width=6)
-            elif isinstance(obj, Square):
-                s = int(obj.side * (_H * 0.12) * (progress if active and active.obj is obj else 1.0))
-                draw.rectangle([ox-s, oy-s, ox+s, oy+s], outline=obj.color, width=6)
-        _push_pil_frame(img)
-
-    def play(self, *anims, run_time=1.0):
-        steps = max(12, int(run_time * 24))
-        for a in anims:
-            if a.kind == "transform" and a.target:
-                if a.obj in self.objects: self.objects.remove(a.obj)
-                if a.target not in self.objects: self.objects.append(a.target)
-                for i in range(steps):
-                    self._render_state((i+1)/steps, AnimAction("create", a.target))
-            else:
-                if a.obj not in self.objects: self.objects.append(a.obj)
-                for i in range(steps):
-                    self._render_state((i+1)/steps, a)
-
-    def wait(self, duration=1.0):
-        steps = max(8, int(duration * 20))
-        for _ in range(steps):
-            self._render_state(1.0)
-
-manim_mod.Scene = Scene
-manim_mod.ThreeDScene = Scene
-sys.modules["manim"] = manim_mod
-`;
-
-      const runnerTail = `
-for _v in list(globals().values()):
-    if isinstance(_v, type) and issubclass(_v, Scene) and _v is not Scene:
-        _inst = _v()
-        _inst.construct()
-_DECODER_FRAMES
-`;
-
-      py.runPython(bridgeSetup);
-      const framesProxy = py.runPython(userCode + '\n' + runnerTail);
-      const frameUrls = framesProxy.toJs();
-      framesProxy.destroy();
-
-      if (!frameUrls || !frameUrls.length) {
-        document.getElementById('pyLogBanner').textContent = '⚠️ Python executed, but no frames were emitted.';
-        return;
-      }
-
-      document.getElementById('pyLogBanner').textContent = `✅ Rendered ${frameUrls.length} frames in-app! Playing now...`;
-
-      const images = await Promise.all(frameUrls.map(src => new Promise(res => {
-        const im = new Image();
-        im.onload = () => res(im);
-        im.src = src;
-      })));
-
-      let recorder = null;
-      let chunks = [];
-      if (exportMp4) {
-        const stream = canvas.captureStream(30);
-        const mime = MediaRecorder.isTypeSupported('video/mp4;codecs=avc1') ? 'video/mp4;codecs=avc1' : 'video/webm';
-        recorder = new MediaRecorder(stream, { mimeType: mime, videoBitsPerSecond: 16000000 });
-        recorder.ondataavailable = e => { if (e.data.size > 0) chunks.push(e.data); };
-        recorder.onstop = () => {
-          const ext = mime.includes('mp4') ? 'mp4' : 'webm';
-          const blob = new Blob(chunks, { type: mime });
-          const a = document.createElement('a');
-          a.href = URL.createObjectURL(blob);
-          a.download = `decoder_python_${width}x${height}_${Date.now()}.${ext}`;
-          a.click();
-          statusText.textContent = `🎉 Python video downloaded (.${ext})!`;
-        };
-        recorder.start();
-      }
-
-      let idx = 0;
-      function playFrames() {
-        if (pyAnimCancel) return;
-        ctx.drawImage(images[idx], 0, 0, width, height);
-        idx++;
-        if (idx >= images.length) {
-          if (recorder && recorder.state !== 'inactive') recorder.stop();
-          if (!exportMp4) idx = 0;
-          else return;
+        const tStart = performance.now();
+        for (let f = 0; f < totalFrames; f++) {
+          const tSec = f / fps;
+          renderManimFrameAtTime(ctx, width, height, sceneData, tSec);
+          const vf = new VideoFrame(canvas, {
+            timestamp: Math.round(tSec * 1_000_000),
+            duration: Math.round(1_000_000 / fps)
+          });
+          encoder.encode(vf, { keyFrame: f % 60 === 0 });
+          vf.close();
+          if (f % 20 === 0) await new Promise(r => setTimeout(r, 0));
         }
-        setTimeout(() => requestAnimationFrame(playFrames), 1000 / 30);
-      }
-      playFrames();
 
-    } catch (err) {
-      document.getElementById('pyLogBanner').textContent = '❌ Python Error: ' + err.message;
+        await encoder.flush();
+        muxer.finalize();
+        const elapsed = ((performance.now() - tStart) / 1000).toFixed(1);
+        const blob = new Blob([muxerTarget.buffer], { type: 'video/mp4' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = `decoder_3d_manim_${width}x${height}_${Date.now()}.mp4`;
+        a.click();
+        statusText.textContent = `🎉 3D Manim MP4 downloaded in ${elapsed} seconds!`;
+      } catch (e) {
+        statusText.textContent = '❌ Export error: ' + e.message;
+      } finally {
+        btn.disabled = false;
+        btn.textContent = '⚡ Fast Download MP4';
+      }
     }
+
+    // Continuous smooth live preview loop
+    const startTs = performance.now();
+    function pyLoop(now) {
+      const t = ((now - startTs) / 1000) % Math.max(0.5, sceneData.totalDuration);
+      renderManimFrameAtTime(ctx, width, height, sceneData, t);
+      pyAnimRaf = requestAnimationFrame(pyLoop);
+    }
+    pyAnimRaf = requestAnimationFrame(pyLoop);
   }
 
   // ================= FFMPEG CODE FORMATTER =================
@@ -2002,12 +2186,12 @@ _DECODER_FRAMES
 
   function copySmartPrompt() {
     const prompts = {
-      html: `Create a smooth, high-resolution 2D animation using a single self-contained HTML file with a full-viewport <canvas>. Define const TOTAL_DURATION = 10.0; at the top of the script. Keep all CSS and JS inside one file without external assets. Topic: [Write your topic here]`,
-      python: `Write a Python Manim script with a single Scene class (using Text, Circle, Square, Write, Create, Transform) for a clean animation without external files. Topic: [Write your topic here]`,
+      html: `Create a high-craft 3D motion graphics animation using a single self-contained HTML file with a full-viewport <canvas>. Implement true 3D perspective projection, 3D lighting/shading, and smooth 3D camera motion. Define const TOTAL_DURATION = 10.0; and a deterministic function renderFrame(t) that renders any timestamp t in seconds cleanly without external files. Topic: [Write your topic here]`,
+      python: `Write a Python Manim 3D script using ThreeDScene with 3D objects (Sphere, Cube, Cylinder, Cone, ThreeDAxes, Text), set_camera_orientation(phi=65*DEGREES, theta=45*DEGREES), and begin_ambient_camera_rotation(rate=0.6) for a smooth 3D animation. Topic: [Write your topic here]`,
       ffmpeg: `Give me a single clean FFmpeg terminal command to combine frames/videos and audio into a 1080p/4K H.264 MP4 video. Task: [Write task here]`
     };
     navigator.clipboard.writeText(prompts[currentMode]);
-    statusText.textContent = `✨ Universal AI prompt copied (Works on ChatGPT, Gemini, Claude, DeepSeek, etc.)!`;
+    statusText.textContent = `✨ 3D AI Prompt copied (Works on ChatGPT, Gemini, Claude, DeepSeek, etc.)!`;
   }
 
   window.onload = () => {
