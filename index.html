@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="app-version" content="5.1.0" />
   <meta name="theme-color" content="#0f172a" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -13,7 +14,6 @@
   <link rel="icon" type="image/png" href="./icon-192.png" />
   <link rel="apple-touch-icon" href="./icon-192.png" />
 
-  <!-- Fast Hardware MP4 Muxer & PDF Engine -->
   <script src="https://cdn.jsdelivr.net/npm/mp4-muxer@5.1.3/build/mp4-muxer.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 
@@ -130,10 +130,7 @@
       justify-content: center;
     }
 
-    .auth-tab.active {
-      background: #3b82f6;
-      color: #fff;
-    }
+    .auth-tab.active { background: #3b82f6; color: #fff; }
 
     .form-group { margin-bottom: 13px; }
     .form-group label {
@@ -268,7 +265,8 @@
       gap: 5px;
     }
 
-    button:hover { border-color: var(--accent); filter: brightness(1.07); }
+    button:hover:not(:disabled) { border-color: var(--accent); filter: brightness(1.07); }
+    button:disabled { opacity: 0.42; cursor: not-allowed; filter: grayscale(0.6); }
 
     .btn-primary { background: var(--accent); border-color: var(--accent); color: #fff; }
     .btn-success { background: var(--success); border-color: var(--success); color: #fff; }
@@ -278,6 +276,15 @@
     .btn-stop { background: var(--danger); border-color: var(--danger); color: #fff; animation: pulse 1.2s infinite; }
     .btn-admin { background: linear-gradient(135deg, #f59e0b, #d97706); border: none; color: #fff; }
     .btn-install { background: linear-gradient(135deg, #2563eb, #7c3aed); border: none; color: #fff; border-radius: 20px; padding: 6px 13px; }
+
+    /* Manual Update Button Active State */
+    .btn-update-ready {
+      background: linear-gradient(135deg, #10b981, #059669) !important;
+      border-color: #34d399 !important;
+      color: #ffffff !important;
+      box-shadow: 0 0 14px rgba(16, 185, 129, 0.65);
+      animation: pulse 1.4s infinite;
+    }
 
     @keyframes pulse {
       0%, 100% { opacity: 1; }
@@ -317,7 +324,6 @@
     .pane-actions { display: flex; gap: 5px; flex-wrap: wrap; }
     .pane-actions button { padding: 3px 8px; font-size: 0.73rem; }
 
-    /* Connected Media/Asset Bar inside Editor */
     .asset-strip {
       background: var(--panel-alt);
       border-bottom: 1px solid var(--border);
@@ -394,7 +400,6 @@
 
     iframe { width: 100%; height: 100%; }
 
-    /* ================= FULLSCREEN PREVIEW (PRESERVES LOADED ASSETS!) ================= */
     .preview-container.is-fullscreen {
       position: fixed !important;
       inset: 0 !important;
@@ -468,12 +473,12 @@
     .modal-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(0, 0, 0, 0.76);
+      background: rgba(0, 0, 0, 0.78);
       backdrop-filter: blur(5px);
       display: flex;
       align-items: center;
       justify-content: center;
-      z-index: 9999;
+      z-index: 10500;
       padding: 16px;
     }
 
@@ -545,6 +550,28 @@
   </style>
 </head>
 <body>
+
+<!-- ================= AUTO UPDATE POPUP MODAL ================= -->
+<div id="updateNoticeModal" class="modal-backdrop hidden">
+  <div class="modal-card" style="max-width: 460px; border-color: #10b981;">
+    <div class="modal-header" style="background: linear-gradient(90deg, rgba(16,185,129,0.18), rgba(59,130,246,0.18));">
+      <strong style="font-size:1.05rem; color:#34d399;">🚀 নতুন আপডেট এসেছে! (Update Available)</strong>
+      <button onclick="dismissUpdateModal()">✕</button>
+    </div>
+    <div class="modal-body">
+      <p style="font-size:0.95rem; margin-bottom:10px;">
+        <strong>Decoder</strong> অ্যাপের নতুন ভার্সন (<span id="newVersionBadge" style="color:#38bdf8; font-weight:700;">New</span>) পাওয়া গেছে!
+      </p>
+      <p style="font-size:0.84rem; color:var(--muted);">
+        নতুন ফিচার এবং বাগ ফিক্স পেতে নিচের <strong>এখনই আপডেট করুন</strong> বাটনে ক্লিক করুন। আপনি চাইলে পরে ওপরের <strong>🔄 আপডেট</strong> বাটন থেকেও আপডেট করতে পারবেন।
+      </p>
+    </div>
+    <div class="modal-footer">
+      <button onclick="dismissUpdateModal()">পরে করব</button>
+      <button class="btn-success" onclick="applyAppUpdate()" style="padding:8px 16px; font-size:0.88rem;">⚡ এখনই আপডেট করুন</button>
+    </div>
+  </div>
+</div>
 
 <!-- ================= LOGIN & 7-DAY FREE TRIAL GATE ================= -->
 <div id="authOverlay" class="auth-overlay">
@@ -648,6 +675,8 @@
 
   <div class="header-actions">
     <span id="sessionUserBadge" class="badge">👤 User</span>
+    <!-- Manual Update Button: Disabled when up-to-date, Enabled when update arrives -->
+    <button id="manualUpdateBtn" disabled onclick="applyAppUpdate()" title="No new update available">🔄 আপডেট নেই</button>
     <button id="adminPanelBtn" class="btn-admin hidden" onclick="openAdminModal()">👑 Admin Panel</button>
     <button id="themeToggleBtn" onclick="toggleTheme()">☀️ Light</button>
     <button onclick="openGuideModal()">📖 Guide</button>
@@ -714,7 +743,6 @@
 
 <!-- ================= MAIN SPLIT WORKSPACE ================= -->
 <main>
-  <!-- Left Pane: Code Editor + Connected Media Asset Injector -->
   <section class="pane left-pane">
     <div class="pane-header">
       <span>📝 AI Code Editor (HTML/JS, Python, or FFmpeg)</span>
@@ -726,7 +754,6 @@
       </div>
     </div>
 
-    <!-- Connected Media Injector Bar (Binds Images, PDF & Audio directly into the Code!) -->
     <div class="asset-strip">
       <div style="display:flex; gap:5px; flex-wrap:wrap;">
         <button style="padding:3px 8px; font-size:0.74rem;" onclick="document.getElementById('attachAudioInput').click()">🎵 +Audio</button>
@@ -787,7 +814,7 @@
 
 <div class="status-bar">
   <span class="status-msg" id="statusText">Decoder Ready — Supports HTML, In-App Python & FFmpeg.</span>
-  <span id="pwaStatusBadge">Decoder v5.0</span>
+  <span id="pwaStatusBadge">Decoder v5.1.0</span>
 </div>
 
 <!-- ================= ADMIN PANEL MODAL ================= -->
@@ -879,14 +906,13 @@
       <h3>২. যেকোনো AI কোড থেকে সরাসরি MP4 ভিডিও ডাউনলোড</h3>
       <ul>
         <li>ChatGPT, Gemini, Claude বা DeepSeek-এর দেওয়া <strong>HTML/Canvas</strong> কোড বাম পাশে পেস্ট করুন।</li>
-        <li>কোডের সাথে কোনো অডিও বা ছবি (`31784.jpg`, `video_audio.mp3` ইত্যাদি) যুক্ত করতে চাইলে এডিটরের ওপরে থাকা <strong>🎵 +Audio</strong> এবং <strong>🖼️ +Images / PDF</strong> বাটনে ক্লিক করে ফাইলগুলো দিন—অ্যাপ অটোমেটিক কোডের ভেতর সেগুলো বসিয়ে নেবে।</li>
-        <li><strong>⛶ Fullscreen</strong> চাপলে আপনার লোড করা ছবি বা অডিও মুছবে না।</li>
+        <li>কোডের সাথে কোনো অডিও বা ছবি যুক্ত করতে চাইলে এডিটরের ওপরে থাকা <strong>🎵 +Audio</strong> এবং <strong>🖼️ +Images / PDF</strong> বাটনে ক্লিক করে ফাইলগুলো দিন—অ্যাপ অটোমেটিক কোডের ভেতর সেগুলো বসিয়ে নেবে।</li>
         <li><strong>⬇ Download MP4</strong> বাটনে চাপলেই কোডের নির্ধারিত সময় অনুযায়ী পুরো ভিডিও `.mp4` আকারে ডাউনলোড হবে।</li>
       </ul>
 
-      <h3>৩. সরাসরি অ্যাপেই Python কোড চালানো</h3>
+      <h3>৩. অটো ও ম্যানুয়াল অ্যাপ আপডেট</h3>
       <ul>
-        <li><strong>Python (In-App)</strong> ট্যাবে গিয়ে Python বা Manim কোড পেস্ট করে <strong>▶ Run Python</strong> বা <strong>⬇ Render & Download MP4</strong> চাপুন—Google Colab ছাড়াই সরাসরি অ্যাপের ভেতরে ভিডিও তৈরি হয়ে যাবে।</li>
+        <li>অ্যাপে নতুন কোনো আপডেট এলে অ্যাপ ওপেন করার সাথে সাথেই আপডেট মেসেজ আসবে এবং ওপরের <strong>🔄 আপডেট</strong> বাটনটি সক্রিয় হয়ে যাবে।</li>
       </ul>
     </div>
     <div class="modal-footer">
@@ -896,8 +922,106 @@
 </div>
 
 <script>
+  const CURRENT_APP_VERSION = "5.1.0";
+
   if (window.pdfjsLib) {
     pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+  }
+
+  // ================= AUTO & MANUAL APP UPDATE ENGINE =================
+  let swRegistrationRef = null;
+  let updateAvailableFlag = false;
+
+  function triggerUpdateAvailableUI(remoteVersionLabel = "New") {
+    if (updateAvailableFlag) return;
+    updateAvailableFlag = true;
+
+    // 1. Activate Manual Update Button in Header
+    const manualBtn = document.getElementById('manualUpdateBtn');
+    manualBtn.disabled = false;
+    manualBtn.classList.add('btn-update-ready');
+    manualBtn.textContent = '🔄 আপডেট এসেছে!';
+    manualBtn.title = 'নতুন আপডেট ইনস্টল করতে ক্লিক করুন';
+
+    // 2. Show Auto Update Message Modal immediately on app open
+    document.getElementById('newVersionBadge').textContent = `v${remoteVersionLabel}`;
+    document.getElementById('updateNoticeModal').classList.remove('hidden');
+  }
+
+  function dismissUpdateModal() {
+    document.getElementById('updateNoticeModal').classList.add('hidden');
+    statusText.textContent = '🔔 আপডেট প্রস্তুত আছে—ওপরের "🔄 আপডেট এসেছে!" বাটনে ক্লিক করে আপডেট করুন।';
+  }
+
+  async function applyAppUpdate() {
+    const manualBtn = document.getElementById('manualUpdateBtn');
+    manualBtn.textContent = '⏳ আপডেট হচ্ছে...';
+    manualBtn.disabled = true;
+
+    try {
+      // Tell waiting Service Worker to skipWaiting
+      if (swRegistrationRef && swRegistrationRef.waiting) {
+        swRegistrationRef.waiting.postMessage({ type: 'SKIP_WAITING' });
+      }
+      // Clear all cached versions
+      if ('caches' in window) {
+        const keys = await caches.keys();
+        await Promise.all(keys.map(k => caches.delete(k)));
+      }
+    } catch (e) {}
+
+    // Force fresh reload from server
+    window.location.reload();
+  }
+
+  async function checkForServerUpdate() {
+    if (!location.protocol.startsWith('http')) return;
+    try {
+      // Check live index.html version from server bypassing cache
+      const res = await fetch(`./index.html?vcheck=${Date.now()}`, { cache: 'no-store' });
+      if (res.ok) {
+        const text = await res.text();
+        const match = text.match(/<meta\s+name=["']app-version["']\s+content=["']([^"']+)["']/i);
+        if (match && match[1] && match[1] !== CURRENT_APP_VERSION) {
+          triggerUpdateAvailableUI(match[1]);
+        }
+      }
+    } catch (e) {}
+  }
+
+  // Register Service Worker & listen for updatefound
+  if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+    window.addEventListener('load', async () => {
+      try {
+        const reg = await navigator.serviceWorker.register('./sw.js');
+        swRegistrationRef = reg;
+
+        if (reg.waiting && navigator.serviceWorker.controller) {
+          triggerUpdateAvailableUI("Latest");
+        }
+
+        reg.addEventListener('updatefound', () => {
+          const newWorker = reg.installing;
+          if (!newWorker) return;
+          newWorker.addEventListener('statechange', () => {
+            if (newWorker.state === 'installed' && navigator.serviceWorker.controller) {
+              triggerUpdateAvailableUI("Latest");
+            }
+          });
+        });
+
+        reg.update().catch(() => {});
+      } catch (e) {}
+      checkForServerUpdate();
+    });
+
+    // Also check when user returns to app
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible') {
+        if (swRegistrationRef) swRegistrationRef.update().catch(() => {});
+        checkForServerUpdate();
+      }
+    });
   }
 
   // ================= AUTHENTICATION, 7-DAY FREE TRIAL & SUBSCRIPTION PLANS =================
@@ -1134,8 +1258,8 @@
   }
 
   // ================= CONNECTED MEDIA ASSETS (AUDIO / IMAGES / PDF) =================
-  let attachedAudio = null; // { name, blobUrl, duration }
-  let attachedFilesMap = {}; // filename -> blobUrl (used to auto-inject into HTML/Python code!)
+  let attachedAudio = null;
+  let attachedFilesMap = {};
 
   function handleAttachAudio(e) {
     const file = e.target.files[0];
@@ -1206,9 +1330,8 @@
     if (currentMode === 'html') runHtmlPreview();
   }
 
-  // ================= AUTO-DURATION DETECTION FROM CODE OR AUDIO =================
+  // ================= AUTO-DURATION DETECTION =================
   function detectProjectDuration(code) {
-    // 1. Check common JS/Python duration constants in the user's code (e.g., TOTAL_DURATION = 147.096)
     const patterns = [
       /TOTAL_DURATION\s*=\s*([0-9]+(?:\.[0-9]+)?)/i,
       /totalDuration\s*=\s*([0-9]+(?:\.[0-9]+)?)/i,
@@ -1217,15 +1340,9 @@
     ];
     for (const rx of patterns) {
       const m = code.match(rx);
-      if (m && parseFloat(m[1]) > 0.5) {
-        return parseFloat(m[1]);
-      }
+      if (m && parseFloat(m[1]) > 0.5) return parseFloat(m[1]);
     }
-    // 2. Fallback to attached audio length if present
-    if (attachedAudio && attachedAudio.duration > 0) {
-      return attachedAudio.duration;
-    }
-    // 3. Default continuous recording until user clicks Stop (or 10s default)
+    if (attachedAudio && attachedAudio.duration > 0) return attachedAudio.duration;
     return 0;
   }
 
@@ -1237,7 +1354,6 @@
 
   // ================= FULLSCREEN WITHOUT RELOADING IFRAME =================
   function enterHtmlFullscreen() {
-    // IMPORTANT: Do NOT reload frame.srcdoc here so uploaded images & audio remain intact!
     const container = document.getElementById('htmlPreviewContainer');
     container.classList.add('is-fullscreen');
     document.getElementById('exitHtmlFsBtn').classList.remove('hidden');
@@ -1301,12 +1417,6 @@
     localStorage.setItem('decoder_guide_seen', 'true');
   }
 
-  // PWA Setup
-  if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
-    window.addEventListener('load', () => {
-      navigator.serviceWorker.register('./sw.js').catch(() => {});
-    });
-  }
   window.addEventListener('beforeinstallprompt', (e) => {
     e.preventDefault();
     deferredInstallPrompt = e;
@@ -1469,7 +1579,6 @@ class DecoderScene(Scene):
 
   function injectAttachedAssetsIntoHtml(rawHtml) {
     let html = rawHtml;
-    // Replace any matching filenames (e.g. "31784.jpg", "video_audio.mp3") with their uploaded Blob URLs
     for (const [filename, blobUrl] of Object.entries(attachedFilesMap)) {
       const escaped = filename.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
       const rx = new RegExp(`(["'])(?:\\./|/)?${escaped}\\1`, 'g');
@@ -1491,7 +1600,7 @@ class DecoderScene(Scene):
     frame.srcdoc = code;
   }
 
-  // ================= SMART ONE-CLICK MP4 EXPORT (HTML/CANVAS) =================
+  // ================= SMART ONE-CLICK MP4 EXPORT =================
   function toggleSmartMp4Export() {
     if (isRecording) {
       stopActiveRecording();
@@ -1516,7 +1625,6 @@ class DecoderScene(Scene):
             return;
           }
 
-          // Determine target width & height
           let width = srcCanvas.width || 1920;
           let height = srcCanvas.height || 1080;
           if (resVal !== 'auto') {
@@ -1526,7 +1634,6 @@ class DecoderScene(Scene):
             frame.contentWindow.dispatchEvent(new Event('resize'));
           }
 
-          // If the pasted code has a built-in master Play button (like the Constitution studio), trigger it automatically
           const internalPlayBtn = doc.getElementById('btnPlayPause');
           if (internalPlayBtn && internalPlayBtn.textContent.includes('Play')) {
             internalPlayBtn.click();
@@ -1551,7 +1658,6 @@ class DecoderScene(Scene):
           const stream = exportCanvas.captureStream(fps);
           const tracks = [...stream.getVideoTracks()];
 
-          // Mix attached audio or internal <audio> element
           let audioEl = null;
           let audioCtx = null;
           const internalAudio = doc.querySelector('audio');
@@ -1629,7 +1735,7 @@ class DecoderScene(Scene):
     timerBadge.textContent = 'Completed';
   }
 
-  // ================= IN-APP PYTHON ENGINE (PYODIDE — NO COLAB NEEDED) =================
+  // ================= IN-APP PYTHON ENGINE (PYODIDE) =================
   let pyodideInstance = null;
   let pyAnimCancel = false;
 
@@ -1674,11 +1780,10 @@ class DecoderScene(Scene):
       const py = await ensurePyodideLoaded();
       document.getElementById('pyLogBanner').textContent = '⚙️ Executing Python animation script in browser...';
 
-      // Inject built-in Manim + Animation Frame Renderer Bridge into Python
       const bridgeSetup = `
 import sys, types, base64, io, math
 import numpy as np
-from PIL import Image, ImageDraw, ImageFont
+from PIL import Image, ImageDraw
 
 _DECODER_FRAMES = []
 _W, _H = ${width}, ${height}
@@ -1689,7 +1794,6 @@ def _push_pil_frame(pil_img):
     img.save(buf, format="JPEG", quality=90)
     _DECODER_FRAMES.append("data:image/jpeg;base64," + base64.b64encode(buf.getvalue()).decode("ascii"))
 
-# Lightweight Manim-compatible Scene shim so Manim code runs directly in-app!
 manim_mod = types.ModuleType("manim")
 manim_mod.BLUE = "#38bdf8"
 manim_mod.PURPLE = "#a855f7"
@@ -1797,13 +1901,12 @@ _DECODER_FRAMES
       framesProxy.destroy();
 
       if (!frameUrls || !frameUrls.length) {
-        document.getElementById('pyLogBanner').textContent = '⚠️ Python executed, but no animation frames were emitted. Call _push_pil_frame(img) or use a Manim Scene class.';
+        document.getElementById('pyLogBanner').textContent = '⚠️ Python executed, but no frames were emitted.';
         return;
       }
 
       document.getElementById('pyLogBanner').textContent = `✅ Rendered ${frameUrls.length} frames in-app! Playing now...`;
 
-      // Preload frame images
       const images = await Promise.all(frameUrls.map(src => new Promise(res => {
         const im = new Image();
         im.onload = () => res(im);
@@ -1836,7 +1939,7 @@ _DECODER_FRAMES
         idx++;
         if (idx >= images.length) {
           if (recorder && recorder.state !== 'inactive') recorder.stop();
-          if (!exportMp4) idx = 0; // Loop in preview mode
+          if (!exportMp4) idx = 0;
           else return;
         }
         setTimeout(() => requestAnimationFrame(playFrames), 1000 / 30);
