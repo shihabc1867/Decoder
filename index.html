@@ -1,43 +1,71 @@
 <!DOCTYPE html>
-<html lang="bn">
+<html lang="en" data-theme="dark">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="theme-color" content="#1e293b" />
-  <meta name="description" content="Gemini Code-to-Video Studio - HTML, Python Colab & FFmpeg Video Renderer" />
-  <title>Gemini Code-to-Video Studio</title>
+  <meta name="theme-color" content="#0f172a" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Decoder" />
+  <title>Decoder — Code & Media to 4K Video Studio</title>
 
-  <!-- PWA Manifest & iOS App Icon -->
-  <link rel="manifest" href="manifest.json" />
-  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='110' fill='%230f172a'/%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%233b82f6'/%3E%3Cstop offset='100%25' stop-color='%23a855f7'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect x='40' y='40' width='432' height='432' rx='90' fill='url(%23g)'/%3E%3Cpolygon points='205,165 205,347 355,256' fill='%23ffffff'/%3E%3C/svg%3E" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/png" href="./icon-192.png" />
+  <link rel="apple-touch-icon" href="./icon-192.png" />
+
+  <!-- PDF.js for PDF-to-Video rendering -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 
   <style>
     :root {
-      --bg: #0b1120;
-      --panel: #1e293b;
-      --panel-dark: #131c2e;
-      --border: #334155;
+      --bg: #090d16;
+      --panel: #111827;
+      --panel-alt: #1e293b;
+      --editor-bg: #060911;
+      --border: #283548;
       --text: #f8fafc;
       --muted: #94a3b8;
       --accent: #3b82f6;
       --accent-hover: #2563eb;
-      --danger: #ef4444;
       --purple: #8b5cf6;
-      --emerald: #10b981;
+      --success: #10b981;
+      --warning: #f59e0b;
+      --danger: #ef4444;
+      --shadow: 0 10px 25px rgba(0, 0, 0, 0.45);
+    }
+
+    [data-theme="light"] {
+      --bg: #f1f5f9;
+      --panel: #ffffff;
+      --panel-alt: #e2e8f0;
+      --editor-bg: #f8fafc;
+      --border: #cbd5e1;
+      --text: #0f172a;
+      --muted: #475569;
+      --accent: #2563eb;
+      --accent-hover: #1d4ed8;
+      --purple: #7c3aed;
+      --success: #059669;
+      --warning: #d97706;
+      --danger: #dc2626;
+      --shadow: 0 8px 20px rgba(15, 23, 42, 0.08);
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
 
     body {
-      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
       background: var(--bg);
       color: var(--text);
       height: 100vh;
       display: flex;
       flex-direction: column;
       overflow: hidden;
+      transition: background 0.2s, color 0.2s;
     }
 
+    /* Header */
     header {
       background: var(--panel);
       border-bottom: 1px solid var(--border);
@@ -52,24 +80,26 @@
     .brand {
       display: flex;
       align-items: center;
-      gap: 8px;
-      font-weight: 700;
-      font-size: 1.05rem;
+      gap: 10px;
+      font-weight: 800;
+      font-size: 1.2rem;
+      letter-spacing: -0.02em;
     }
 
-    .brand span {
-      background: linear-gradient(135deg, #60a5fa, #c084fc);
+    .brand-title {
+      background: linear-gradient(135deg, #38bdf8, #818cf8, #c084fc);
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
     }
 
     .mode-tabs {
       display: flex;
-      background: #0f172a;
+      background: var(--bg);
       padding: 4px;
-      border-radius: 8px;
+      border-radius: 10px;
       border: 1px solid var(--border);
       gap: 4px;
+      flex-wrap: wrap;
     }
 
     .tab-btn {
@@ -77,46 +107,25 @@
       border: none;
       color: var(--muted);
       padding: 6px 12px;
-      border-radius: 6px;
-      font-size: 0.85rem;
+      border-radius: 7px;
+      font-size: 0.82rem;
       font-weight: 600;
       cursor: pointer;
       transition: 0.2s;
     }
 
     .tab-btn:hover { color: var(--text); }
-    .tab-btn.active[data-mode="html"] { background: var(--accent); color: #fff; }
-    .tab-btn.active[data-mode="python"] { background: #ca8a04; color: #fff; }
-    .tab-btn.active[data-mode="ffmpeg"] { background: #059669; color: #fff; }
+    .tab-btn.active { background: var(--accent); color: #ffffff; }
 
-    .header-right {
+    .header-actions {
       display: flex;
       align-items: center;
-      gap: 10px;
-      font-size: 0.8rem;
-      color: var(--muted);
+      gap: 8px;
     }
 
-    .btn-install {
-      background: linear-gradient(135deg, #2563eb, #7c3aed);
-      border: none;
-      color: #fff;
-      padding: 7px 14px;
-      border-radius: 20px;
-      font-weight: 700;
-      font-size: 0.82rem;
-      cursor: pointer;
-      box-shadow: 0 4px 12px rgba(59, 130, 246, 0.35);
-      animation: glow 2s infinite alternate;
-    }
-
-    @keyframes glow {
-      from { box-shadow: 0 0 6px rgba(59, 130, 246, 0.4); }
-      to { box-shadow: 0 0 16px rgba(139, 92, 246, 0.8); }
-    }
-
+    /* Toolbar */
     .toolbar {
-      background: var(--panel-dark);
+      background: var(--panel-alt);
       border-bottom: 1px solid var(--border);
       padding: 8px 18px;
       display: flex;
@@ -134,17 +143,17 @@
     }
 
     select, input[type="number"], input[type="text"], button {
-      background: #0f172a;
+      background: var(--panel);
       color: var(--text);
       border: 1px solid var(--border);
       padding: 6px 11px;
-      border-radius: 6px;
-      font-size: 0.84rem;
+      border-radius: 7px;
+      font-size: 0.82rem;
       outline: none;
     }
 
-    input[type="number"] { width: 65px; text-align: center; }
-    input[type="text"] { width: 130px; }
+    input[type="number"] { width: 64px; text-align: center; }
+    input[type="text"] { width: 135px; }
 
     button {
       cursor: pointer;
@@ -155,19 +164,28 @@
       gap: 5px;
     }
 
-    button:hover { border-color: var(--accent); filter: brightness(1.08); }
+    button:hover { border-color: var(--accent); filter: brightness(1.06); }
 
-    .btn-blue { background: var(--accent); border-color: var(--accent); color: #fff; }
-    .btn-green { background: #059669; border-color: #059669; color: #fff; }
-    .btn-yellow { background: #ca8a04; border-color: #ca8a04; color: #fff; }
+    .btn-primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .btn-success { background: var(--success); border-color: var(--success); color: #fff; }
+    .btn-warning { background: var(--warning); border-color: var(--warning); color: #fff; }
     .btn-purple { background: var(--purple); border-color: var(--purple); color: #fff; }
     .btn-stop { background: var(--danger); border-color: var(--danger); color: #fff; animation: pulse 1.2s infinite; }
 
-    @keyframes pulse {
-      0%, 100% { opacity: 1; }
-      50% { opacity: 0.7; }
+    .btn-install {
+      background: linear-gradient(135deg, #2563eb, #7c3aed);
+      border: none;
+      color: #fff;
+      border-radius: 20px;
+      padding: 6px 14px;
     }
 
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.72; }
+    }
+
+    /* Workspace */
     main {
       flex: 1;
       display: grid;
@@ -182,12 +200,12 @@
       overflow: hidden;
     }
 
-    .editor-pane { border-right: 1px solid var(--border); }
+    .left-pane { border-right: 1px solid var(--border); }
 
     .pane-header {
-      background: #162032;
+      background: var(--panel);
       padding: 7px 14px;
-      font-size: 0.8rem;
+      font-size: 0.78rem;
       color: var(--muted);
       border-bottom: 1px solid var(--border);
       display: flex;
@@ -197,233 +215,501 @@
     }
 
     .pane-actions { display: flex; gap: 5px; flex-wrap: wrap; }
-    .pane-actions button { padding: 3px 8px; font-size: 0.76rem; }
+    .pane-actions button { padding: 3px 8px; font-size: 0.74rem; }
 
     textarea {
       flex: 1;
       width: 100%;
-      background: #090e1a;
-      color: #e2e8f0;
+      background: var(--editor-bg);
+      color: var(--text);
       border: none;
       padding: 15px;
-      font-family: 'Consolas', 'Fira Code', monospace;
-      font-size: 13.5px;
+      font-family: 'JetBrains Mono', 'Consolas', monospace;
+      font-size: 13px;
       line-height: 1.55;
       resize: none;
       outline: none;
       tab-size: 2;
     }
 
-    textarea[readonly] {
-      background: #070b14;
-      color: #a5f3fc;
-    }
-
-    .right-panel {
+    .panel-view {
       flex: 1;
       display: none;
       flex-direction: column;
       overflow: hidden;
-      background: #030712;
     }
 
-    .right-panel.active { display: flex; }
+    .panel-view.active { display: flex; }
 
     .preview-container {
       flex: 1;
+      background: #030712;
       display: flex;
       align-items: center;
       justify-content: center;
       padding: 16px;
       overflow: auto;
+      position: relative;
     }
 
-    iframe {
+    iframe, #mediaPreviewCanvas {
       background: #000;
       border: 1px solid var(--border);
       border-radius: 8px;
+      max-width: 100%;
+      max-height: 100%;
+      box-shadow: var(--shadow);
+    }
+
+    iframe { width: 100%; height: 100%; }
+
+    /* Media Studio Dropzone & List */
+    .media-workspace {
+      flex: 1;
+      padding: 16px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      background: var(--editor-bg);
+    }
+
+    .upload-box {
+      border: 2px dashed var(--border);
+      border-radius: 12px;
+      padding: 20px;
+      text-align: center;
+      background: var(--panel);
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .upload-box:hover { border-color: var(--accent); }
+
+    .media-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
+      gap: 10px;
+    }
+
+    .media-card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 6px;
+      position: relative;
+      text-align: center;
+      font-size: 0.72rem;
+    }
+
+    .media-card img {
       width: 100%;
-      height: 100%;
-      box-shadow: 0 10px 30px rgba(0,0,0,0.6);
+      height: 72px;
+      object-fit: cover;
+      border-radius: 5px;
+      margin-bottom: 4px;
     }
 
-    .info-banner {
-      background: #172554;
-      color: #bfdbfe;
-      padding: 8px 14px;
+    .media-card .remove-btn {
+      position: absolute;
+      top: 4px;
+      right: 4px;
+      background: rgba(239, 68, 68, 0.9);
+      color: #fff;
+      border: none;
+      border-radius: 50%;
+      width: 20px;
+      height: 20px;
+      padding: 0;
+      justify-content: center;
+      font-size: 0.7rem;
+    }
+
+    .audio-bar {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
       font-size: 0.8rem;
-      border-bottom: 1px solid #1e3a8a;
-      line-height: 1.4;
-    }
-
-    .info-banner.ffmpeg-banner {
-      background: #064e3b;
-      color: #a7f3d0;
-      border-bottom-color: #065f46;
     }
 
     .badge {
-      background: #334155;
-      color: #f8fafc;
+      background: var(--panel-alt);
+      color: var(--text);
+      border: 1px solid var(--border);
       padding: 2px 8px;
       border-radius: 12px;
-      font-size: 0.74rem;
+      font-size: 0.72rem;
       font-weight: 600;
+    }
+
+    .info-banner {
+      background: rgba(59, 130, 246, 0.12);
+      border-bottom: 1px solid var(--border);
+      padding: 8px 14px;
+      font-size: 0.78rem;
+      line-height: 1.4;
     }
 
     .status-bar {
       background: var(--panel);
       border-top: 1px solid var(--border);
-      padding: 7px 16px;
-      font-size: 0.8rem;
+      padding: 6px 16px;
+      font-size: 0.78rem;
       color: var(--muted);
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 10px;
     }
 
-    .status-msg { color: #38bdf8; font-weight: 500; }
+    .status-msg { color: var(--accent); font-weight: 600; }
     .hidden { display: none !important; }
+
+    /* Modal (Bengali Onboarding Guide) */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.72);
+      backdrop-filter: blur(5px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 9999;
+      padding: 16px;
+    }
+
+    .modal-card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      max-width: 650px;
+      width: 100%;
+      max-height: 88vh;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 25px 50px rgba(0, 0, 0, 0.6);
+      overflow: hidden;
+    }
+
+    .modal-header {
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .modal-body {
+      padding: 18px 22px;
+      overflow-y: auto;
+      line-height: 1.65;
+      font-size: 0.92rem;
+    }
+
+    .modal-body h3 {
+      color: #38bdf8;
+      margin: 14px 0 6px;
+      font-size: 1rem;
+    }
+
+    .modal-body h3:first-child { margin-top: 0; }
+    .modal-body ul { padding-left: 20px; margin-bottom: 10px; }
+    .modal-body li { margin-bottom: 6px; }
+
+    .modal-footer {
+      padding: 14px 20px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      background: var(--panel-alt);
+    }
 
     @media (max-width: 900px) {
       main { grid-template-columns: 1fr; grid-template-rows: 1fr 1fr; }
-      .editor-pane { border-right: none; border-bottom: 1px solid var(--border); }
+      .left-pane { border-right: none; border-bottom: 1px solid var(--border); }
     }
   </style>
 </head>
 <body>
 
 <header>
-  <div class="brand">🎬 <span>Gemini Code-to-Video Studio</span></div>
-
-  <div class="mode-tabs">
-    <button class="tab-btn active" data-mode="html" onclick="switchMode('html')">🌐 HTML / JS অ্যানিমেশন</button>
-    <button class="tab-btn" data-mode="python" onclick="switchMode('python')">🐍 Python (Colab)</button>
-    <button class="tab-btn" data-mode="ffmpeg" onclick="switchMode('ffmpeg')">🎞️ FFmpeg কমান্ড</button>
+  <div class="brand">
+    <!-- Custom Decoder Logo SVG -->
+    <svg width="34" height="34" viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <linearGradient id="decoderGrad" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="#38bdf8"/>
+          <stop offset="50%" stop-color="#6366f1"/>
+          <stop offset="100%" stop-color="#c084fc"/>
+        </linearGradient>
+      </defs>
+      <rect width="512" height="512" rx="115" fill="url(#decoderGrad)"/>
+      <rect x="28" y="28" width="456" height="456" rx="95" fill="#090d16" fill-opacity="0.82"/>
+      <!-- Left Code Bracket < -->
+      <path d="M165 185 L95 256 L165 327" stroke="#38bdf8" stroke-width="34" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+      <!-- Center Play Symbol -->
+      <polygon points="222,182 222,330 342,256" fill="url(#decoderGrad)"/>
+      <!-- Right Code Bracket > -->
+      <path d="M365 185 L425 256 L365 327" stroke="#c084fc" stroke-width="34" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+    </svg>
+    <span class="brand-title">Decoder</span>
   </div>
 
-  <div class="header-right">
-    <label style="cursor:pointer; display:flex; align-items:center; gap:5px;">
-      <input type="checkbox" id="autoDetectCheck" checked /> অটো-ডিটেক্ট
-    </label>
-    <!-- ইনস্টল বাটন: ব্রাউজার সাপোর্ট করলে অটোমেটিক দেখাবে -->
-    <button id="installAppBtn" class="btn-install hidden" onclick="installPWA()">📲 অ্যাপ ইনস্টল করুন</button>
+  <div class="mode-tabs">
+    <button class="tab-btn active" data-mode="html" onclick="switchMode('html')">🌐 HTML / Canvas</button>
+    <button class="tab-btn" data-mode="media" onclick="switchMode('media')">🖼️ Image / PDF / Audio</button>
+    <button class="tab-btn" data-mode="python" onclick="switchMode('python')">🐍 Python (Colab)</button>
+    <button class="tab-btn" data-mode="ffmpeg" onclick="switchMode('ffmpeg')">🎞️ FFmpeg</button>
+  </div>
+
+  <div class="header-actions">
+    <button id="themeToggleBtn" onclick="toggleTheme()" title="Switch Light/Dark Theme">☀️ Light</button>
+    <button onclick="openGuideModal()" title="ব্যবহারের নির্দেশিকা দেখুন">📖 Guide</button>
+    <button id="installAppBtn" class="btn-install hidden" onclick="installPWA()">📲 Install App</button>
   </div>
 </header>
 
+<!-- Mode-Specific Toolbar -->
 <div class="toolbar">
-  <!-- HTML Controls -->
-  <div class="tool-group" id="htmlControls">
-    <select id="aspectSelect" onchange="applyAspectRatio()" title="ভিডিও সাইজ">
-      <option value="fit">Fit Screen</option>
-      <option value="16:9">16:9 (YouTube HD)</option>
-      <option value="9:16">9:16 (Reels / Shorts)</option>
-      <option value="1:1">1:1 (Square)</option>
+  <!-- 1. HTML / Canvas Toolbar -->
+  <div class="tool-group" id="toolbar-html">
+    <select id="resolutionSelect" onchange="applyResolutionPreset()" title="Export Resolution">
+      <option value="fit">Auto / Fit Screen</option>
+      <option value="1920x1080" selected>1080p Full HD (1920×1080)</option>
+      <option value="2560x1440">2K QHD (2560×1440)</option>
+      <option value="3840x2160">4K UHD (3840×2160)</option>
+      <option value="1080x1920">9:16 Shorts/Reels (1080×1920)</option>
+      <option value="1440x2560">9:16 2K Vertical (1440×2560)</option>
+      <option value="1080x1080">1:1 Square HD (1080×1080)</option>
     </select>
-    <select id="fpsSelect" title="ফ্রেম রেট">
+    <select id="fpsSelect" title="Frame Rate">
       <option value="30">30 FPS</option>
       <option value="60" selected>60 FPS</option>
     </select>
-    <label title="কত সেকেন্ড রেকর্ড হবে (০ দিলে ম্যানুয়ালি থামাতে হবে)">
-      ⏱️ <input type="number" id="durationInput" value="5" min="0" max="180" /> সেকেন্ড
+    <label title="Duration in seconds (0 = manual stop)">
+      ⏱️ <input type="number" id="durationInput" value="6" min="0" max="300" /> sec
     </label>
-    <button class="btn-blue" onclick="runHtmlPreview()">▶ লাইভ প্রিভিউ</button>
-    <button id="recordBtn" class="btn-green" onclick="toggleCanvasRecord()">⏺ ভিডিও রেন্ডার ও ডাউনলোড</button>
-    <button onclick="recordHtmlFallback()" title="Canvas না থাকলে শুধু CSS/HTML রেকর্ড করুন">🖥️ CSS/DOM রেকর্ড</button>
+    <label class="badge" style="cursor:pointer;" title="Optional: Attach Audio to Canvas Video">
+      🎵 +Audio <input type="file" id="htmlAudioInput" accept="audio/*" class="hidden" onchange="handleHtmlAudioUpload(event)" />
+    </label>
+    <span id="htmlAudioBadge" class="badge hidden"></span>
+    <button class="btn-primary" onclick="runHtmlPreview()">▶ Preview</button>
+    <button id="recordBtn" class="btn-success" onclick="toggleCanvasRecord()">⏺ Render & Download</button>
   </div>
 
-  <!-- Python (Colab) Controls -->
-  <div class="tool-group hidden" id="pythonControls">
-    <span class="badge" id="pyLibBadge">Library: Auto</span>
-    <select id="manimQuality" onchange="processPythonCode()" title="Manim ভিডিও রেজোলিউশন">
-      <option value="-ql">480p Fast (দ্রুত টেস্ট)</option>
-      <option value="-qm">720p Medium HD</option>
-      <option value="-qh" selected>1080p High HD</option>
+  <!-- 2. Media Studio (Image/PDF/Audio) Toolbar -->
+  <div class="tool-group hidden" id="toolbar-media">
+    <select id="mediaResolutionSelect" title="Export Resolution">
+      <option value="1920x1080" selected>1080p Full HD (1920×1080)</option>
+      <option value="2560x1440">2K QHD (2560×1440)</option>
+      <option value="3840x2160">4K UHD (3840×2160)</option>
+      <option value="1080x1920">9:16 Vertical (1080×1920)</option>
     </select>
-    <button class="btn-yellow" onclick="copyColabCode()">📋 Colab কোড কপি করুন</button>
-    <button class="btn-purple" onclick="downloadIpynb()">📓 .ipynb নোটবুক ডাউনলোড</button>
-    <button class="btn-blue" onclick="window.open('https://colab.research.google.com/#create=true', '_blank')">🚀 Google Colab খুলুন</button>
-  </div>
-
-  <!-- FFmpeg Controls -->
-  <div class="tool-group hidden" id="ffmpegControls">
-    <label>ফাইল নাম: <input type="text" id="ffmpegOutName" value="final_video.mp4" oninput="processFfmpegCode()" /></label>
-    <select id="ffmpegOsFormat" onchange="processFfmpegCode()" title="টার্মিনাল ফরম্যাট">
-      <option value="single">Single Line (সব টার্মিনাল)</option>
-      <option value="bash">Linux / Mac (Multi-line \)</option>
-      <option value="ps">Windows PowerShell (`)</option>
+    <select id="transitionSelect" title="Slide Transition">
+      <option value="kenburns" selected>Smooth Zoom (Ken Burns)</option>
+      <option value="fade">Crossfade</option>
+      <option value="none">None (Static)</option>
     </select>
+    <label title="Seconds per slide">
+      Slide Sec: <input type="number" id="slideDurationInput" value="3" min="1" max="60" />
+    </label>
     <label style="font-size:0.8rem; cursor:pointer;">
-      <input type="checkbox" id="ffmpegSafeCodec" checked onchange="processFfmpegCode()" /> Universal MP4 Fix
+      <input type="checkbox" id="syncAudioDuration" checked /> Fit to Audio Length
     </label>
-    <button class="btn-green" onclick="copyFfmpegCode()">📋 কমান্ড কপি করুন</button>
-    <button class="btn-blue" onclick="downloadBatFile()">🪟 Windows .bat ডাউনলোড</button>
+    <button class="btn-primary" onclick="startMediaPreview(false)">▶ Preview Slideshow</button>
+    <button id="mediaRecordBtn" class="btn-success" onclick="startMediaPreview(true)">⏺ Render & Download Video</button>
+  </div>
+
+  <!-- 3. Python (Colab) Toolbar -->
+  <div class="tool-group hidden" id="toolbar-python">
+    <span class="badge" id="pyLibBadge">Library: Auto</span>
+    <select id="manimQuality" onchange="processPythonCode()">
+      <option value="-ql">480p Fast</option>
+      <option value="-qm">720p HD</option>
+      <option value="-qh" selected>1080p Full HD</option>
+      <option value="-qk">4K UHD (2160p)</option>
+    </select>
+    <button class="btn-warning" onclick="copyColabCode()">📋 Copy Colab Script</button>
+    <button class="btn-purple" onclick="downloadIpynb()">📓 Download .ipynb</button>
+    <button class="btn-primary" onclick="window.open('https://colab.research.google.com/#create=true', '_blank')">🚀 Open Google Colab</button>
+  </div>
+
+  <!-- 4. FFmpeg Toolbar -->
+  <div class="tool-group hidden" id="toolbar-ffmpeg">
+    <label>Output: <input type="text" id="ffmpegOutName" value="decoder_output.mp4" oninput="processFfmpegCode()" /></label>
+    <select id="ffmpegOsFormat" onchange="processFfmpegCode()">
+      <option value="single">Single Line</option>
+      <option value="bash">Linux / Mac (\)</option>
+      <option value="ps">PowerShell (`)</option>
+    </select>
+    <button class="btn-success" onclick="copyFfmpegCode()">📋 Copy Command</button>
+    <button class="btn-primary" onclick="downloadBatFile()">🪟 Download .bat</button>
   </div>
 
   <div class="tool-group">
-    <button onclick="copySmartPrompt()" title="বর্তমান মোডের জন্য সেরা Gemini প্রম্পট কপি করুন">✨ Gemini Prompt কপি</button>
+    <label style="font-size:0.78rem; cursor:pointer; display:flex; align-items:center; gap:4px;">
+      <input type="checkbox" id="autoDetectCheck" checked /> Auto-Detect
+    </label>
+    <button onclick="copySmartPrompt()" title="Copy optimized prompt for Gemini">✨ Copy Gemini Prompt</button>
   </div>
 </div>
 
 <main>
-  <!-- Left Pane: Input Code Editor -->
-  <section class="pane editor-pane">
-    <div class="pane-header">
-      <span>📝 Gemini-এর দেওয়া কোড পেস্ট ও এডিট করুন (অটো-সেভ চালু)</span>
-      <div class="pane-actions">
-        <button onclick="loadSample('html')">HTML স্যাম্পল</button>
-        <button onclick="loadSample('manim')">Manim স্যাম্পল</button>
-        <button onclick="loadSample('moviepy')">MoviePy স্যাম্পল</button>
-        <button onclick="loadSample('ffmpeg')">FFmpeg স্যাম্পল</button>
-        <button onclick="clearEditor()">মুছুন</button>
+  <!-- Left Pane: Code Editor OR Media Uploader -->
+  <section class="pane left-pane">
+    <!-- Code Editor View (for HTML, Python, FFmpeg) -->
+    <div id="left-code-view" class="panel-view active">
+      <div class="pane-header">
+        <span>📝 Code Editor (Paste & Edit Code Here)</span>
+        <div class="pane-actions">
+          <button onclick="loadSample('html')">HTML Sample</button>
+          <button onclick="loadSample('manim')">Manim Sample</button>
+          <button onclick="loadSample('ffmpeg')">FFmpeg Sample</button>
+          <button onclick="clearEditor()">Clear</button>
+        </div>
+      </div>
+      <textarea id="codeEditor" spellcheck="false" placeholder="Paste HTML/Canvas, Python (Manim/MoviePy), or FFmpeg code here..."></textarea>
+    </div>
+
+    <!-- Media Uploader View (for Image / PDF / Audio mode) -->
+    <div id="left-media-view" class="panel-view">
+      <div class="pane-header">
+        <span>📂 Upload Images, PDF Pages & Audio Track</span>
+        <div class="pane-actions">
+          <button onclick="clearMediaFiles()">Clear All</button>
+        </div>
+      </div>
+      <div class="media-workspace">
+        <div class="upload-box" onclick="document.getElementById('mediaFilesInput').click()">
+          <div style="font-size:1.6rem; margin-bottom:6px;">🖼️ 📄</div>
+          <strong>Click to Upload Images or PDF File</strong>
+          <p style="font-size:0.78rem; color:var(--muted); margin-top:4px;">Supports PNG, JPG, WEBP (multiple) or a multi-page PDF document</p>
+          <input type="file" id="mediaFilesInput" accept="image/*,.pdf" multiple class="hidden" onchange="handleMediaFilesUpload(event)" />
+        </div>
+
+        <div class="audio-bar">
+          <div>
+            <strong>🎵 Background Audio:</strong>
+            <span id="mediaAudioName" style="color:var(--muted);">No audio selected</span>
+          </div>
+          <div style="display:flex; gap:6px;">
+            <button onclick="document.getElementById('mediaAudioInput').click()">Choose Audio</button>
+            <button id="removeMediaAudioBtn" class="hidden" onclick="removeMediaAudio()">✕</button>
+            <input type="file" id="mediaAudioInput" accept="audio/*" class="hidden" onchange="handleMediaAudioUpload(event)" />
+          </div>
+        </div>
+
+        <div id="mediaSlidesGrid" class="media-grid"></div>
       </div>
     </div>
-    <textarea id="codeEditor" spellcheck="false" placeholder="এখানে Gemini-এর দেওয়া HTML/JS, Python (Manim/MoviePy/OpenCV) অথবা FFmpeg কমান্ড পেস্ট করুন..."></textarea>
   </section>
 
   <!-- Right Pane 1: HTML Live Preview -->
-  <section class="pane right-panel active" id="panel-html">
+  <section class="pane panel-view active" id="panel-html">
     <div class="pane-header">
-      <span>👁️ HTML / Canvas লাইভ প্রিভিউ</span>
-      <span id="timerBadge" class="badge">প্রস্তুত</span>
+      <span>👁️ Live Canvas Preview</span>
+      <span id="timerBadge" class="badge">Ready</span>
     </div>
     <div class="preview-container">
       <iframe id="previewFrame" sandbox="allow-scripts allow-same-origin"></iframe>
     </div>
   </section>
 
-  <!-- Right Pane 2: Python -> Google Colab Output -->
-  <section class="pane right-panel" id="panel-python">
+  <!-- Right Pane 2: Media Studio Live Canvas Preview -->
+  <section class="pane panel-view" id="panel-media">
     <div class="pane-header">
-      <span>🐍 Google Colab রেডি-টু-রান প্যাকেজ (ইনস্টল + রেন্ডার + অটো ডাউনলোড)</span>
+      <span>🎬 Slideshow & PDF Video Preview</span>
+      <span id="mediaTimerBadge" class="badge">0 Slides</span>
+    </div>
+    <div class="preview-container">
+      <canvas id="mediaPreviewCanvas" width="1920" height="1080"></canvas>
+    </div>
+  </section>
+
+  <!-- Right Pane 3: Python -> Google Colab Output -->
+  <section class="pane panel-view" id="panel-python">
+    <div class="pane-header">
+      <span>🐍 Google Colab Ready Script (Auto-Install + Render + Download)</span>
       <span id="detectedSceneBadge" class="badge">Scene: Auto</span>
     </div>
     <div class="info-banner">
-      💡 <b>কীভাবে চালাবেন:</b> ওপরের <b>"Colab কোড কপি করুন"</b> বাটনে চাপুন → <b>Google Colab খুলুন</b> → কোড পেস্ট করে <b>Play (▶)</b> চাপুন। পিসিতে কিছু ইনস্টল ছাড়াই ভিডিও রেন্ডার হয়ে অটোমেটিক ডাউনলোড হবে!
+      Copy this script → Open Google Colab → Paste & click Play (▶). Your video will render in the cloud and download automatically.
     </div>
     <textarea id="colabOutput" readonly spellcheck="false"></textarea>
   </section>
 
-  <!-- Right Pane 3: FFmpeg Command Output -->
-  <section class="pane right-panel" id="panel-ffmpeg">
+  <!-- Right Pane 4: FFmpeg Output -->
+  <section class="pane panel-view" id="panel-ffmpeg">
     <div class="pane-header">
-      <span>🎞️ অপ্টিমাইজড FFmpeg টার্মিনাল কমান্ড</span>
-      <span class="badge">Ready for Terminal / CMD</span>
+      <span>🎞️ Optimized FFmpeg Command</span>
+      <span class="badge">Terminal Ready</span>
     </div>
-    <div class="info-banner ffmpeg-banner">
-      💡 <b>কীভাবে চালাবেন:</b> আপনার ছবি বা ভিডিও ক্লিপগুলো যে ফোল্ডারে আছে, সেখানে টার্মিনাল/CMD খুলে এই কমান্ড পেস্ট করুন (অথবা <b>.bat ফাইল</b> ডাউনলোড করে ওই ফোল্ডারে রেখে ডাবল-ক্লিক করুন)।
+    <div class="info-banner">
+      Paste this command inside your terminal in the media folder, or download the Windows <b>.bat</b> file and double-click it.
     </div>
     <textarea id="ffmpegOutput" readonly spellcheck="false"></textarea>
   </section>
 </main>
 
 <div class="status-bar">
-  <span class="status-msg" id="statusText">প্রস্তুত! যেকোনো কোড পেস্ট করলে অটোমেটিক মোড সেট হয়ে যাবে।</span>
-  <span id="pwaStatusBadge">সক্রিয় মোড: 🌐 HTML / JS</span>
+  <span class="status-msg" id="statusText">Decoder Ready — Supports up to 4K UHD Video Export.</span>
+  <span id="pwaStatusBadge">Decoder Studio v3.0</span>
+</div>
+
+<!-- First-Time Bengali Guide Modal -->
+<div id="guideModal" class="modal-backdrop hidden">
+  <div class="modal-card">
+    <div class="modal-header">
+      <strong style="font-size:1.05rem;">📘 Decoder অ্যাপ ব্যবহারের নির্দেশিকা (বাংলা)</strong>
+      <button onclick="closeGuideModal()">✕</button>
+    </div>
+    <div class="modal-body">
+      <h3>১. HTML / Canvas কোড থেকে ভিডিও (1080p / 2K / 4K)</h3>
+      <ul>
+        <li>Gemini-এর দেওয়া HTML/Canvas অ্যানিমেশন কোডটি বাম পাশের এডিটরে পেস্ট করুন।</li>
+        <li>ওপরের মেনু থেকে রেজোলিউশন (<strong>1080p, 2K বা 4K</strong>) এবং কত সেকেন্ড ভিডিও চান তা সিলেক্ট করুন।</li>
+        <li>চাইলে <strong>+Audio</strong> বাটনে ক্লিক করে ব্যাকগ্রাউন্ড মিউজিক যুক্ত করতে পারেন।</li>
+        <li><strong>Render & Download</strong> বাটনে ক্লিক করলেই অ্যানিমেশনটি শুরু থেকে রেকর্ড হয়ে সরাসরি ভিডিও ফাইল হিসেবে ডাউনলোড হবে।</li>
+      </ul>
+
+      <h3>২. ছবি, PDF ও অডিও দিয়ে ভিডিও তৈরি</h3>
+      <ul>
+        <li>ওপরের <strong>Image / PDF / Audio</strong> ট্যাবে যান।</li>
+        <li>একাধিক ছবি (JPG/PNG) অথবা যেকোনো <strong>PDF ফাইল</strong> আপলোড করলে প্রতিটি পৃষ্ঠা অটোমেটিক স্লাইড হয়ে যাবে।</li>
+        <li>নিচে অডিও ফাইল যুক্ত করে <strong>Render & Download Video</strong> চাপলেই স্লাইডশো ভিডিও তৈরি হয়ে যাবে।</li>
+      </ul>
+
+      <h3>৩. Python (Manim / MoviePy) ও FFmpeg কোড</h3>
+      <ul>
+        <li>Python কোড পেস্ট করলে অ্যাপটি অটোমেটিক তা <strong>Google Colab</strong>-এর উপযোগী করে দেবে। শুধু কপি করে Colab-এ চালালেই পিসিতে কিছু ইনস্টল ছাড়াই ভিডিও ডাউনলোড হবে।</li>
+      </ul>
+
+      <h3>৪. মোবাইল ও পিসিতে আসল অ্যাপ হিসেবে ইনস্টল</h3>
+      <ul>
+        <li>অ্যাপটি ব্রাউজারে ওয়েব পেজের বদলে <strong>আসল অ্যাপ</strong> হিসেবে ইনস্টল করতে ফোল্ডারে <code>icon-192.png</code> ও <code>icon-512.png</code> ফাইল দুটি থাকা জরুরি। নিচের বাটন থেকে এক ক্লিকে আইকন দুটি ডাউনলোড করে ফোল্ডারে রাখুন।</li>
+      </ul>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-purple" onclick="downloadDecoderIcons()">🎨 Download icon-192.png & icon-512.png</button>
+      <button class="btn-primary" onclick="closeGuideModal()">বুঝেছি, শুরু করুন ✓</button>
+    </div>
+  </div>
 </div>
 
 <script>
+  // Configure PDF.js worker if loaded
+  if (window.pdfjsLib) {
+    pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+  }
+
   const editor = document.getElementById('codeEditor');
   const frame = document.getElementById('previewFrame');
   const colabOutput = document.getElementById('colabOutput');
@@ -440,12 +726,129 @@
   let countdownInterval = null;
   let deferredInstallPrompt = null;
 
-  // ================= PWA INSTALL & SERVICE WORKER =================
+  // Audio for HTML Canvas mode
+  let htmlAudioFile = null;
+  let htmlAudioElement = null;
+
+  // Media Studio state
+  let mediaSlides = []; // Array of { image: HTMLImageElement, dataUrl: string, label: string }
+  let mediaAudioFile = null;
+  let mediaAudioDuration = 0;
+  let mediaAnimId = null;
+  let mediaAudioEl = null;
+
+  // ================= THEME & BENGALI GUIDE MODAL =================
+  function toggleTheme() {
+    const html = document.documentElement;
+    const next = html.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+    html.setAttribute('data-theme', next);
+    localStorage.setItem('decoder_theme', next);
+    document.getElementById('themeToggleBtn').textContent = next === 'dark' ? '☀️ Light' : '🌙 Dark';
+  }
+
+  function initTheme() {
+    const saved = localStorage.getItem('decoder_theme') || 'dark';
+    document.documentElement.setAttribute('data-theme', saved);
+    document.getElementById('themeToggleBtn').textContent = saved === 'dark' ? '☀️ Light' : '🌙 Dark';
+  }
+
+  function openGuideModal() {
+    document.getElementById('guideModal').classList.remove('hidden');
+  }
+
+  function closeGuideModal() {
+    document.getElementById('guideModal').classList.add('hidden');
+    localStorage.setItem('decoder_guide_seen', 'true');
+  }
+
+  // Generate & Download Real PNG Icons (192x192 & 512x512) for PWA Install
+  function drawLogoToCanvas(size) {
+    const c = document.createElement('canvas');
+    c.width = size;
+    c.height = size;
+    const ctx = c.getContext('2d');
+    const s = size / 512;
+    ctx.scale(s, s);
+
+    // Outer gradient rounded square
+    const grad = ctx.createLinearGradient(0, 0, 512, 512);
+    grad.addColorStop(0, '#38bdf8');
+    grad.addColorStop(0.5, '#6366f1');
+    grad.addColorStop(1, '#c084fc');
+
+    ctx.fillStyle = grad;
+    roundRect(ctx, 0, 0, 512, 512, 115);
+    ctx.fill();
+
+    // Inner dark badge
+    ctx.fillStyle = '#090d16';
+    roundRect(ctx, 28, 28, 456, 456, 95);
+    ctx.fill();
+
+    // Left bracket <
+    ctx.strokeStyle = '#38bdf8';
+    ctx.lineWidth = 36;
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    ctx.beginPath();
+    ctx.moveTo(165, 185);
+    ctx.lineTo(95, 256);
+    ctx.lineTo(165, 327);
+    ctx.stroke();
+
+    // Center Play Triangle
+    ctx.fillStyle = grad;
+    ctx.beginPath();
+    ctx.moveTo(222, 182);
+    ctx.lineTo(222, 330);
+    ctx.lineTo(342, 256);
+    ctx.closePath();
+    ctx.fill();
+
+    // Right bracket >
+    ctx.strokeStyle = '#c084fc';
+    ctx.beginPath();
+    ctx.moveTo(365, 185);
+    ctx.lineTo(425, 256);
+    ctx.lineTo(365, 327);
+    ctx.stroke();
+
+    return c;
+  }
+
+  function roundRect(ctx, x, y, w, h, r) {
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.arcTo(x + w, y, x + w, y + h, r);
+    ctx.arcTo(x + w, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r);
+    ctx.arcTo(x, y, x + w, y, r);
+    ctx.closePath();
+  }
+
+  function downloadDecoderIcons() {
+    [192, 512].forEach((size, idx) => {
+      setTimeout(() => {
+        const canvas = drawLogoToCanvas(size);
+        canvas.toBlob((blob) => {
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = `icon-${size}.png`;
+          a.click();
+          URL.revokeObjectURL(url);
+        }, 'image/png');
+      }, idx * 350);
+    });
+    statusText.textContent = '✅ icon-192.png & icon-512.png downloaded! Place them in your app folder.';
+  }
+
+  // ================= PWA SERVICE WORKER & INSTALL =================
   if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
     window.addEventListener('load', () => {
       navigator.serviceWorker.register('./sw.js')
         .then(() => {
-          document.getElementById('pwaStatusBadge').textContent = '🟢 অফলাইন রেডি (PWA)';
+          document.getElementById('pwaStatusBadge').textContent = '🟢 Offline App Ready';
         })
         .catch(() => {});
     });
@@ -463,15 +866,10 @@
     const { outcome } = await deferredInstallPrompt.userChoice;
     if (outcome === 'accepted') {
       installAppBtn.classList.add('hidden');
-      statusText.textContent = '🎉 অ্যাপটি আপনার ডিভাইসে ইনস্টল হয়েছে!';
+      statusText.textContent = '🎉 Decoder installed as a standalone app!';
     }
     deferredInstallPrompt = null;
   }
-
-  window.addEventListener('appinstalled', () => {
-    installAppBtn.classList.add('hidden');
-    statusText.textContent = '✅ Gemini Code-to-Video Studio সফলভাবে ইনস্টল হয়েছে!';
-  });
 
   // ================= SAMPLE CODES =================
   const samples = {
@@ -479,87 +877,81 @@
 <html>
 <head>
   <style>
-    body { margin: 0; overflow: hidden; background: #090d16; display: flex; justify-content: center; align-items: center; height: 100vh; }
-    canvas { display: block; }
+    body { margin: 0; overflow: hidden; background: #040711; }
+    canvas { display: block; width: 100vw; height: 100vh; }
   </style>
 </head>
 <body>
-  <canvas id="canvas"></canvas>
+  <canvas id="c"></canvas>
   <script>
-    const canvas = document.getElementById('canvas');
-    const ctx = canvas.getContext('2d');
-    canvas.width = 1280;
-    canvas.height = 720;
+    const c = document.getElementById('c');
+    const ctx = c.getContext('2d');
+    function resize() { c.width = window.innerWidth; c.height = window.innerHeight; }
+    window.addEventListener('resize', resize);
+    resize();
 
     let t = 0;
-    function animate() {
-      ctx.fillStyle = 'rgba(9, 13, 22, 0.2)';
-      ctx.fillRect(0, 0, canvas.width, canvas.height);
+    function loop() {
+      ctx.fillStyle = 'rgba(4, 7, 17, 0.2)';
+      ctx.fillRect(0, 0, c.width, c.height);
+      const cx = c.width / 2, cy = c.height / 2;
+      const radius = Math.min(c.width, c.height) * 0.24;
 
-      for (let i = 0; i < 12; i++) {
-        const angle = t * 0.03 + (i * Math.PI * 2) / 12;
-        const x = canvas.width / 2 + Math.cos(angle) * 180;
-        const y = canvas.height / 2 + Math.sin(angle) * 180;
+      for (let i = 0; i < 16; i++) {
+        const a = t * 0.025 + (i * Math.PI * 2) / 16;
+        const x = cx + Math.cos(a) * radius;
+        const y = cy + Math.sin(a) * radius;
         ctx.beginPath();
-        ctx.arc(x, y, 16, 0, Math.PI * 2);
-        ctx.fillStyle = \`hsl(\${(t * 2 + i * 30) % 360}, 85%, 60%)\`;
+        ctx.arc(x, y, Math.max(8, c.width * 0.01), 0, Math.PI * 2);
+        ctx.fillStyle = \`hsl(\${(t * 2 + i * 22) % 360}, 85%, 60%)\`;
         ctx.fill();
       }
 
-      ctx.font = 'bold 54px Segoe UI, sans-serif';
+      ctx.font = \`bold \${Math.round(c.width * 0.042)}px Segoe UI, sans-serif\`;
       ctx.textAlign = 'center';
       ctx.fillStyle = '#ffffff';
-      ctx.fillText('GEMINI VIDEO STUDIO', canvas.width / 2, canvas.height / 2 + 18);
+      ctx.fillText('DECODER 4K STUDIO', cx, cy + 12);
 
       t++;
-      requestAnimationFrame(animate);
+      requestAnimationFrame(loop);
     }
-    animate();
+    loop();
   <\/script>
 </body>
 </html>`,
 
     manim: `from manim import *
 
-class CircleToSquare(Scene):
+class DecoderScene(Scene):
     def construct(self):
-        title = Text("Gemini + Manim Animation", font_size=42, color=BLUE)
-        title.to_edge(UP)
-
-        circle = Circle(radius=1.5, color=PINK, fill_opacity=0.6)
-        square = Square(side_length=2.8, color=TEAL, fill_opacity=0.6)
-
+        title = Text("Decoder 4K Manim Render", font_size=44, color=BLUE).to_edge(UP)
+        orb = Circle(radius=1.6, color=PURPLE, fill_opacity=0.65)
+        box = Square(side_length=2.8, color=TEAL, fill_opacity=0.65)
         self.play(Write(title))
-        self.play(Create(circle))
-        self.wait(0.5)
-        self.play(Transform(circle, square), run_time=1.5)
+        self.play(Create(orb))
+        self.play(Transform(orb, box), run_time=1.5)
         self.wait(1)`,
 
-    moviepy: `from moviepy.editor import ColorClip, TextClip, CompositeVideoClip
-
-bg = ColorClip(size=(1280, 720), color=(15, 23, 42), duration=5)
-txt = TextClip("Python MoviePy Auto Render", fontsize=60, color="white", font="DejaVu-Sans-Bold")
-txt = txt.set_position("center").set_duration(5).crossfadein(1)
-
-video = CompositeVideoClip([bg, txt])
-video.write_videofile("moviepy_output.mp4", fps=30)`,
-
-    ffmpeg: `ffmpeg -framerate 30 -i img_%03d.png -i background_music.mp3 -c:v libx264 -r 30 -shortest output.mp4`
+    ffmpeg: `ffmpeg -framerate 60 -i frame_%04d.png -i audio.mp3 -c:v libx264 -pix_fmt yuv420p -crf 18 -shortest decoder_4k.mp4`
   };
 
-  // ================= MODE SWITCHING & AUTO-DETECT =================
+  // ================= MODE SWITCHING =================
   function switchMode(mode) {
     currentMode = mode;
     document.querySelectorAll('.tab-btn').forEach(btn => {
       btn.classList.toggle('active', btn.dataset.mode === mode);
     });
 
-    document.getElementById('htmlControls').classList.toggle('hidden', mode !== 'html');
-    document.getElementById('pythonControls').classList.toggle('hidden', mode !== 'python');
-    document.getElementById('ffmpegControls').classList.toggle('hidden', mode !== 'ffmpeg');
+    ['html', 'media', 'python', 'ffmpeg'].forEach(m => {
+      document.getElementById(`toolbar-${m}`).classList.toggle('hidden', m !== mode);
+      document.getElementById(`panel-${m}`).classList.remove('active');
+    });
 
-    document.querySelectorAll('.right-panel').forEach(p => p.classList.remove('active'));
     document.getElementById(`panel-${mode}`).classList.add('active');
+
+    // Left pane toggle between Code Editor and Media Uploader
+    document.getElementById('left-code-view').classList.toggle('active', mode !== 'media');
+    document.getElementById('left-media-view').classList.toggle('active', mode === 'media');
 
     if (mode === 'html') runHtmlPreview();
     if (mode === 'python') processPythonCode();
@@ -567,13 +959,11 @@ video.write_videofile("moviepy_output.mp4", fps=30)`,
   }
 
   function detectCodeType(code) {
-    const trimmed = code.trim();
-    if (!trimmed) return currentMode;
-    const clean = trimmed.replace(/^```[a-z]*\n?/i, '').replace(/```$/i, '').trim();
-
-    if (/(<html|<!doctype|<canvas|<script|<style|<div|<svg)/i.test(clean)) return 'html';
-    if (/^\s*ffmpeg\s+/im.test(clean) || (/\s-i\s+/.test(clean) && /(-c:v|-vf|-filter_complex|\.mp4|\.mkv)/i.test(clean))) return 'ffmpeg';
-    if (/(from\s+manim|import\s+manim|moviepy|import\s+cv2|from\s+PIL|import\s+matplotlib|def\s+construct\s*\(|write_videofile|VideoWriter)/i.test(clean)) return 'python';
+    const clean = code.replace(/^```[a-z]*\n?/i, '').replace(/```$/i, '').trim();
+    if (!clean) return currentMode;
+    if (/(<html|<!doctype|<canvas|<script|<style|<svg)/i.test(clean)) return 'html';
+    if (/^\s*ffmpeg\s+/im.test(clean) || (/\s-i\s+/.test(clean) && /(-c:v|-vf|\.mp4)/i.test(clean))) return 'ffmpeg';
+    if (/(from\s+manim|import\s+manim|moviepy|import\s+cv2|def\s+construct\s*\()/i.test(clean)) return 'python';
     return currentMode;
   }
 
@@ -587,13 +977,12 @@ video.write_videofile("moviepy_output.mp4", fps=30)`,
 
   editor.addEventListener('input', () => {
     const raw = editor.value;
-    localStorage.setItem('gemini_video_studio_saved_code', raw);
-
-    if (document.getElementById('autoDetectCheck').checked) {
+    localStorage.setItem('decoder_saved_code', raw);
+    if (document.getElementById('autoDetectCheck').checked && currentMode !== 'media') {
       const detected = detectCodeType(raw);
       if (detected !== currentMode) {
         switchMode(detected);
-        statusText.textContent = `✨ অটো-ডিটেক্ট: কোডটি ${detected.toUpperCase()} হিসেবে শনাক্ত করা হয়েছে!`;
+        statusText.textContent = `✨ Auto-detected ${detected.toUpperCase()} code.`;
         return;
       }
     }
@@ -601,36 +990,53 @@ video.write_videofile("moviepy_output.mp4", fps=30)`,
     if (currentMode === 'ffmpeg') processFfmpegCode();
   });
 
-  // ================= 1. HTML / JS PREVIEW & RECORDING =================
+  // ================= 1. HTML / CANVAS + 2K/4K RENDERING =================
+  function getTargetDimensions(selectId) {
+    const val = document.getElementById(selectId).value;
+    if (val === 'fit') return { width: 1920, height: 1080, isFit: true };
+    const [w, h] = val.split('x').map(Number);
+    return { width: w, height: h, isFit: false };
+  }
+
+  function applyResolutionPreset() {
+    const { width, height, isFit } = getTargetDimensions('resolutionSelect');
+    if (isFit) {
+      frame.style.width = '100%';
+      frame.style.height = '100%';
+      frame.style.aspectRatio = 'auto';
+    } else {
+      frame.style.aspectRatio = `${width} / ${height}`;
+      if (height > width) {
+        frame.style.width = 'auto';
+        frame.style.height = '95%';
+      } else {
+        frame.style.width = '94%';
+        frame.style.height = 'auto';
+      }
+    }
+  }
+
   function runHtmlPreview(callback) {
     const code = stripMarkdownFences(editor.value);
     if (!code) {
-      statusText.textContent = '⚠️ এডিটরে কোনো HTML কোড নেই!';
+      statusText.textContent = '⚠️ Editor is empty.';
       return;
     }
     frame.onload = () => {
-      statusText.textContent = '✅ HTML লাইভ প্রিভিউ চলছে।';
+      statusText.textContent = '✅ Live preview running.';
       if (callback) callback();
     };
     frame.srcdoc = code;
   }
 
-  function applyAspectRatio() {
-    const val = document.getElementById('aspectSelect').value;
-    if (val === 'fit') {
-      frame.style.width = '100%';
-      frame.style.height = '100%';
-      frame.style.aspectRatio = 'auto';
-    } else {
-      frame.style.aspectRatio = val.replace(':', ' / ');
-      if (val === '9:16') {
-        frame.style.width = 'auto';
-        frame.style.height = '95%';
-      } else {
-        frame.style.width = '92%';
-        frame.style.height = 'auto';
-      }
-    }
+  function handleHtmlAudioUpload(e) {
+    const file = e.target.files[0];
+    if (!file) return;
+    htmlAudioFile = file;
+    const badge = document.getElementById('htmlAudioBadge');
+    badge.textContent = `🎵 ${file.name.slice(0, 16)}...`;
+    badge.classList.remove('hidden');
+    statusText.textContent = `🎵 Audio attached: ${file.name}`;
   }
 
   function getSupportedMimeType() {
@@ -650,51 +1056,84 @@ video.write_videofile("moviepy_output.mp4", fps=30)`,
       return;
     }
 
-    statusText.textContent = '⏳ অ্যানিমেশন রিস্টার্ট করে রেকর্ডিং শুরু হচ্ছে...';
+    const { width, height } = getTargetDimensions('resolutionSelect');
+    const fps = parseInt(document.getElementById('fpsSelect').value, 10) || 60;
+    const duration = parseInt(document.getElementById('durationInput').value, 10) || 0;
+
+    statusText.textContent = `⏳ Preparing ${width}×${height} (${fps} FPS) render...`;
+
     runHtmlPreview(() => {
-      setTimeout(() => {
+      setTimeout(async () => {
         try {
           const doc = frame.contentDocument || frame.contentWindow.document;
-          const canvas = doc.querySelector('canvas');
-          if (!canvas) {
-            statusText.textContent = '❌ কোডে <canvas> পাওয়া যায়নি! পাশের "CSS/DOM রেকর্ড" বাটনটি ব্যবহার করুন।';
+          const srcCanvas = doc.querySelector('canvas');
+          if (!srcCanvas) {
+            statusText.textContent = '❌ No <canvas> element found in HTML code.';
             return;
           }
-          const fps = parseInt(document.getElementById('fpsSelect').value, 10) || 60;
-          const duration = parseInt(document.getElementById('durationInput').value, 10) || 0;
-          const stream = canvas.captureStream(fps);
-          startMediaRecorder(stream, duration);
+
+          // Force source canvas to match target 2K/4K resolution if possible
+          srcCanvas.width = width;
+          srcCanvas.height = height;
+          frame.contentWindow.dispatchEvent(new Event('resize'));
+
+          // High-Resolution Compositor Canvas ensures exact 2K/4K output dimensions
+          const exportCanvas = document.createElement('canvas');
+          exportCanvas.width = width;
+          exportCanvas.height = height;
+          const exportCtx = exportCanvas.getContext('2d');
+          exportCtx.imageSmoothingEnabled = true;
+          exportCtx.imageSmoothingQuality = 'high';
+
+          let renderActive = true;
+          function pumpFrame() {
+            if (!renderActive) return;
+            exportCtx.clearRect(0, 0, width, height);
+            exportCtx.drawImage(srcCanvas, 0, 0, width, height);
+            requestAnimationFrame(pumpFrame);
+          }
+          pumpFrame();
+
+          const videoStream = exportCanvas.captureStream(fps);
+          const combinedTracks = [...videoStream.getVideoTracks()];
+
+          // Mix attached audio if uploaded
+          let audioCtx = null;
+          if (htmlAudioFile) {
+            htmlAudioElement = new Audio(URL.createObjectURL(htmlAudioFile));
+            htmlAudioElement.loop = true;
+            audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            const source = audioCtx.createMediaElementSource(htmlAudioElement);
+            const dest = audioCtx.createMediaStreamDestination();
+            source.connect(dest);
+            source.connect(audioCtx.destination);
+            combinedTracks.push(...dest.stream.getAudioTracks());
+            await htmlAudioElement.play();
+          }
+
+          // High bitrate for 2K (22 Mbps) and 4K (40 Mbps)
+          const bitrate = width >= 3840 ? 40000000 : (width >= 2560 ? 22000000 : 12000000);
+          const finalStream = new MediaStream(combinedTracks);
+
+          startMediaRecorder(finalStream, duration, bitrate, () => {
+            renderActive = false;
+            if (htmlAudioElement) { htmlAudioElement.pause(); htmlAudioElement = null; }
+            if (audioCtx) audioCtx.close();
+          }, `decoder_${width}x${height}`);
+
         } catch (err) {
-          statusText.textContent = '❌ ত্রুটি: ' + err.message;
+          statusText.textContent = '❌ Render error: ' + err.message;
         }
-      }, 150);
+      }, 200);
     });
   }
 
-  async function recordHtmlFallback() {
-    if (isRecording) {
-      stopRecording();
-      return;
-    }
-    try {
-      const stream = await navigator.mediaDevices.getDisplayMedia({
-        video: { frameRate: 60 },
-        audio: false,
-        preferCurrentTab: true
-      });
-      const duration = parseInt(document.getElementById('durationInput').value, 10) || 0;
-      startMediaRecorder(stream, duration);
-    } catch (err) {
-      statusText.textContent = '⚠️ স্ক্রিন রেকর্ড বাতিল করা হয়েছে।';
-    }
-  }
-
-  function startMediaRecorder(stream, duration) {
+  function startMediaRecorder(stream, duration, bitrate, onCleanup, filePrefix = 'decoder_video') {
     const mimeType = getSupportedMimeType();
     recordedChunks = [];
     mediaRecorder = new MediaRecorder(stream, {
       mimeType,
-      videoBitsPerSecond: 10000000
+      videoBitsPerSecond: bitrate
     });
 
     mediaRecorder.ondataavailable = (e) => {
@@ -707,22 +1146,23 @@ video.write_videofile("moviepy_output.mp4", fps=30)`,
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = `gemini-animation-${Date.now()}.${ext}`;
+      a.download = `${filePrefix}_${Date.now()}.${ext}`;
       a.click();
       URL.revokeObjectURL(url);
 
-      stream.getTracks().forEach(track => track.stop());
-      statusText.textContent = `🎉 ভিডিও ডাউনলোড সম্পন্ন হয়েছে (.${ext})!`;
+      stream.getTracks().forEach(t => t.stop());
+      if (onCleanup) onCleanup();
+      statusText.textContent = `🎉 Video exported & downloaded (.${ext})!`;
     };
 
     mediaRecorder.start();
     isRecording = true;
-    recordBtn.textContent = '⏹ রেকর্ডিং থামান';
+    recordBtn.textContent = '⏹ Stop Render';
     recordBtn.className = 'btn-stop';
 
     let elapsed = 0;
-    timerBadge.textContent = duration > 0 ? `🔴 0s / ${duration}s` : '🔴 রেকর্ডিং চলছে...';
-    statusText.textContent = '🔴 ভিডিও রেন্ডার হচ্ছে...';
+    timerBadge.textContent = duration > 0 ? `🔴 0s / ${duration}s` : '🔴 Recording...';
+    statusText.textContent = '🔴 Rendering high-resolution video...';
 
     countdownInterval = setInterval(() => {
       elapsed++;
@@ -742,280 +1182,382 @@ video.write_videofile("moviepy_output.mp4", fps=30)`,
       mediaRecorder.stop();
     }
     isRecording = false;
-    recordBtn.textContent = '⏺ ভিডিও রেন্ডার ও ডাউনলোড';
-    recordBtn.className = 'btn-green';
-    timerBadge.textContent = 'সম্পন্ন';
+    recordBtn.textContent = '⏺ Render & Download';
+    recordBtn.className = 'btn-success';
+    timerBadge.textContent = 'Done';
   }
 
-  // ================= 2. PYTHON -> GOOGLE COLAB PACKAGER =================
+  // ================= 2. MEDIA STUDIO (IMAGE / PDF / AUDIO -> VIDEO) =================
+  async function handleMediaFilesUpload(e) {
+    const files = Array.from(e.target.files);
+    if (!files.length) return;
+
+    statusText.textContent = '⏳ Processing uploaded Images / PDF...';
+
+    for (const file of files) {
+      if (file.type === 'application/pdf' || file.name.toLowerCase().endsWith('.pdf')) {
+        await extractPdfPages(file);
+      } else if (file.type.startsWith('image/')) {
+        await addImageSlide(file);
+      }
+    }
+
+    renderMediaSlidesGrid();
+    drawFirstSlidePreview();
+    statusText.textContent = `✅ Loaded ${mediaSlides.length} slide(s). Ready to preview or render!`;
+    e.target.value = '';
+  }
+
+  function addImageSlide(file) {
+    return new Promise((resolve) => {
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        const img = new Image();
+        img.onload = () => {
+          mediaSlides.push({ image: img, dataUrl: ev.target.result, label: file.name });
+          resolve();
+        };
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+    });
+  }
+
+  async function extractPdfPages(file) {
+    if (!window.pdfjsLib) {
+      statusText.textContent = '⚠️ PDF engine requires internet on first load.';
+      return;
+    }
+    const arrayBuffer = await file.arrayBuffer();
+    const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
+
+    for (let pageNum = 1; pageNum <= pdf.numPages; pageNum++) {
+      const page = await pdf.getPage(pageNum);
+      const viewport = page.getViewport({ scale: 2.5 }); // High-res PDF page render
+      const canvas = document.createElement('canvas');
+      canvas.width = viewport.width;
+      canvas.height = viewport.height;
+      const ctx = canvas.getContext('2d');
+      await page.render({ canvasContext: ctx, viewport }).promise;
+
+      const dataUrl = canvas.toDataURL('image/png');
+      await new Promise((resolve) => {
+        const img = new Image();
+        img.onload = () => {
+          mediaSlides.push({ image: img, dataUrl, label: `${file.name} (P.${pageNum})` });
+          resolve();
+        };
+        img.src = dataUrl;
+      });
+    }
+  }
+
+  function handleMediaAudioUpload(e) {
+    const file = e.target.files[0];
+    if (!file) return;
+    mediaAudioFile = file;
+    document.getElementById('mediaAudioName').textContent = file.name;
+    document.getElementById('removeMediaAudioBtn').classList.remove('hidden');
+
+    const tempAudio = new Audio(URL.createObjectURL(file));
+    tempAudio.onloadedmetadata = () => {
+      mediaAudioDuration = Math.ceil(tempAudio.duration);
+      statusText.textContent = `🎵 Audio loaded (${mediaAudioDuration}s).`;
+    };
+  }
+
+  function removeMediaAudio() {
+    mediaAudioFile = null;
+    mediaAudioDuration = 0;
+    document.getElementById('mediaAudioName').textContent = 'No audio selected';
+    document.getElementById('removeMediaAudioBtn').classList.add('hidden');
+  }
+
+  function renderMediaSlidesGrid() {
+    const grid = document.getElementById('mediaSlidesGrid');
+    grid.innerHTML = '';
+    document.getElementById('mediaTimerBadge').textContent = `${mediaSlides.length} Slides`;
+
+    mediaSlides.forEach((slide, idx) => {
+      const card = document.createElement('div');
+      card.className = 'media-card';
+      card.innerHTML = `
+        <button class="remove-btn" onclick="removeMediaSlide(${idx})">✕</button>
+        <img src="${slide.dataUrl}" alt="Slide ${idx + 1}" />
+        <div style="white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">#${idx + 1} ${slide.label}</div>
+      `;
+      grid.appendChild(card);
+    });
+  }
+
+  function removeMediaSlide(index) {
+    mediaSlides.splice(index, 1);
+    renderMediaSlidesGrid();
+    drawFirstSlidePreview();
+  }
+
+  function clearMediaFiles() {
+    mediaSlides = [];
+    removeMediaAudio();
+    renderMediaSlidesGrid();
+    const canvas = document.getElementById('mediaPreviewCanvas');
+    canvas.getContext('2d').clearRect(0, 0, canvas.width, canvas.height);
+    statusText.textContent = 'Media workspace cleared.';
+  }
+
+  function drawImageContainCover(ctx, img, w, h, scaleBoost = 1, alpha = 1) {
+    ctx.save();
+    ctx.globalAlpha = alpha;
+    // Draw blurred background fill for non-matching aspect ratios (like portrait PDFs)
+    const bgScale = Math.max(w / img.width, h / img.height) * 1.1;
+    ctx.filter = 'blur(28px) brightness(0.35)';
+    ctx.drawImage(img, (w - img.width * bgScale) / 2, (h - img.height * bgScale) / 2, img.width * bgScale, img.height * bgScale);
+    ctx.filter = 'none';
+
+    // Draw sharp main image centered
+    const fitScale = Math.min(w / img.width, h / img.height) * scaleBoost;
+    const dw = img.width * fitScale;
+    const dh = img.height * fitScale;
+    ctx.drawImage(img, (w - dw) / 2, (h - dh) / 2, dw, dh);
+    ctx.restore();
+  }
+
+  function drawFirstSlidePreview() {
+    if (!mediaSlides.length) return;
+    const { width, height } = getTargetDimensions('mediaResolutionSelect');
+    const canvas = document.getElementById('mediaPreviewCanvas');
+    canvas.width = width;
+    canvas.height = height;
+    const ctx = canvas.getContext('2d');
+    ctx.fillStyle = '#000';
+    ctx.fillRect(0, 0, width, height);
+    drawImageContainCover(ctx, mediaSlides[0].image, width, height, 1, 1);
+  }
+
+  async function startMediaPreview(recordVideo = false) {
+    if (!mediaSlides.length) {
+      statusText.textContent = '⚠️ Please upload at least one image or PDF first.';
+      return;
+    }
+
+    if (mediaAnimId) cancelAnimationFrame(mediaAnimId);
+    if (mediaAudioEl) { mediaAudioEl.pause(); mediaAudioEl = null; }
+
+    const { width, height } = getTargetDimensions('mediaResolutionSelect');
+    const transition = document.getElementById('transitionSelect').value;
+    const syncAudio = document.getElementById('syncAudioDuration').checked;
+    let secPerSlide = parseFloat(document.getElementById('slideDurationInput').value) || 3;
+
+    if (recordVideo && mediaAudioFile && syncAudio && mediaAudioDuration > 0) {
+      secPerSlide = Math.max(1, mediaAudioDuration / mediaSlides.length);
+    }
+
+    const totalDuration = secPerSlide * mediaSlides.length;
+    const canvas = document.getElementById('mediaPreviewCanvas');
+    canvas.width = width;
+    canvas.height = height;
+    const ctx = canvas.getContext('2d');
+
+    let recorder = null;
+    let chunks = [];
+    let audioCtx = null;
+
+    if (recordVideo) {
+      const stream = canvas.captureStream(60);
+      const tracks = [...stream.getVideoTracks()];
+
+      if (mediaAudioFile) {
+        mediaAudioEl = new Audio(URL.createObjectURL(mediaAudioFile));
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        const src = audioCtx.createMediaElementSource(mediaAudioEl);
+        const dest = audioCtx.createMediaStreamDestination();
+        src.connect(dest);
+        src.connect(audioCtx.destination);
+        tracks.push(...dest.stream.getAudioTracks());
+        await mediaAudioEl.play();
+      }
+
+      const mimeType = getSupportedMimeType();
+      const bitrate = width >= 3840 ? 40000000 : (width >= 2560 ? 22000000 : 12000000);
+      recorder = new MediaRecorder(new MediaStream(tracks), { mimeType, videoBitsPerSecond: bitrate });
+      recorder.ondataavailable = e => { if (e.data.size > 0) chunks.push(e.data); };
+      recorder.onstop = () => {
+        const ext = mimeType.includes('mp4') ? 'mp4' : 'webm';
+        const blob = new Blob(chunks, { type: mimeType });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `decoder_slideshow_${width}x${height}_${Date.now()}.${ext}`;
+        a.click();
+        URL.revokeObjectURL(url);
+        if (mediaAudioEl) mediaAudioEl.pause();
+        if (audioCtx) audioCtx.close();
+        statusText.textContent = `🎉 Slideshow video exported (${width}×${height})!`;
+      };
+      recorder.start();
+      statusText.textContent = `🔴 Rendering ${totalDuration.toFixed(1)}s slideshow at ${width}×${height}...`;
+    } else {
+      if (mediaAudioFile) {
+        mediaAudioEl = new Audio(URL.createObjectURL(mediaAudioFile));
+        mediaAudioEl.play();
+      }
+      statusText.textContent = '▶ Playing slideshow preview...';
+    }
+
+    const startTime = performance.now();
+
+    function renderLoop(now) {
+      const elapsed = (now - startTime) / 1000;
+      if (elapsed >= totalDuration) {
+        if (recorder && recorder.state !== 'inactive') recorder.stop();
+        if (!recordVideo && mediaAudioEl) mediaAudioEl.pause();
+        document.getElementById('mediaTimerBadge').textContent = 'Finished';
+        return;
+      }
+
+      const slideIndex = Math.min(mediaSlides.length - 1, Math.floor(elapsed / secPerSlide));
+      const slideProgress = (elapsed % secPerSlide) / secPerSlide;
+
+      ctx.fillStyle = '#000';
+      ctx.fillRect(0, 0, width, height);
+
+      const zoom = transition === 'kenburns' ? (1 + slideProgress * 0.08) : 1;
+      let alpha = 1;
+      if (transition === 'fade' && slideProgress < 0.15) {
+        alpha = slideProgress / 0.15;
+      }
+
+      drawImageContainCover(ctx, mediaSlides[slideIndex].image, width, height, zoom, alpha);
+
+      document.getElementById('mediaTimerBadge').textContent =
+        `${recordVideo ? '🔴' : '▶'} ${elapsed.toFixed(1)}s / ${totalDuration.toFixed(1)}s`;
+
+      mediaAnimId = requestAnimationFrame(renderLoop);
+    }
+
+    mediaAnimId = requestAnimationFrame(renderLoop);
+  }
+
+  // ================= 3. PYTHON -> COLAB =================
   function buildColabPackage(rawCode) {
     const cleanCode = stripMarkdownFences(rawCode);
     const isManim = /manim/i.test(cleanCode);
     const isMoviePy = /moviepy/i.test(cleanCode);
-    const isOpenCV = /cv2|VideoWriter/i.test(cleanCode);
-
-    let libLabel = 'Standard Python';
-    if (isManim) libLabel = 'Manim Engine';
-    else if (isMoviePy) libLabel = 'MoviePy';
-    else if (isOpenCV) libLabel = 'OpenCV / Matplotlib';
-
-    document.getElementById('pyLibBadge').textContent = `Library: ${libLabel}`;
+    document.getElementById('pyLibBadge').textContent = isManim ? 'Library: Manim' : (isMoviePy ? 'Library: MoviePy' : 'Library: Python');
 
     const sceneMatch = cleanCode.match(/class\s+([A-Za-z0-9_]+)\s*\(\s*(?:ThreeDScene|MovingCameraScene|ZoomedScene|Scene)\s*\)/);
     const sceneName = sceneMatch ? sceneMatch[1] : 'MainScene';
-    document.getElementById('detectedSceneBadge').textContent = isManim ? `Scene: ${sceneName}` : `Output: Auto .mp4`;
+    document.getElementById('detectedSceneBadge').textContent = isManim ? `Scene: ${sceneName}` : 'Auto .mp4';
 
     const qualityFlag = document.getElementById('manimQuality').value;
     let installBlock = '';
     let runBlock = '';
 
     if (isManim) {
-      installBlock = `# ১. প্রয়োজনীয় সিস্টেম প্যাকেজ ও Manim ইনস্টল হচ্ছে
-!sudo apt-get update -qq
-!sudo apt-get install -y -qq ffmpeg libcairo2-dev libpango1.0-dev texlive texlive-latex-extra > /dev/null
-!pip install -q manim`;
-
-      runBlock = `# ২. আপনার অ্যানিমেশন কোড সেভ ও রেন্ডার করা হচ্ছে
-code = r'''
-${cleanCode}
-'''
-with open("gemini_scene.py", "w", encoding="utf-8") as f:
-    f.write(code)
-
-!manim ${qualityFlag} gemini_scene.py ${sceneName}
-
-# ৩. তৈরি হওয়া ভিডিওটি অটোমেটিক ডাউনলোড হবে
-import glob, os
-from google.colab import files
-
-videos = sorted(glob.glob("media/videos/**/*.mp4", recursive=True), key=os.path.getmtime)
-if videos:
-    print("✅ ভিডিও তৈরি সম্পন্ন:", videos[-1])
-    files.download(videos[-1])
-else:
-    print("⚠️ ভিডিও ফাইল পাওয়া যায়নি, ওপরের এরর মেসেজ চেক করুন।")`;
+      installBlock = `!sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg libcairo2-dev libpango1.0-dev texlive texlive-latex-extra > /dev/null\n!pip install -q manim`;
+      runBlock = `code = r'''\n${cleanCode}\n'''\nwith open("decoder_scene.py", "w", encoding="utf-8") as f:\n    f.write(code)\n\n!manim ${qualityFlag} decoder_scene.py ${sceneName}\n\nimport glob, os\nfrom google.colab import files\nvideos = sorted(glob.glob("media/videos/**/*.mp4", recursive=True), key=os.path.getmtime)\nif videos:\n    files.download(videos[-1])`;
     } else {
-      let pips = ['imageio-ffmpeg'];
-      if (isMoviePy) pips.push('moviepy==1.0.3');
-      if (isOpenCV) pips.push('opencv-python-headless');
-      if (/matplotlib/i.test(cleanCode)) pips.push('matplotlib');
-      if (/PIL|Pillow/i.test(cleanCode)) pips.push('Pillow');
-
-      installBlock = `# ১. প্রয়োজনীয় Python লাইব্রেরি ইনস্টল হচ্ছে
-!pip install -q ${pips.join(' ')}`;
-
-      const safeUserCode = cleanCode
-        .replace(/cv2\.imshow\s*\(.*?\)/g, '# cv2.imshow disabled for Colab')
-        .replace(/cv2\.waitKey\s*\(.*?\)/g, 'pass')
-        .replace(/cv2\.destroyAllWindows\s*\(\)/g, 'pass');
-
-      runBlock = `# ২. ভিডিও জেনারেট ও অটো-ডাউনলোড স্ক্রিপ্ট
-import os, glob, time
-from google.colab import files
-
-start_time = time.time()
-
-# --- আপনার মূল কোড শুরু ---
-${safeUserCode}
-# --- আপনার মূল কোড শেষ ---
-
-# ৩. নতুন তৈরি হওয়া .mp4 ফাইল খুঁজে অটোমেটিক ডাউনলোড করা
-mp4_files = [f for f in glob.glob("*.mp4") if os.path.getmtime(f) >= start_time - 2]
-if mp4_files:
-    latest_video = max(mp4_files, key=os.path.getmtime)
-    print("✅ ভিডিও তৈরি সম্পন্ন:", latest_video)
-    files.download(latest_video)
-else:
-    print("⚠️ কোনো .mp4 ফাইল তৈরি হয়নি। কোডে আউটপুট ফাইলের নাম .mp4 আছে কিনা দেখুন।")`;
+      installBlock = `!pip install -q imageio-ffmpeg moviepy==1.0.3 opencv-python-headless matplotlib Pillow`;
+      runBlock = `import os, glob, time\nfrom google.colab import files\nstart_time = time.time()\n\n${cleanCode}\n\nmp4_files = [f for f in glob.glob("*.mp4") if os.path.getmtime(f) >= start_time - 2]\nif mp4_files:\n    files.download(max(mp4_files, key=os.path.getmtime))`;
     }
 
-    return {
-      installBlock,
-      runBlock,
-      fullScript: `${installBlock}\n\n${runBlock}`
-    };
+    return { installBlock, runBlock, fullScript: `${installBlock}\n\n${runBlock}` };
   }
 
   function processPythonCode() {
     const raw = editor.value.trim();
-    if (!raw) {
-      colabOutput.value = '# বাম পাশের এডিটরে আপনার Python (Manim / MoviePy / OpenCV) কোড পেস্ট করুন...';
-      return;
-    }
-    colabOutput.value = buildColabPackage(raw).fullScript;
+    colabOutput.value = raw ? buildColabPackage(raw).fullScript : '# Paste Python code on the left...';
   }
 
   function copyColabCode() {
-    if (!colabOutput.value) return;
     navigator.clipboard.writeText(colabOutput.value);
-    statusText.textContent = '📋 সম্পূর্ণ Google Colab কোড কপি হয়েছে! এখন Colab-এ পেস্ট করে Run (▶) চাপুন।';
+    statusText.textContent = '📋 Colab script copied to clipboard!';
   }
 
   function downloadIpynb() {
-    const raw = editor.value.trim();
-    if (!raw) {
-      statusText.textContent = '⚠️ আগে বাম পাশে Python কোড দিন!';
-      return;
-    }
-    const pkg = buildColabPackage(raw);
-    const notebook = {
-      nbformat: 4,
-      nbformat_minor: 0,
-      metadata: {
-        colab: { name: "Gemini_Video_Render.ipynb", provenance: [] },
-        kernelspec: { name: "python3", display_name: "Python 3" }
-      },
+    const pkg = buildColabPackage(editor.value.trim());
+    const nb = {
+      nbformat: 4, nbformat_minor: 0,
+      metadata: { colab: { name: "Decoder_Render.ipynb" }, kernelspec: { name: "python3", display_name: "Python 3" } },
       cells: [
-        {
-          cell_type: "markdown",
-          metadata: {},
-          source: ["# 🎬 Gemini Code-to-Video (Auto Render)\n", "নিচের সেলের বাম পাশের **Play (▶)** বাটনে ক্লিক করলে ভিডিও রেন্ডার হয়ে অটোমেটিক ডাউনলোড হবে।"]
-        },
-        {
-          cell_type: "code",
-          execution_count: null,
-          metadata: {},
-          outputs: [],
-          source: pkg.installBlock.split('\n').map(l => l + '\n')
-        },
-        {
-          cell_type: "code",
-          execution_count: null,
-          metadata: {},
-          outputs: [],
-          source: pkg.runBlock.split('\n').map(l => l + '\n')
-        }
+        { cell_type: "code", execution_count: null, metadata: {}, outputs: [], source: pkg.installBlock.split('\n').map(l => l + '\n') },
+        { cell_type: "code", execution_count: null, metadata: {}, outputs: [], source: pkg.runBlock.split('\n').map(l => l + '\n') }
       ]
     };
-
-    const blob = new Blob([JSON.stringify(notebook, null, 2)], { type: 'application/json' });
-    const url = URL.createObjectURL(blob);
+    const blob = new Blob([JSON.stringify(nb, null, 2)], { type: 'application/json' });
     const a = document.createElement('a');
-    a.href = url;
-    a.download = `Gemini_Video_Render_${Date.now()}.ipynb`;
+    a.href = URL.createObjectURL(blob);
+    a.download = `Decoder_Render_${Date.now()}.ipynb`;
     a.click();
-    URL.revokeObjectURL(url);
-    statusText.textContent = '📓 .ipynb নোটবুক ডাউনলোড হয়েছে!';
   }
 
-  // ================= 3. FFMPEG COMMAND FORMATTER =================
+  // ================= 4. FFMPEG =================
   function processFfmpegCode() {
     const raw = stripMarkdownFences(editor.value);
-    if (!raw) {
-      ffmpegOutput.value = '# বাম পাশের এডিটরে Gemini-এর দেওয়া FFmpeg কমান্ড পেস্ট করুন...';
-      return;
-    }
-
-    let cmd = raw
-      .replace(/\\\s*\n/g, ' ')
-      .replace(/`\s*\n/g, ' ')
-      .replace(/\r?\n/g, ' ')
-      .replace(/\s+/g, ' ')
-      .trim();
-
+    if (!raw) { ffmpegOutput.value = '# Paste FFmpeg command on the left...'; return; }
+    let cmd = raw.replace(/\\\s*\n/g, ' ').replace(/`\s*\n/g, ' ').replace(/\r?\n/g, ' ').replace(/\s+/g, ' ').trim();
     if (!cmd.startsWith('ffmpeg')) cmd = 'ffmpeg ' + cmd;
     if (!/\s-y(\s|$)/.test(cmd)) cmd = cmd.replace(/^ffmpeg\s+/, 'ffmpeg -y ');
-
     const customOut = document.getElementById('ffmpegOutName').value.trim();
     if (customOut) cmd = cmd.replace(/([^\s"']+\.(mp4|mkv|webm|mov|avi))$/i, customOut);
 
-    const safeCodec = document.getElementById('ffmpegSafeCodec').checked;
-    if (safeCodec && !/-pix_fmt\s+yuv420p/i.test(cmd)) {
-      if (/-c:v\s+libx264/i.test(cmd)) {
-        cmd = cmd.replace(/-c:v\s+libx264/i, '-c:v libx264 -pix_fmt yuv420p');
-      } else if (!/-c:v\s+copy/i.test(cmd)) {
-        cmd = cmd.replace(/\s+([^\s]+)$/, ' -c:v libx264 -pix_fmt yuv420p $1');
-      }
-    }
-
-    const osFormat = document.getElementById('ffmpegOsFormat').value;
-    if (osFormat === 'bash') cmd = cmd.replace(/\s+(-[a-zA-Z0-9:_]+)/g, ' \\\n  $1');
-    else if (osFormat === 'ps') cmd = cmd.replace(/\s+(-[a-zA-Z0-9:_]+)/g, ' `\n  $1');
-
+    const fmt = document.getElementById('ffmpegOsFormat').value;
+    if (fmt === 'bash') cmd = cmd.replace(/\s+(-[a-zA-Z0-9:_]+)/g, ' \\\n  $1');
+    if (fmt === 'ps') cmd = cmd.replace(/\s+(-[a-zA-Z0-9:_]+)/g, ' `\n  $1');
     ffmpegOutput.value = cmd;
   }
 
   function copyFfmpegCode() {
-    if (!ffmpegOutput.value) return;
     navigator.clipboard.writeText(ffmpegOutput.value);
-    statusText.textContent = '📋 FFmpeg কমান্ড কপি হয়েছে!';
+    statusText.textContent = '📋 FFmpeg command copied!';
   }
 
   function downloadBatFile() {
-    const prevFormat = document.getElementById('ffmpegOsFormat').value;
-    document.getElementById('ffmpegOsFormat').value = 'single';
-    processFfmpegCode();
-    const singleCmd = ffmpegOutput.value;
-    document.getElementById('ffmpegOsFormat').value = prevFormat;
-    processFfmpegCode();
-
-    const batContent = `@echo off
-echo ==========================================
-echo   Gemini FFmpeg Video Renderer
-echo ==========================================
-${singleCmd}
-echo.
-echo [DONE] Process finished! Press any key to close...
-pause > nul
-`;
-    const blob = new Blob([batContent], { type: 'text/plain' });
-    const url = URL.createObjectURL(blob);
+    const blob = new Blob([`@echo off\n${ffmpegOutput.value}\npause\n`], { type: 'text/plain' });
     const a = document.createElement('a');
-    a.href = url;
-    a.download = 'render_video.bat';
+    a.href = URL.createObjectURL(blob);
+    a.download = 'decoder_render.bat';
     a.click();
-    URL.revokeObjectURL(url);
-    statusText.textContent = '🪟 render_video.bat ডাউনলোড হয়েছে!';
   }
 
-  // ================= HELPERS & STARTUP =================
+  // ================= HELPERS & INIT =================
   function loadSample(type) {
     editor.value = samples[type];
-    localStorage.setItem('gemini_video_studio_saved_code', samples[type]);
-    if (type === 'html') switchMode('html');
-    else if (type === 'ffmpeg') switchMode('ffmpeg');
-    else switchMode('python');
+    localStorage.setItem('decoder_saved_code', samples[type]);
+    switchMode(type === 'manim' ? 'python' : type);
   }
 
   function clearEditor() {
     editor.value = '';
     frame.srcdoc = '';
-    colabOutput.value = '';
-    ffmpegOutput.value = '';
-    localStorage.removeItem('gemini_video_studio_saved_code');
-    statusText.textContent = 'এডিটর পরিষ্কার করা হয়েছে।';
+    localStorage.removeItem('decoder_saved_code');
+    statusText.textContent = 'Editor cleared.';
   }
 
   function copySmartPrompt() {
     const prompts = {
-      html: `Create a smooth 2D animation using a single self-contained HTML file with an HTML5 <canvas> element (1280x720 resolution) and vanilla JavaScript. Keep all CSS and JS inside one file without external assets. Topic: [আপনার ভিডিওর বিষয় লিখুন]`,
-      python: `Write a complete Python Manim (Community Edition) script with a single Scene class to create a smooth educational animation. Do not use external image/audio files so it runs directly in Google Colab. Topic: [আপনার ভিডিওর বিষয় লিখুন]`,
-      ffmpeg: `Give me a single clean FFmpeg terminal command to combine images/videos and audio into a 1080p 30fps H.264 MP4 video. Task: [আপনি কী এডিট করতে চান তা লিখুন]`
+      html: `Create a smooth, high-resolution 2D animation using a single self-contained HTML file with a full-viewport <canvas> (responsive to window.innerWidth and window.innerHeight). Keep all CSS and JS inside one file without external assets. Topic: [Write your topic here]`,
+      media: `Create a clean storyboard script with slide titles and image prompts for a 5-slide presentation video about: [Write your topic here]`,
+      python: `Write a complete Python Manim script with a single Scene class for a smooth animation without external files. Topic: [Write your topic here]`,
+      ffmpeg: `Give me a single clean FFmpeg command to render a 4K 60fps H.264 MP4 video. Task: [Write task here]`
     };
     navigator.clipboard.writeText(prompts[currentMode]);
-    statusText.textContent = `✨ ${currentMode.toUpperCase()} মোডের জন্য সেরা Gemini প্রম্পট কপি হয়েছে!`;
+    statusText.textContent = `✨ Gemini prompt copied for ${currentMode.toUpperCase()} mode!`;
   }
 
-  editor.addEventListener('keydown', (e) => {
-    if (e.ctrlKey && e.key === 'Enter' && currentMode === 'html') {
-      e.preventDefault();
-      runHtmlPreview();
-    }
-    if (e.key === 'Tab') {
-      e.preventDefault();
-      const start = editor.selectionStart;
-      const end = editor.selectionEnd;
-      editor.value = editor.value.substring(0, start) + '  ' + editor.value.substring(end);
-      editor.selectionStart = editor.selectionEnd = start + 2;
-    }
-  });
-
   window.onload = () => {
-    const saved = localStorage.getItem('gemini_video_studio_saved_code');
-    if (saved && saved.trim().length > 0) {
+    initTheme();
+    applyResolutionPreset();
+
+    // Show Bengali Guide ONLY on first visit
+    if (!localStorage.getItem('decoder_guide_seen')) {
+      openGuideModal();
+    }
+
+    const saved = localStorage.getItem('decoder_saved_code');
+    if (saved && saved.trim()) {
       editor.value = saved;
-      const detected = detectCodeType(saved);
-      switchMode(detected);
+      switchMode(detectCodeType(saved));
     } else {
       loadSample('html');
     }
