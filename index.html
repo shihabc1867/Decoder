@@ -3,12 +3,12 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="app-version" content="5.4.0" />
+  <meta name="app-version" content="5.5.0" />
   <meta name="theme-color" content="#0f172a" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-title" content="Decoder" />
-  <title>Decoder — 3D AI Code, Bash & Media to 4K MP4 Studio</title>
+  <title>Decoder — 3D AI Code to 4K MP4 Studio</title>
 
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/png" href="./icon-192.png" />
@@ -370,6 +370,32 @@
 
     iframe { width: 100%; height: 100%; }
 
+    .code-tabs {
+      display: flex;
+      gap: 6px;
+      padding: 6px 8px;
+    }
+    .code-tab { flex: 1; }
+    .code-tab.active {
+      background: var(--accent);
+      color: #ffffff;
+    }
+    #cssEditor, #jsEditor {
+      flex: 1;
+      width: 100%;
+      border: none;
+      padding: 12px;
+      background: transparent;
+      color: inherit;
+      font-family: 'JetBrains Mono', 'Consolas', monospace;
+      font-size: 13px;
+      line-height: 1.55;
+      resize: none;
+      outline: none;
+      tab-size: 2;
+    }
+    #cssEditor.hidden, #jsEditor.hidden { display: none; }
+
     /* ================= PERSISTENT FULLSCREEN ================= */
     .preview-container.is-fullscreen {
       position: fixed !important;
@@ -562,7 +588,7 @@
         <path d="M365 185 L425 256 L365 327" stroke="#c084fc" stroke-width="34" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
       </svg>
       <h1>Decoder</h1>
-      <p>Universal 3D AI Code, Bash & Media to 4K MP4 Studio</p>
+      <p>HTML, CSS & JavaScript to 4K MP4 Studio</p>
     </div>
 
     <div class="auth-tabs">
@@ -635,9 +661,7 @@
   </div>
 
   <div class="mode-tabs">
-    <button class="tab-btn active" data-mode="html" onclick="switchMode('html')">🌐 HTML / 3D Canvas</button>
-    <button class="tab-btn" data-mode="python" onclick="switchMode('python')">🐍 Python / 3D Manim</button>
-    <button class="tab-btn" data-mode="bash" onclick="switchMode('bash')">🐚 Bash / Shell</button>
+    <button class="tab-btn active" data-mode="html" onclick="switchMode('html')">🌐 HTML / CSS / JS</button>
     <button class="tab-btn" data-mode="ffmpeg" onclick="switchMode('ffmpeg')">🎞️ FFmpeg Code</button>
   </div>
 
@@ -646,7 +670,6 @@
     <button id="manualUpdateBtn" disabled onclick="applyAppUpdate()" title="No new update available">🔄 আপডেট নেই</button>
     <button id="adminPanelBtn" class="btn-admin hidden" onclick="openAdminModal()">👑 Admin Panel</button>
     <button id="themeToggleBtn" onclick="toggleTheme()">☀️ Light</button>
-    <button onclick="openGuideModal()">📖 Guide</button>
     <button id="installAppBtn" class="btn-install hidden" onclick="installPWA()">📲 Install App</button>
     <button class="btn-danger" onclick="logoutSession()">🚪 Log Out</button>
   </div>
@@ -688,34 +711,6 @@
     <button id="recordBtn" class="btn-success" onclick="fastExportHtmlMp4()">⚡ Fast Download MP4</button>
   </div>
 
-  <!-- 2. Python / 3D Manim Controls -->
-  <div class="tool-group hidden" id="toolbar-python">
-    <select id="pyRatioSelect" onchange="runPythonInApp(false)" title="Aspect Ratio">
-      <option value="auto" selected>📐 Ratio: Code</option>
-      <option value="16:9">📐 16:9 Landscape</option>
-      <option value="9:16">📐 9:16 Vertical</option>
-      <option value="1:1">📐 1:1 Square</option>
-      <option value="4:5">📐 4:5 Portrait</option>
-    </select>
-    <select id="pyQualitySelect" onchange="runPythonInApp(false)" title="Export Quality">
-      <option value="720">🎞️ 720p HD</option>
-      <option value="1080" selected>🎞️ 1080p Full HD</option>
-      <option value="1440">🎞️ 2K QHD</option>
-      <option value="2160">🎞️ 4K UHD</option>
-    </select>
-    <button id="runPyBtn" class="btn-primary" onclick="runPythonInApp(false)">▶ Run Python</button>
-    <button onclick="enterPyFullscreen()">⛶ Fullscreen</button>
-    <button id="exportPyMp4Btn" class="btn-success" onclick="runPythonInApp(true)">⚡ Fast Download MP4</button>
-  </div>
-
-  <!-- 3. Bash / Shell Controls -->
-  <div class="tool-group hidden" id="toolbar-bash">
-    <button class="btn-warning" onclick="extractAndRunFromBash()">⚡ Extract & Run Inner Code</button>
-    <button class="btn-success" onclick="copyBashCode()">📋 Copy Bash</button>
-    <button class="btn-purple" onclick="downloadBashShFile()">🐧 Download .sh</button>
-    <button class="btn-primary" onclick="downloadBashBatFile()">🪟 Download .bat</button>
-  </div>
-
   <!-- 4. FFmpeg Code Controls -->
   <div class="tool-group hidden" id="toolbar-ffmpeg">
     <label>Output Name: <input type="text" id="ffmpegOutName" value="decoder_video.mp4" oninput="processFfmpegCode()" /></label>
@@ -730,9 +725,6 @@
   </div>
 
   <div class="tool-group">
-    <label style="font-size:0.74rem; cursor:pointer; display:flex; align-items:center; gap:4px;">
-      <input type="checkbox" id="autoDetectCheck" checked /> Auto-Detect
-    </label>
     <button onclick="copySmartPrompt()" title="Copy 3D Animation Prompt for ChatGPT, Gemini, Claude, DeepSeek">✨ Copy 3D AI Prompt</button>
   </div>
 </div>
@@ -741,11 +733,9 @@
 <main>
   <section class="pane left-pane">
     <div class="pane-header">
-      <span>📝 AI Code Editor (HTML/3D, Python/Manim, Bash, FFmpeg)</span>
+      <span>📝 Code Editor</span>
       <div class="pane-actions">
-        <button onclick="loadSample('html')">3D HTML</button>
-        <button onclick="loadSample('manim')">3D Manim</button>
-        <button onclick="loadSample('bash')">Bash</button>
+        <button onclick="loadSample('html')">3D Sample</button>
         <button onclick="loadSample('ffmpeg')">FFmpeg</button>
         <button onclick="clearEditor()">Clear</button>
       </div>
@@ -754,7 +744,7 @@
     <div class="asset-strip">
       <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
         <button class="btn-purple" style="padding:4px 10px; font-size:0.74rem;" onclick="document.getElementById('uploadAllFilesInput').click()">
-          📂 +Upload All Files (Audio, Images, SRT, PDF)
+          📂 Upload Files (Optional)
         </button>
         <input type="file" id="uploadAllFilesInput" accept="audio/*,image/*,.pdf,.srt,.vtt,.txt,.json" multiple class="hidden" onchange="handleUploadAllFiles(event)" />
       </div>
@@ -763,7 +753,20 @@
       </div>
     </div>
 
-    <textarea id="codeEditor" spellcheck="false" placeholder="Paste your HTML/3D Canvas, Python/Manim, Bash script, or FFmpeg code here..."></textarea>
+    <div class="code-tabs">
+      <button class="code-tab active" data-code="html"
+        onclick="showCode('html')">HTML</button>
+      <button class="code-tab" data-code="css"
+        onclick="showCode('css')">CSS</button>
+      <button class="code-tab" data-code="js"
+        onclick="showCode('js')">JavaScript</button>
+    </div>
+    <textarea id="codeEditor" spellcheck="false"
+      placeholder="Paste HTML (or the full AI answer) here..."></textarea>
+    <textarea id="cssEditor" class="hidden" spellcheck="false"
+      placeholder="Paste CSS here (optional)..."></textarea>
+    <textarea id="jsEditor" class="hidden" spellcheck="false"
+      placeholder="Paste JavaScript here (optional)..."></textarea>
   </section>
 
   <!-- Right Pane 1: HTML Live Preview -->
@@ -782,36 +785,6 @@
     </div>
   </section>
 
-  <!-- Right Pane 2: Full Pyodide Python + 3D Manim Engine -->
-  <section class="pane panel-view" id="panel-python">
-    <div class="pane-header">
-      <span>🐍 In-App Python & 3D Manim Engine (Full Runtime)</span>
-      <div style="display:flex; gap:6px; align-items:center;">
-        <button style="padding:2px 8px; font-size:0.71rem;" onclick="enterPyFullscreen()">⛶ Fullscreen</button>
-        <span id="pyStatusBadge" class="badge">Engine Ready</span>
-      </div>
-    </div>
-    <div class="info-banner" id="pyLogBanner">
-      ✅ Full Python + 3D Manim Runtime active. Supports custom functions, Bengali text, uploaded images & audio!
-    </div>
-    <div class="preview-container" id="pyPreviewContainer">
-      <button id="exitPyFsBtn" class="exit-fs-btn hidden" onclick="exitAllFullscreen()">✕ Exit Fullscreen</button>
-      <canvas id="pyPreviewCanvas" width="1080" height="1080"></canvas>
-    </div>
-  </section>
-
-  <!-- Right Pane 3: Bash / Shell Runner & Formatter -->
-  <section class="pane panel-view" id="panel-bash">
-    <div class="pane-header">
-      <span>🐚 Bash / Shell Script Processor</span>
-      <span class="badge">Linux / Termux / Mac / Google Colab</span>
-    </div>
-    <div class="info-banner" id="bashInfoBanner">
-      Paste any AI-generated Bash script on the left. Click <b>⚡ Extract & Run Inner Code</b> to render embedded Python/Manim or HTML directly in Decoder!
-    </div>
-    <textarea id="bashOutput" readonly spellcheck="false"></textarea>
-  </section>
-
   <!-- Right Pane 4: FFmpeg Command Formatter -->
   <section class="pane panel-view" id="panel-ffmpeg">
     <div class="pane-header">
@@ -826,461 +799,14 @@
 </main>
 
 <div class="status-bar">
-  <span class="status-msg" id="statusText">Decoder v5.4.1 Ready — Full Python Manim Runtime, Bash & Fast MP4 Active.</span>
-  <span id="pwaStatusBadge">Decoder v5.4.1</span>
+  <span class="status-msg" id="statusText">Decoder v5.5.0 Ready — HTML, CSS, JS & Fast MP4.</span>
+  <span id="pwaStatusBadge">Decoder v5.5.0</span>
 </div>
 
-<!-- ================= EMBEDDED PURE-PYTHON MANIM RUNTIME BRIDGE ================= -->
-<script type="text/plain" id="pyManimBridgeCode">
-import sys, types, math, json, os
-import numpy as np
 
-DEGREES = math.pi / 180.0
-PI = math.pi
-TAU = 2.0 * math.pi
-
-UP = np.array([0.0, 1.0, 0.0])
-DOWN = np.array([0.0, -1.0, 0.0])
-LEFT = np.array([-1.0, 0.0, 0.0])
-RIGHT = np.array([1.0, 0.0, 0.0])
-UL = UP + LEFT
-UR = UP + RIGHT
-DL = DOWN + LEFT
-DR = DOWN + RIGHT
-OUT = np.array([0.0, 0.0, 1.0])
-IN = np.array([0.0, 0.0, -1.0])
-X_AXIS = RIGHT
-Y_AXIS = UP
-Z_AXIS = OUT
-ORIGIN = np.array([0.0, 0.0, 0.0])
-
-BLUE = "#38bdf8"
-BLUE_A = "#bae6fd"
-BLUE_B = "#7dd3fc"
-BLUE_C = "#38bdf8"
-BLUE_D = "#0284c7"
-PURPLE = "#a855f7"
-PURPLE_C = "#a855f7"
-TEAL = "#14b8a6"
-TEAL_C = "#14b8a6"
-GREEN = "#10b981"
-GREEN_C = "#10b981"
-YELLOW = "#facc15"
-GOLD = "#f59e0b"
-RED = "#ef4444"
-RED_C = "#ef4444"
-PINK = "#ec4899"
-ORANGE = "#f97316"
-WHITE = "#ffffff"
-GRAY = "#94a3b8"
-GREY = "#94a3b8"
-BLACK = "#000000"
-
-class _Config:
-    pixel_width = 1080
-    pixel_height = 1080
-    frame_width = 8.0
-    frame_height = 8.0
-    fps = 30
-
-config = _Config()
-_NEXT_UID = 1
-
-def _alloc_uid():
-    global _NEXT_UID
-    u = _NEXT_UID
-    _NEXT_UID += 1
-    return u
-
-class Mobject:
-    def __init__(self, color="#FFFFFF", fill_color=None, fill_opacity=0.0, stroke_color=None, stroke_width=2.0, stroke_opacity=1.0, **kwargs):
-        self.uid = _alloc_uid()
-        self.kind = self.__class__.__name__
-        self.center = np.array([0.0, 0.0, 0.0], dtype=float)
-        self.width = float(kwargs.get("width", 1.0))
-        self.height = float(kwargs.get("height", 1.0))
-        self.color = color
-        self.fill_color = fill_color if fill_color is not None else color
-        self.fill_opacity = float(fill_opacity)
-        self.stroke_color = stroke_color if stroke_color is not None else color
-        self.stroke_width = float(stroke_width)
-        self.stroke_opacity = float(stroke_opacity)
-        self.opacity = 1.0
-        self.corner_radius = float(kwargs.get("corner_radius", 0.0))
-        self.text = ""
-        self.font = "Noto Sans Bengali"
-        self.font_size = 28.0
-        self.image_path = None
-        self.radius = float(kwargs.get("radius", 1.0))
-        self.side_length = float(kwargs.get("side_length", 2.0))
-        self.obj_height = float(kwargs.get("height", 2.0))
-        self.submobjects = []
-
-    def set_opacity(self, op):
-        self.opacity = float(op)
-        self.fill_opacity = min(self.fill_opacity, float(op)) if self.fill_opacity > 0 else float(op)
-        self.stroke_opacity = float(op)
-        for m in self.submobjects:
-            m.set_opacity(op)
-        return self
-
-    def set_color(self, c):
-        self.color = c
-        self.fill_color = c
-        self.stroke_color = c
-        for m in self.submobjects:
-            m.set_color(c)
-        return self
-
-    def set_fill(self, color=None, opacity=None):
-        if color is not None:
-            self.fill_color = color
-        if opacity is not None:
-            self.fill_opacity = float(opacity)
-        return self
-
-    def set_stroke(self, color=None, width=None, opacity=None):
-        if color is not None:
-            self.stroke_color = color
-        if width is not None:
-            self.stroke_width = float(width)
-        if opacity is not None:
-            self.stroke_opacity = float(opacity)
-        return self
-
-    def shift(self, vec):
-        v = np.array(vec, dtype=float)
-        if len(v) == 2:
-            v = np.array([v[0], v[1], 0.0])
-        self.center = self.center + v
-        for m in self.submobjects:
-            m.shift(v)
-        return self
-
-    def move_to(self, pt):
-        if hasattr(pt, "get_center"):
-            pt = pt.get_center()
-        p = np.array(pt, dtype=float)
-        if len(p) == 2:
-            p = np.array([p[0], p[1], 0.0])
-        return self.shift(p - self.center)
-
-    def to_corner(self, corner, buff=0.5):
-        fw = config.frame_width / 2.0
-        fh = config.frame_height / 2.0
-        tx = (fw - self.width / 2.0 - buff) if corner[0] > 0 else (-fw + self.width / 2.0 + buff)
-        ty = (fh - self.height / 2.0 - buff) if corner[1] > 0 else (-fh + self.height / 2.0 + buff)
-        return self.move_to([tx, ty, 0.0])
-
-    def to_edge(self, edge, buff=0.5):
-        fw = config.frame_width / 2.0
-        fh = config.frame_height / 2.0
-        tx, ty = float(self.center[0]), float(self.center[1])
-        if edge[0] != 0:
-            tx = (fw - self.width / 2.0 - buff) * (1.0 if edge[0] > 0 else -1.0)
-        if edge[1] != 0:
-            ty = (fh - self.height / 2.0 - buff) * (1.0 if edge[1] > 0 else -1.0)
-        return self.move_to([tx, ty, 0.0])
-
-    def align_to(self, other, direction):
-        if direction[0] < 0:
-            self.shift([other.get_left()[0] - self.get_left()[0], 0.0, 0.0])
-        elif direction[0] > 0:
-            self.shift([other.get_right()[0] - self.get_right()[0], 0.0, 0.0])
-        if direction[1] > 0:
-            self.shift([0.0, other.get_top()[1] - self.get_top()[1], 0.0])
-        elif direction[1] < 0:
-            self.shift([0.0, other.get_bottom()[1] - self.get_bottom()[1], 0.0])
-        return self
-
-    def scale(self, s):
-        s = float(s)
-        c = self.center.copy()
-        self.width *= s
-        self.height *= s
-        self.font_size *= s
-        self.radius *= s
-        self.side_length *= s
-        self.obj_height *= s
-        for m in self.submobjects:
-            rel = m.center - c
-            m.scale(s)
-            m.move_to(c + rel * s)
-        return self
-
-    def scale_to_fit_width(self, w):
-        if self.width > 1e-6:
-            self.scale(float(w) / self.width)
-        return self
-
-    def scale_to_fit_height(self, h):
-        if self.height > 1e-6:
-            self.scale(float(h) / self.height)
-        return self
-
-    def get_center(self):
-        return self.center.copy()
-
-    def get_top(self):
-        return np.array([self.center[0], self.center[1] + self.height / 2.0, 0.0])
-
-    def get_bottom(self):
-        return np.array([self.center[0], self.center[1] - self.height / 2.0, 0.0])
-
-    def get_left(self):
-        return np.array([self.center[0] - self.width / 2.0, self.center[1], 0.0])
-
-    def get_right(self):
-        return np.array([self.center[0] + self.width / 2.0, self.center[1], 0.0])
-
-    def _to_dict(self):
-        return {
-            "uid": self.uid,
-            "kind": self.kind,
-            "cx": float(self.center[0]),
-            "cy": float(self.center[1]),
-            "w": float(self.width),
-            "h": float(self.height),
-            "fill": self.fill_color,
-            "fillOp": float(self.fill_opacity),
-            "stroke": self.stroke_color,
-            "strokeW": float(self.stroke_width),
-            "strokeOp": float(self.stroke_opacity),
-            "op": float(self.opacity),
-            "rCorner": float(self.corner_radius),
-            "text": self.text,
-            "font": self.font,
-            "fontSize": float(self.font_size),
-            "img": self.image_path,
-            "radius": float(self.radius),
-            "side": float(self.side_length),
-            "objH": float(self.obj_height),
-        }
-
-class Group(Mobject):
-    def __init__(self, *mobjects, **kwargs):
-        super().__init__(**kwargs)
-        self.submobjects = [m for m in mobjects if m is not None]
-        self._recalc_bounds()
-
-    def _recalc_bounds(self):
-        if not self.submobjects:
-            return
-        min_x = min(m.center[0] - m.width / 2.0 for m in self.submobjects)
-        max_x = max(m.center[0] + m.width / 2.0 for m in self.submobjects)
-        min_y = min(m.center[1] - m.height / 2.0 for m in self.submobjects)
-        max_y = max(m.center[1] + m.height / 2.0 for m in self.submobjects)
-        self.width = max(0.02, max_x - min_x)
-        self.height = max(0.02, max_y - min_y)
-        self.center = np.array([(min_x + max_x) / 2.0, (min_y + max_y) / 2.0, 0.0])
-
-    def arrange(self, direction=RIGHT, buff=0.25, aligned_edge=None):
-        if not self.submobjects:
-            return self
-        cursor = 0.0
-        for m in self.submobjects:
-            if direction[0] > 0:
-                m.move_to([cursor + m.width / 2.0, 0.0, 0.0])
-                cursor += m.width + buff
-            elif direction[1] < 0:
-                m.move_to([0.0, -cursor - m.height / 2.0, 0.0])
-                cursor += m.height + buff
-        if aligned_edge is not None and direction[0] > 0 and aligned_edge[1] < 0:
-            base_y = min(m.get_bottom()[1] for m in self.submobjects)
-            for m in self.submobjects:
-                m.shift([0.0, base_y - m.get_bottom()[1], 0.0])
-        self._recalc_bounds()
-        self.move_to([0.0, 0.0, 0.0])
-        return self
-
-class VGroup(Group):
-    pass
-
-class Rectangle(Mobject):
-    def __init__(self, width=2.0, height=1.0, **kwargs):
-        super().__init__(width=width, height=height, **kwargs)
-
-class RoundedRectangle(Mobject):
-    def __init__(self, width=2.0, height=1.0, corner_radius=0.2, **kwargs):
-        super().__init__(width=width, height=height, corner_radius=corner_radius, **kwargs)
-
-class Circle(Mobject):
-    def __init__(self, radius=1.0, **kwargs):
-        super().__init__(width=radius * 2.0, height=radius * 2.0, radius=radius, **kwargs)
-
-class Text(Mobject):
-    def __init__(self, text, font="Noto Sans Bengali", font_size=28, color="#FFFFFF", **kwargs):
-        super().__init__(color=color, fill_color=color, fill_opacity=1.0, stroke_opacity=0.0, **kwargs)
-        self.text = str(text)
-        self.font = font
-        self.font_size = float(font_size)
-        scale_f = self.font_size / 36.0
-        self.width = max(0.25, len(self.text) * 0.21 * scale_f)
-        self.height = max(0.22, 0.44 * scale_f)
-
-class MathTex(Text):
-    pass
-
-class Tex(Text):
-    pass
-
-class Title(Text):
-    pass
-
-class ImageMobject(Mobject):
-    def __init__(self, filename, **kwargs):
-        super().__init__(width=2.0, height=2.0, **kwargs)
-        self.image_path = os.path.basename(str(filename))
-
-class ThreeDAxes(Mobject):
-    def __init__(self, **kwargs):
-        super().__init__(width=6.5, height=6.5, color="#38BDF8", **kwargs)
-
-class Sphere(Mobject):
-    def __init__(self, radius=1.2, **kwargs):
-        super().__init__(width=radius * 2.0, height=radius * 2.0, radius=radius, **kwargs)
-
-class Cube(Mobject):
-    def __init__(self, side_length=2.0, **kwargs):
-        super().__init__(width=side_length, height=side_length, side_length=side_length, **kwargs)
-
-class Cylinder(Mobject):
-    def __init__(self, radius=0.5, height=2.0, **kwargs):
-        super().__init__(width=radius * 2.0, height=height, radius=radius, **kwargs)
-
-class Cone(Mobject):
-    def __init__(self, base_radius=0.5, height=1.5, **kwargs):
-        super().__init__(width=base_radius * 2.0, height=height, radius=base_radius, **kwargs)
-
-class Torus(Mobject):
-    def __init__(self, major_radius=1.5, minor_radius=0.4, **kwargs):
-        super().__init__(width=major_radius * 2.0, height=major_radius * 2.0, radius=major_radius, **kwargs)
-
-class AnimSpec:
-    def __init__(self, kind, mob, shift=None, scale=1.0, target=None):
-        self.kind = kind
-        self.mob = mob
-        self.shift = list(shift) if shift is not None else [0.0, 0.0, 0.0]
-        self.scale = float(scale)
-        self.target = target
-
-def FadeIn(mob, shift=None, scale=1.0, **kwargs):
-    return AnimSpec("fadein", mob, shift=shift, scale=scale)
-
-def FadeOut(mob, shift=None, **kwargs):
-    return AnimSpec("fadeout", mob, shift=shift)
-
-def Create(mob, **kwargs):
-    return AnimSpec("create", mob)
-
-def Write(mob, **kwargs):
-    return AnimSpec("write", mob)
-
-def Transform(a, b, **kwargs):
-    return AnimSpec("transform", a, target=b)
-
-def ReplacementTransform(a, b, **kwargs):
-    return AnimSpec("transform", a, target=b)
-
-def Indicate(mob, color="#FACC15", **kwargs):
-    return AnimSpec("indicate", mob, scale=1.06)
-
-def _flatten_mobs(mob_list):
-    out = []
-    for m in mob_list:
-        if m is None:
-            continue
-        if getattr(m, "submobjects", None):
-            out.extend(_flatten_mobs(m.submobjects))
-        else:
-            out.append(m._to_dict())
-    return out
-
-def _collect_uids(mob):
-    if mob is None:
-        return []
-    if getattr(mob, "submobjects", None):
-        res = []
-        for s in mob.submobjects:
-            res.extend(_collect_uids(s))
-        return res
-    return [mob.uid]
-
-class Scene:
-    def __init__(self):
-        self._active = []
-        self._timeline = []
-        self._t = 0.0
-        self._cam_phi = 0.65
-        self._cam_theta = 0.78
-        self._ambient_rate = 0.0
-
-    def set_camera_orientation(self, phi=0.65, theta=0.78, **kwargs):
-        self._cam_phi = float(phi)
-        self._cam_theta = float(theta)
-
-    def begin_ambient_camera_rotation(self, rate=0.6):
-        self._ambient_rate = float(rate)
-
-    def add_sound(self, path, gain=0, **kwargs):
-        pass
-
-    def add(self, *mobs):
-        for m in mobs:
-            if m is not None and m not in self._active:
-                self._active.append(m)
-
-    def add_fixed_in_frame_mobjects(self, *mobs):
-        self.add(*mobs)
-
-    def remove(self, *mobs):
-        for m in mobs:
-            if m in self._active:
-                self._active.remove(m)
-
-    def _record_span(self, dur, anim_map=None):
-        dur = float(dur)
-        if dur <= 0:
-            return
-        self._timeline.append({
-            "t0": self._t,
-            "t1": self._t + dur,
-            "items": _flatten_mobs(self._active),
-            "anims": anim_map or {}
-        })
-        self._t += dur
-
-    def play(self, *anims, run_time=1.0, **kwargs):
-        anim_map = {}
-        for a in anims:
-            if isinstance(a, AnimSpec):
-                if a.kind == "transform" and a.target is not None:
-                    self.remove(a.mob)
-                    self.add(a.target)
-                    for uid in _collect_uids(a.target):
-                        anim_map[str(uid)] = {"kind": "fadein", "shift": [0, 0, 0], "scale": 0.9}
-                else:
-                    if a.mob not in self._active:
-                        self.add(a.mob)
-                    for uid in _collect_uids(a.mob):
-                        anim_map[str(uid)] = {"kind": a.kind, "shift": a.shift, "scale": a.scale}
-        self._record_span(run_time, anim_map)
-
-    def wait(self, duration=1.0, **kwargs):
-        self._record_span(duration, {})
-
-class ThreeDScene(Scene):
-    pass
-
-manim_mod = types.ModuleType("manim")
-for _k, _v in list(globals().items()):
-    if not _k.startswith("_"):
-        setattr(manim_mod, _k, _v)
-sys.modules["manim"] = manim_mod
-</script>
 
 <script>
-  const CURRENT_APP_VERSION = "5.4.0";
+  const CURRENT_APP_VERSION = "5.5.0";
 
   if (window.pdfjsLib) {
     pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
@@ -1503,7 +1029,6 @@ sys.modules["manim"] = manim_mod
       adminBtn.classList.remove('hidden');
     }
     document.getElementById('authOverlay').classList.add('hidden');
-    if (!localStorage.getItem('decoder_guide_seen')) openGuideModal();
   }
 
   function logoutSession() {
@@ -1608,7 +1133,7 @@ sys.modules["manim"] = manim_mod
   async function handleUploadAllFiles(e) {
     const files = Array.from(e.target.files);
     if (!files.length) return;
-    statusText.textContent = `⏳ Loading ${files.length} file(s) & mounting to Python/HTML runtime...`;
+    statusText.textContent = `⏳ Loading ${files.length} file(s) & adding to the preview...`;
 
     for (const file of files) {
       const lower = file.name.toLowerCase();
@@ -1658,8 +1183,7 @@ sys.modules["manim"] = manim_mod
     renderAttachedChips();
     updateAutoDurationBadge();
     if (currentMode === 'html') runHtmlPreview();
-    if (currentMode === 'python') runPythonInApp(false);
-    statusText.textContent = `✅ Connected ${Object.keys(attachedFilesMap).length} file(s) directly to HTML & Python runtime!`;
+    statusText.textContent = `✅ Connected ${Object.keys(attachedFilesMap).length} file(s) to the preview!`;
     e.target.value = '';
   }
 
@@ -1687,7 +1211,6 @@ sys.modules["manim"] = manim_mod
     renderAttachedChips();
     updateAutoDurationBadge();
     if (currentMode === 'html') runHtmlPreview();
-    if (currentMode === 'python') runPythonInApp(false);
   }
 
   function toggleSrtOverlay() {
@@ -1754,17 +1277,9 @@ sys.modules["manim"] = manim_mod
     document.getElementById('exitHtmlFsBtn').classList.remove('hidden');
   }
 
-  function enterPyFullscreen() {
-    const container = document.getElementById('pyPreviewContainer');
-    container.classList.add('is-fullscreen');
-    document.getElementById('exitPyFsBtn').classList.remove('hidden');
-  }
-
   function exitAllFullscreen() {
     document.getElementById('htmlPreviewContainer').classList.remove('is-fullscreen');
-    document.getElementById('pyPreviewContainer').classList.remove('is-fullscreen');
     document.getElementById('exitHtmlFsBtn').classList.add('hidden');
-    document.getElementById('exitPyFsBtn').classList.add('hidden');
     applyResolutionPreset();
   }
 
@@ -1871,6 +1386,7 @@ sys.modules["manim"] = manim_mod
       set: function(val) {
         const resolved = resolveAssetUrl(val);
         if (resolved && resolved.startsWith('data:')) this.removeAttribute('crossorigin');
+        else if (/^https?:/i.test(resolved)) this.crossOrigin = 'anonymous';
         origImgDesc.set.call(this, resolved);
       },
       get: origImgDesc.get
@@ -1921,7 +1437,8 @@ sys.modules["manim"] = manim_mod
   // ================= CORE EDITOR & AUTO-DURATION =================
   const editor = document.getElementById('codeEditor');
   const frame = document.getElementById('previewFrame');
-  const bashOutput = document.getElementById('bashOutput');
+  const cssEditor = document.getElementById('cssEditor');
+  const jsEditor = document.getElementById('jsEditor');
   const ffmpegOutput = document.getElementById('ffmpegOutput');
   const statusText = document.getElementById('statusText');
   const timerBadge = document.getElementById('timerBadge');
@@ -1956,7 +1473,7 @@ sys.modules["manim"] = manim_mod
   }
 
   function updateAutoDurationBadge() {
-    const dur = detectProjectDuration(editor.value);
+    const dur = detectProjectDuration(getCombinedCode());
     document.getElementById('detectedDurBadge').textContent = `⏱️ ${dur.toFixed(1)}s`;
   }
 
@@ -1971,12 +1488,6 @@ sys.modules["manim"] = manim_mod
     const saved = localStorage.getItem('decoder_theme') || 'dark';
     document.documentElement.setAttribute('data-theme', saved);
     document.getElementById('themeToggleBtn').textContent = saved === 'dark' ? '☀️ Light' : '🌙 Dark';
-  }
-
-  function openGuideModal() { document.getElementById('guideModal').classList.remove('hidden'); }
-  function closeGuideModal() {
-    document.getElementById('guideModal').classList.add('hidden');
-    localStorage.setItem('decoder_guide_seen', 'true');
   }
 
   window.addEventListener('beforeinstallprompt', (e) => {
@@ -2077,165 +1588,207 @@ sys.modules["manim"] = manim_mod
 </body>
 </html>`,
 
-    manim: `from manim import *
-
-class Decoder3DScene(ThreeDScene):
-    def construct(self):
-        self.set_camera_orientation(phi=65 * DEGREES, theta=45 * DEGREES)
-        axes = ThreeDAxes()
-        title = Text("Decoder 3D Manim Studio", font_size=44, color=BLUE)
-        sphere = Sphere(radius=1.3, color=PURPLE)
-        cube = Cube(side_length=2.1, color=TEAL)
-        self.begin_ambient_camera_rotation(rate=0.7)
-        self.add(axes)
-        self.play(Write(title))
-        self.play(Create(sphere))
-        self.play(Transform(sphere, cube), run_time=1.3)
-        self.wait(1.2)`,
-
-    bash: `#!/usr/bin/env bash
-cat << 'EOF' > scene.py
-from manim import *
-
-class BashEmbedded3D(ThreeDScene):
-    def construct(self):
-        self.set_camera_orientation(phi=65 * DEGREES, theta=40 * DEGREES)
-        title = Text("Rendered from Bash Script!", font_size=42, color=GREEN)
-        torus = Torus(major_radius=1.5, minor_radius=0.45, color=BLUE)
-        self.begin_ambient_camera_rotation(rate=0.8)
-        self.play(Write(title))
-        self.play(Create(torus), run_time=1.8)
-        self.wait(1.5)
-EOF
-
-manim -pqh scene.py BashEmbedded3D`,
-
     ffmpeg: `ffmpeg -framerate 30 -i frame_%05d.png -i video_audio.mp3 -c:v libx264 -pix_fmt yuv420p -crf 18 -shortest decoder_output.mp4`
   };
 
   function switchMode(mode) {
     currentMode = mode;
-    document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.toggle('active', btn.dataset.mode === mode));
-    ['html', 'python', 'bash', 'ffmpeg'].forEach(m => {
-      document.getElementById(`toolbar-${m}`).classList.toggle('hidden', m !== mode);
-      document.getElementById(`panel-${m}`).classList.remove('active');
+    document.querySelectorAll('.tab-btn').forEach(btn =>
+      btn.classList.toggle('active', btn.dataset.mode === mode));
+    ['html', 'ffmpeg'].forEach(m => {
+      document.getElementById(`toolbar-${m}`)
+        .classList.toggle('hidden', m !== mode);
+      document.getElementById(`panel-${m}`)
+        .classList.toggle('active', m === mode);
     });
-    document.getElementById(`panel-${mode}`).classList.add('active');
-
     if (mode === 'html') runHtmlPreview();
-    if (mode === 'python') runPythonInApp(false);
-    if (mode === 'bash') processBashScript();
-    if (mode === 'ffmpeg') processFfmpegCode();
+    else {
+      showCode('html');
+      processFfmpegCode();
+    }
   }
 
-  function detectCodeType(code) {
-    const clean = code.replace(/^```[a-z]*\n?/i, '').replace(/```$/i, '').trim();
-    if (!clean) return currentMode;
-    if (/^\s*#!\s*\/(usr\/bin\/env\s+)?(ba)?sh/im.test(clean) || /cat\s+<<\s*['"]?EOF/i.test(clean) || /^\s*(mkdir|pip3?|apt-get|chmod|manim\s+-)/im.test(clean)) return 'bash';
-    if (/(<html|<!doctype|<canvas|<script|<style|<svg)/i.test(clean)) return 'html';
-    if (/^\s*ffmpeg\s+/im.test(clean) || (/\s-i\s+/.test(clean) && /(-c:v|-vf|\.mp4)/i.test(clean))) return 'ffmpeg';
-    if (/(from\s+manim|import\s+manim|ThreeDScene|moviepy|import\s+cv2|import\s+matplotlib|def\s+construct\s*\()/i.test(clean)) return 'python';
-    return currentMode;
+  function showCode(name) {
+    const boxes = { html: editor, css: cssEditor, js: jsEditor };
+    Object.entries(boxes).forEach(([k, el]) =>
+      el.classList.toggle('hidden', k !== name));
+    document.querySelectorAll('.code-tab').forEach(b =>
+      b.classList.toggle('active', b.dataset.code === name));
   }
 
   function stripMarkdownFences(code) {
-    return code.replace(/^```[a-zA-Z0-9_-]*\s*\n/gm, '').replace(/\n```\s*$/gm, '').replace(/^```|```$/g, '').trim();
+    return code
+      .replace(/^\s*```[a-zA-Z0-9_-]*[ \t]*\n/, '')
+      .replace(/\n?```\s*$/, '')
+      .trim();
+  }
+
+  // A whole AI answer with ```html ```css ```js blocks
+  function splitAiAnswer() {
+    const rx = /```(html|css|javascript|js)[ \t]*\n([\s\S]*?)```/gi;
+    const found = { html: [], css: [], js: [] };
+    let count = 0;
+    for (const m of editor.value.matchAll(rx)) {
+      let lang = m[1].toLowerCase();
+      if (lang === 'javascript') lang = 'js';
+      found[lang].push(m[2].trim());
+      count++;
+    }
+    if (count < 2 || !found.html.length) return false;
+    editor.value = found.html.join('\n');
+    cssEditor.value = found.css.join('\n\n');
+    jsEditor.value = found.js.join('\n\n');
+    return true;
+  }
+
+  // Joins the three boxes into one page
+  function getCombinedCode() {
+    let html = stripMarkdownFences(editor.value);
+    const css = stripMarkdownFences(cssEditor.value);
+    const js = stripMarkdownFences(jsEditor.value);
+    if (!css && !js) return html;
+    if (!html) html = '<canvas id="c"></canvas>';
+    if (!/<body/i.test(html)) {
+      html = '<!DOCTYPE html><html><head>' +
+        '<meta charset="utf-8"></head><body>' +
+        html + '</body></html>';
+    }
+    if (css) {
+      // drop <link href="style.css">, keep https links
+      html = html.replace(
+        /<link\b[^>]*href=["'](?!https?:|\/\/)[^"']*\.css["'][^>]*>/gi,
+        '');
+      const tag = '<style>\n' + css + '\n</style>\n';
+      html = /<\/head>/i.test(html)
+        ? html.replace(/<\/head>/i, () => tag + '</head>')
+        : tag + html;
+    }
+    if (js) {
+      // drop <script src="script.js">, keep https links
+      html = html.replace(
+        /<script\b[^>]*src=["'](?!https?:|\/\/)[^"']*\.js["'][^>]*>\s*<\/script>/gi,
+        '');
+      const safe = js.replace(/<\/script/gi, '<\\/script');
+      const tag = '<script>\n' + safe + '\n<\/script>\n';
+      const at = html.toLowerCase().lastIndexOf('</body>');
+      html = at >= 0
+        ? html.slice(0, at) + tag + html.slice(at)
+        : html + tag;
+    }
+    return html;
+  }
+
+  // ===== FILES LINKED INSIDE THE CODE =====
+  let linkedKey = '';
+  let linkedJob = Promise.resolve();
+
+  function findLink(code, name, ext) {
+    const named = new RegExp(
+      name + '\\s*=\\s*["\'`](https?:[^"\'`]+)["\'`]');
+    const tagged = new RegExp(
+      '<(?:audio|source|track)\\b[^>]*src=["\'](https?:[^"\']+\\.(?:' +
+      ext + ')[^"\']*)["\']', 'i');
+    const m = code.match(named) || code.match(tagged);
+    return m ? m[1] : '';
+  }
+
+  function loadLinkedFiles(code) {
+    const audio = findLink(code, 'AUDIO_URL', 'mp3|wav|ogg|m4a|aac');
+    const srt = findLink(code, 'SRT_URL', 'srt|vtt');
+    const key = audio + '|' + srt;
+    if (key === linkedKey) return linkedJob;
+    linkedKey = key;
+    if (attachedAudio && attachedAudio.fromLink) attachedAudio = null;
+    if (attachedSrt && attachedSrt.fromLink) attachedSrt = null;
+    linkedJob = (async () => {
+      const failed = [];
+      const get = async (url) => {
+        const res = await fetch(url);
+        if (!res.ok) throw new Error(res.status);
+        return res;
+      };
+      if (audio && !attachedAudio) {
+        try {
+          const buf = await (await get(audio)).arrayBuffer();
+          const blobUrl = URL.createObjectURL(new Blob([buf]));
+          const probe = new Audio(blobUrl);
+          await new Promise(done => {
+            probe.onloadedmetadata = done;
+            probe.onerror = done;
+          });
+          if (key !== linkedKey) return;
+          attachedAudio = {
+            name: 'linked-audio', blobUrl, arrayBuffer: buf,
+            duration: probe.duration || 0, fromLink: true
+          };
+        } catch (e) { failed.push('audio'); }
+      }
+      if (srt && !attachedSrt) {
+        try {
+          const rawText = await (await get(srt)).text();
+          if (key !== linkedKey) return;
+          attachedSrt = {
+            name: 'linked-srt', rawText,
+            cues: parseSrtContent(rawText), fromLink: true
+          };
+          document.getElementById('srtSyncControls')
+            .classList.remove('hidden');
+        } catch (e) { failed.push('SRT'); }
+      }
+      updateAutoDurationBadge();
+      if (failed.length) {
+        linkedKey = '';
+        statusText.textContent =
+          `⚠️ Linked ${failed.join(' & ')} could not load. Check the link.`;
+      }
+    })();
+    return linkedJob;
+  }
+
+  function saveCode() {
+    localStorage.setItem('decoder_saved_code', editor.value);
+    localStorage.setItem('decoder_saved_css', cssEditor.value);
+    localStorage.setItem('decoder_saved_js', jsEditor.value);
   }
 
   let autoRunDebounce = null;
-  editor.addEventListener('input', () => {
-    const raw = editor.value;
-    localStorage.setItem('decoder_saved_code', raw);
-    updateAutoDurationBadge();
-
-    if (document.getElementById('autoDetectCheck').checked) {
-      const detected = detectCodeType(raw);
-      if (detected !== currentMode) {
-        switchMode(detected);
-        statusText.textContent = `✨ Auto-detected ${detected.toUpperCase()} code.`;
-        return;
-      }
+  function onCodeInput() {
+    if (currentMode === 'html' && splitAiAnswer()) {
+      statusText.textContent = '✨ Split into HTML, CSS and JavaScript.';
     }
-
+    saveCode();
+    updateAutoDurationBadge();
     clearTimeout(autoRunDebounce);
     autoRunDebounce = setTimeout(() => {
       if (currentMode === 'html') runHtmlPreview();
-      else if (currentMode === 'python') runPythonInApp(false);
-      else if (currentMode === 'bash') processBashScript();
-      else if (currentMode === 'ffmpeg') processFfmpegCode();
-    }, 450);
-  });
+      else processFfmpegCode();
+    }, 700);
+  }
+  [editor, cssEditor, jsEditor].forEach(el =>
+    el.addEventListener('input', onCodeInput));
 
-  function runHtmlPreview(callback) {
-    let code = stripMarkdownFences(editor.value);
-    if (!code) { statusText.textContent = '⚠️ Code editor is empty.'; return; }
+  async function runHtmlPreview(callback) {
+    let code = getCombinedCode();
+    if (!code) {
+      statusText.textContent = '⚠️ Code editor is empty.';
+      return;
+    }
+    await loadLinkedFiles(code);
     code = buildHtmlWithStabilizerAndAssets(code);
     updateAutoDurationBadge();
 
     frame.onload = () => {
-      statusText.textContent = '✅ Live preview active (PNG Transparency & Audio Sync ON).';
+      statusText.textContent = '✅ Live preview active.';
       if (callback) callback();
     };
     frame.srcdoc = code;
   }
 
-  // ================= BASH / SHELL PROCESSOR & EMBEDDED CODE EXTRACTOR =================
-  function processBashScript() {
-    const raw = stripMarkdownFences(editor.value);
-    if (!raw) {
-      bashOutput.value = '# Paste your Bash / Shell script on the left...';
-      return;
-    }
-    const normalized = raw.replace(/\r\n/g, '\n');
-    bashOutput.value = normalized.startsWith('#!') ? normalized : `#!/usr/bin/env bash\n${normalized}`;
-
-    const hasPythonInside = /from\s+manim|import\s+manim|ThreeDScene|def\s+construct\s*\(/i.test(normalized);
-    const hasHtmlInside = /<html|<!doctype|<canvas/i.test(normalized);
-    const banner = document.getElementById('bashInfoBanner');
-    if (hasPythonInside || hasHtmlInside) {
-      banner.innerHTML = `✨ <b>Embedded ${hasPythonInside ? '3D Manim/Python' : 'HTML'} code detected inside Bash!</b> Click <b>⚡ Extract & Run Inner Code</b> to render it directly in Decoder.`;
-    } else {
-      banner.innerHTML = `✅ Bash script formatted and ready to copy or download as <b>.sh</b> / <b>.bat</b>.`;
-    }
-  }
-
-  function extractAndRunFromBash() {
-    const raw = stripMarkdownFences(editor.value);
-    const heredocM = raw.match(/cat\s+<<\s*['"]?([A-Za-z0-9_]+)['"]?[^\n]*\n([\s\S]*?)\n\1(?:\s|$)/);
-    let extracted = heredocM ? heredocM[2].trim() : raw;
-
-    if (/(<html|<!doctype|<canvas)/i.test(extracted)) {
-      editor.value = extracted;
-      switchMode('html');
-      statusText.textContent = '⚡ Extracted HTML code from Bash and started Live Preview!';
-    } else if (/(from\s+manim|import\s+manim|ThreeDScene|def\s+construct\s*\()/i.test(extracted)) {
-      editor.value = extracted;
-      switchMode('python');
-      statusText.textContent = '⚡ Extracted 3D Manim/Python code from Bash and started Full Python Engine!';
-    } else {
-      statusText.textContent = 'ℹ️ No embedded Python/HTML block found—use Download .sh to run in terminal.';
-    }
-  }
-
-  function copyBashCode() {
-    navigator.clipboard.writeText(bashOutput.value);
-    statusText.textContent = '📋 Bash script copied!';
-  }
-
-  function downloadBashShFile() {
-    const blob = new Blob([bashOutput.value + '\n'], { type: 'text/plain' });
-    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'decoder_script.sh'; a.click();
-  }
-
-  function downloadBashBatFile() {
-    const blob = new Blob([`@echo off\n${bashOutput.value}\npause\n`], { type: 'text/plain' });
-    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'decoder_script.bat'; a.click();
-  }
-
   // ================= ULTRA-FAST HARDWARE MP4 EXPORT (HTML) =================
   async function fastExportHtmlMp4() {
-    const code = stripMarkdownFences(editor.value);
+    const code = getCombinedCode();
     if (!code) { statusText.textContent = '⚠️ Code editor is empty.'; return; }
+    await loadLinkedFiles(code);
 
     const duration = detectProjectDuration(code);
     const fps = parseInt(document.getElementById('fpsSelect').value, 10) || 30;
@@ -2405,366 +1958,6 @@ manim -pqh scene.py BashEmbedded3D`,
     });
   }
 
-  // ================= FULL IN-APP PYTHON + 3D MANIM ENGINE (PYODIDE RUNTIME) =================
-  let pyodideInstance = null;
-  let pyAnimRaf = null;
-  let pyAudioPlayer = null;
-
-  async function ensurePyodideReady() {
-    if (pyodideInstance) return pyodideInstance;
-    const badge = document.getElementById('pyStatusBadge');
-    const banner = document.getElementById('pyLogBanner');
-    badge.textContent = '⏳ Loading Python...';
-    banner.textContent = '⏳ Starting Full Python + Manim Engine (first run takes ~4s)...';
-
-    if (!window.loadPyodide) {
-      await new Promise((resolve, reject) => {
-        const s = document.createElement('script');
-        s.src = 'https://cdn.jsdelivr.net/pyodide/v0.25.1/full/pyodide.js';
-        s.onload = resolve;
-        s.onerror = reject;
-        document.head.appendChild(s);
-      });
-    }
-
-    pyodideInstance = await loadPyodide();
-    await pyodideInstance.loadPackage(['numpy']);
-    badge.textContent = '🟢 Python Ready';
-    return pyodideInstance;
-  }
-
-  function drawPySceneAtTime(ctx, width, height, sceneGraph, t) {
-    ctx.clearRect(0, 0, width, height);
-    ctx.fillStyle = '#090F1D';
-    ctx.fillRect(0, 0, width, height);
-
-    const fw = sceneGraph.frameW || 8.0;
-    const fh = sceneGraph.frameH || 8.0;
-    const sx = width / fw;
-    const sy = height / fh;
-    const spin = (sceneGraph.camTheta || 0.78) + t * (sceneGraph.ambientRate || 0.6);
-    const tilt = Math.sin(sceneGraph.camPhi || 0.65);
-
-    const span = sceneGraph.timeline.find(s => t >= s.t0 && t < s.t1)
-      || sceneGraph.timeline[sceneGraph.timeline.length - 1];
-    if (!span) return;
-
-    const dur = Math.max(0.01, span.t1 - span.t0);
-    const rawP = Math.max(0, Math.min(1, (t - span.t0) / dur));
-    const ease = 1 - Math.pow(1 - rawP, 3);
-
-    for (const item of span.items) {
-      const anim = span.anims[String(item.uid)];
-      let alpha = item.op;
-      let dx = 0, dy = 0, sc = 1.0;
-
-      if (anim) {
-        if (anim.kind === 'fadein' || anim.kind === 'create' || anim.kind === 'write') {
-          alpha *= ease;
-          dx = (anim.shift[0] || 0) * (1 - ease);
-          dy = (anim.shift[1] || 0) * (1 - ease);
-          if (anim.scale && anim.scale !== 1.0) sc = anim.scale + (1 - anim.scale) * ease;
-        } else if (anim.kind === 'fadeout') {
-          alpha *= (1 - ease);
-        } else if (anim.kind === 'indicate') {
-          sc = 1 + Math.sin(rawP * Math.PI) * 0.05;
-        }
-      }
-
-      if (alpha <= 0.01) continue;
-
-      const px = width / 2 + (item.cx + dx) * sx;
-      const py = height / 2 - (item.cy + dy) * sy;
-      const pw = item.w * sx * sc;
-      const ph = item.h * sy * sc;
-
-      ctx.save();
-      ctx.globalAlpha = Math.max(0, Math.min(1, alpha));
-
-      if (item.kind === 'ThreeDAxes') {
-        const axLen = Math.min(width, height) * 0.36;
-        const cols = ['#ef4444', '#10b981', '#38bdf8'];
-        [[Math.cos(spin), Math.sin(spin) * tilt], [-Math.sin(spin), Math.cos(spin) * tilt], [0, -1]].forEach(([ux, uy], i) => {
-          ctx.strokeStyle = cols[i];
-          ctx.lineWidth = 2;
-          ctx.beginPath();
-          ctx.moveTo(px - ux * axLen, py - uy * axLen);
-          ctx.lineTo(px + ux * axLen, py + uy * axLen);
-          ctx.stroke();
-        });
-      } else if (item.kind === 'Sphere') {
-        const R = item.radius * sy * sc;
-        ctx.strokeStyle = item.stroke || '#38BDF8';
-        ctx.lineWidth = 1.8;
-        for (let lon = 0; lon < 6; lon++) {
-          const a = spin + (lon * Math.PI) / 6;
-          ctx.beginPath();
-          ctx.ellipse(px, py, Math.max(2, Math.abs(Math.cos(a)) * R), R, 0, 0, Math.PI * 2);
-          ctx.stroke();
-        }
-      } else if (item.kind === 'Cube') {
-        const S = (item.side * 0.5) * sy * sc;
-        const pts = [[-1,-1,-1],[1,-1,-1],[1,1,-1],[-1,1,-1],[-1,-1,1],[1,-1,1],[1,1,1],[-1,1,1]].map(([x, y, z]) => {
-          const rx = x * Math.cos(spin) - z * Math.sin(spin);
-          const rz = x * Math.sin(spin) + z * Math.cos(spin);
-          const ry = y * Math.cos(tilt) - rz * Math.sin(tilt);
-          return [px + rx * S, py + ry * S];
-        });
-        ctx.strokeStyle = item.stroke || '#FACC15';
-        ctx.lineWidth = 2;
-        for (const [a, b] of [[0,1],[1,2],[2,3],[3,0],[4,5],[5,6],[6,7],[7,4],[0,4],[1,5],[2,6],[3,7]]) {
-          ctx.beginPath(); ctx.moveTo(pts[a][0], pts[a][1]); ctx.lineTo(pts[b][0], pts[b][1]); ctx.stroke();
-        }
-      } else if (item.kind === 'Cylinder' || item.kind === 'Cone') {
-        const R = item.radius * sx * sc;
-        const H = item.objH * 0.5 * sy * sc;
-        ctx.strokeStyle = item.stroke || '#4ADE80';
-        ctx.lineWidth = 2;
-        ctx.beginPath(); ctx.ellipse(px, py + H, R, Math.max(4, R * 0.35), 0, 0, Math.PI * 2); ctx.stroke();
-        if (item.kind === 'Cone') {
-          ctx.beginPath(); ctx.moveTo(px, py - H); ctx.lineTo(px - R, py + H); ctx.stroke();
-          ctx.beginPath(); ctx.moveTo(px, py - H); ctx.lineTo(px + R, py + H); ctx.stroke();
-        } else {
-          ctx.beginPath(); ctx.ellipse(px, py - H, R, Math.max(4, R * 0.35), 0, 0, Math.PI * 2); ctx.stroke();
-          ctx.beginPath(); ctx.moveTo(px - R, py - H); ctx.lineTo(px - R, py + H); ctx.stroke();
-          ctx.beginPath(); ctx.moveTo(px + R, py - H); ctx.lineTo(px + R, py + H); ctx.stroke();
-        }
-      } else if (item.kind === 'Torus') {
-        const R = item.radius * sy * sc;
-        const rTube = R * 0.3;
-        ctx.strokeStyle = item.stroke || '#38BDF8';
-        ctx.lineWidth = 2;
-        for (let i = 0; i < 20; i++) {
-          const th = spin + (i * Math.PI * 2) / 20;
-          ctx.beginPath();
-          ctx.ellipse(px + Math.cos(th) * R, py + Math.sin(th) * R * tilt, rTube * Math.abs(Math.sin(th)) + 3, rTube, 0, 0, Math.PI * 2);
-          ctx.stroke();
-        }
-      } else if (item.kind === 'ImageMobject' && item.img) {
-        const asset = attachedFilesMap[item.img.toLowerCase()];
-        if (asset && asset.imgEl && asset.imgEl.complete) {
-          ctx.drawImage(asset.imgEl, px - pw / 2, py - ph / 2, pw, ph);
-        }
-      } else if (item.kind === 'Circle') {
-        const R = item.radius * sy * sc;
-        ctx.beginPath();
-        ctx.arc(px, py, R, 0, Math.PI * 2);
-        if (item.fillOp > 0) {
-          ctx.save(); ctx.globalAlpha *= item.fillOp; ctx.fillStyle = item.fill; ctx.fill(); ctx.restore();
-        }
-        if (item.strokeOp > 0 && item.strokeW > 0) {
-          ctx.strokeStyle = item.stroke; ctx.lineWidth = item.strokeW * (sy / 135); ctx.stroke();
-        }
-      } else if (item.kind === 'Rectangle' || item.kind === 'RoundedRectangle') {
-        const rad = (item.rCorner || 0) * sy * sc;
-        ctx.beginPath();
-        if (rad > 0 && ctx.roundRect) ctx.roundRect(px - pw / 2, py - ph / 2, pw, ph, rad);
-        else ctx.rect(px - pw / 2, py - ph / 2, pw, ph);
-        if (item.fillOp > 0) {
-          ctx.save(); ctx.globalAlpha *= item.fillOp; ctx.fillStyle = item.fill; ctx.fill(); ctx.restore();
-        }
-        if (item.strokeOp > 0 && item.strokeW > 0) {
-          ctx.strokeStyle = item.stroke; ctx.lineWidth = item.strokeW * (sy / 135); ctx.stroke();
-        }
-      } else if (item.text) {
-        const fPx = Math.max(10, Math.round((item.fontSize / 36) * (sy * 0.36) * sc));
-        const fontFamily = item.font && item.font.includes('Times') ? '"Times New Roman", Georgia, serif' : '"Noto Sans Bengali", "Segoe UI", sans-serif';
-        ctx.font = `bold ${fPx}px ${fontFamily}`;
-        ctx.textAlign = 'center';
-        ctx.textBaseline = 'middle';
-        ctx.fillStyle = item.fill || '#FFFFFF';
-        ctx.fillText(item.text, px, py);
-      }
-
-      ctx.restore();
-    }
-  }
-
-  async function runPythonInApp(exportMp4 = false) {
-    let userCode = stripMarkdownFences(editor.value);
-    if (!userCode) { statusText.textContent = '⚠️ Paste Python/Manim code first.'; return; }
-
-    // If user pasted Bash wrapping Python, automatically extract Python!
-    const heredocM = userCode.match(/cat\s+<<\s*['"]?([A-Za-z0-9_]+)['"]?[^\n]*\n([\s\S]*?)\n\1(?:\s|$)/);
-    if (heredocM) userCode = heredocM[2].trim();
-
-    if (pyAnimRaf) cancelAnimationFrame(pyAnimRaf);
-    if (pyAudioPlayer) { pyAudioPlayer.pause(); pyAudioPlayer = null; }
-
-    try {
-      const py = await ensurePyodideReady();
-      document.getElementById('pyLogBanner').textContent = '⚙️ Running Python script & building scene timeline...';
-
-      // Mount all uploaded files into Pyodide virtual folder "." so os.listdir(".") & find_asset() work!
-      for (const item of Object.values(attachedFilesMap)) {
-        if (item.bytes) {
-          try { py.FS.writeFile(item.origName, item.bytes); } catch (e) {}
-        }
-      }
-
-      const bridgeCode = document.getElementById('pyManimBridgeCode').textContent;
-      py.runPython(bridgeCode);
-
-      const runnerTail = `
-_SCENE_JSON = "{}"
-for _v in list(globals().values()):
-    if isinstance(_v, type) and issubclass(_v, Scene) and _v is not Scene and _v is not ThreeDScene:
-        _inst = _v()
-        _inst.construct()
-        _SCENE_JSON = json.dumps({
-            "pixelW": int(config.pixel_width),
-            "pixelH": int(config.pixel_height),
-            "frameW": float(config.frame_width),
-            "frameH": float(config.frame_height),
-            "fps": int(config.fps),
-            "totalDur": float(_inst._t),
-            "camPhi": float(_inst._cam_phi),
-            "camTheta": float(_inst._cam_theta),
-            "ambientRate": float(_inst._ambient_rate),
-            "timeline": _inst._timeline
-        })
-        break
-_SCENE_JSON
-`;
-      const rawJson = py.runPython(userCode + '\n' + runnerTail);
-      const sceneGraph = JSON.parse(rawJson);
-
-      if (!sceneGraph.timeline || !sceneGraph.timeline.length) {
-        document.getElementById('pyLogBanner').textContent = '⚠️ Python executed, but no Scene animations were found.';
-        return;
-      }
-
-      const ratioVal = document.getElementById('pyRatioSelect').value;
-      const qualityVal = document.getElementById('pyQualitySelect').value;
-      const { width, height } = computeTargetDimensions(
-        ratioVal,
-        qualityVal,
-        sceneGraph.pixelW || 1080,
-        sceneGraph.pixelH || 1080
-      );
-
-      const canvas = document.getElementById('pyPreviewCanvas');
-      canvas.width = width;
-      canvas.height = height;
-      const ctx = canvas.getContext('2d');
-
-      const totalDur = Math.max(1.0, attachedAudio && attachedAudio.duration > 0 ? Math.max(sceneGraph.totalDur, attachedAudio.duration) : sceneGraph.totalDur);
-      document.getElementById('pyLogBanner').textContent = `✅ Python 3D Scene Rendered (${width}×${height}, ${totalDur.toFixed(1)}s, ${sceneGraph.timeline.length} cues)!`;
-
-      if (exportMp4) {
-        const btn = document.getElementById('exportPyMp4Btn');
-        btn.disabled = true;
-        btn.textContent = '⚡ Rendering Fast...';
-        try {
-          const fps = 30;
-          const totalFrames = Math.max(1, Math.ceil(totalDur * fps));
-          const muxerTarget = new Mp4Muxer.ArrayBufferTarget();
-
-          let audioBuffer = null;
-          if (attachedAudio && attachedAudio.arrayBuffer && typeof AudioEncoder !== 'undefined') {
-            try {
-              const actx = new (window.AudioContext || window.webkitAudioContext)();
-              audioBuffer = await actx.decodeAudioData(attachedAudio.arrayBuffer.slice(0));
-              await actx.close();
-            } catch (e) { audioBuffer = null; }
-          }
-
-          const muxer = new Mp4Muxer.Muxer({
-            target: muxerTarget,
-            video: { codec: 'avc', width, height },
-            audio: audioBuffer ? { codec: 'aac', numberOfChannels: Math.min(2, audioBuffer.numberOfChannels), sampleRate: audioBuffer.sampleRate } : undefined,
-            fastStart: 'in-memory'
-          });
-
-          const encoder = new VideoEncoder({
-            output: (chunk, meta) => muxer.addVideoChunk(chunk, meta),
-            error: (e) => console.error(e)
-          });
-          encoder.configure({ codec: 'avc1.420028', width, height, bitrate: 12_000_000, framerate: fps });
-
-          if (audioBuffer) {
-            const audioEncoder = new AudioEncoder({
-              output: (chunk, meta) => muxer.addAudioChunk(chunk, meta),
-              error: (err) => console.error(err)
-            });
-            const chCount = Math.min(2, audioBuffer.numberOfChannels);
-            audioEncoder.configure({ codec: 'mp4a.40.2', numberOfChannels: chCount, sampleRate: audioBuffer.sampleRate, bitrate: 192_000 });
-            const maxSamples = Math.min(audioBuffer.length, Math.ceil(totalDur * audioBuffer.sampleRate));
-            const chunkSamples = audioBuffer.sampleRate;
-            for (let offset = 0; offset < maxSamples; offset += chunkSamples) {
-              const len = Math.min(chunkSamples, maxSamples - offset);
-              const planar = new Float32Array(len * chCount);
-              for (let ch = 0; ch < chCount; ch++) {
-                planar.set(audioBuffer.getChannelData(ch).subarray(offset, offset + len), ch * len);
-              }
-              const audioData = new AudioData({
-                format: 'f32-planar',
-                sampleRate: audioBuffer.sampleRate,
-                numberOfFrames: len,
-                numberOfChannels: chCount,
-                timestamp: Math.round((offset / audioBuffer.sampleRate) * 1_000_000),
-                data: planar
-              });
-              audioEncoder.encode(audioData);
-              audioData.close();
-            }
-            await audioEncoder.flush();
-          }
-
-          const tStart = performance.now();
-          for (let f = 0; f < totalFrames; f++) {
-            const tSec = f / fps;
-            drawPySceneAtTime(ctx, width, height, sceneGraph, tSec);
-            const vf = new VideoFrame(canvas, {
-              timestamp: Math.round(tSec * 1_000_000),
-              duration: Math.round(1_000_000 / fps)
-            });
-            encoder.encode(vf, { keyFrame: f % 60 === 0 });
-            vf.close();
-            if (f % 20 === 0) {
-              document.getElementById('pyStatusBadge').textContent = `⚡ ${Math.round((f / totalFrames) * 100)}%`;
-              await new Promise(r => setTimeout(r, 0));
-            }
-          }
-
-          await encoder.flush();
-          muxer.finalize();
-          const elapsed = ((performance.now() - tStart) / 1000).toFixed(1);
-          const blob = new Blob([muxerTarget.buffer], { type: 'video/mp4' });
-          const a = document.createElement('a');
-          a.href = URL.createObjectURL(blob);
-          a.download = `decoder_python_${width}x${height}_${Date.now()}.mp4`;
-          a.click();
-          document.getElementById('pyStatusBadge').textContent = `Done in ${elapsed}s`;
-          statusText.textContent = `🎉 Python/Manim MP4 downloaded in ${elapsed} seconds!`;
-        } catch (e) {
-          statusText.textContent = '❌ Export error: ' + e.message;
-        } finally {
-          btn.disabled = false;
-          btn.textContent = '⚡ Fast Download MP4';
-        }
-      }
-
-      if (attachedAudio) {
-        pyAudioPlayer = new Audio(attachedAudio.blobUrl);
-        pyAudioPlayer.play().catch(() => {});
-      }
-
-      const startTs = performance.now();
-      function pyLoop(now) {
-        const t = (pyAudioPlayer && !pyAudioPlayer.paused && !isNaN(pyAudioPlayer.currentTime))
-          ? pyAudioPlayer.currentTime
-          : ((now - startTs) / 1000) % totalDur;
-        drawPySceneAtTime(ctx, width, height, sceneGraph, t);
-        pyAnimRaf = requestAnimationFrame(pyLoop);
-      }
-      pyAnimRaf = requestAnimationFrame(pyLoop);
-
-    } catch (err) {
-      document.getElementById('pyLogBanner').textContent = '❌ Python Error: ' + err.message;
-    }
-  }
-
   // ================= FFMPEG CODE FORMATTER =================
   function processFfmpegCode() {
     const raw = stripMarkdownFences(editor.value);
@@ -2801,102 +1994,65 @@ _SCENE_JSON
   // ================= HELPERS =================
   function loadSample(type) {
     editor.value = samples[type];
-    localStorage.setItem('decoder_saved_code', samples[type]);
+    cssEditor.value = '';
+    jsEditor.value = '';
+    showCode('html');
+    saveCode();
     updateAutoDurationBadge();
-    switchMode(type === 'manim' ? 'python' : type);
+    switchMode(type);
   }
 
   function clearEditor() {
     editor.value = '';
+    cssEditor.value = '';
+    jsEditor.value = '';
     frame.srcdoc = '';
-    localStorage.removeItem('decoder_saved_code');
+    saveCode();
+    loadLinkedFiles('');
+    showCode('html');
     updateAutoDurationBadge();
     statusText.textContent = 'Editor cleared.';
   }
 
   function copySmartPrompt() {
-    const manimRules = [
-      'This runs in a small custom Manim-like engine,',
-      'NOT real Manim. Follow these rules strictly.',
-      '- Start with: from manim import *',
-      '- Exactly one class, based on ThreeDScene,',
-      '  with all code inside construct(self).',
-      '- Objects allowed: Text, Rectangle,',
-      '  RoundedRectangle, Circle, Sphere, Cube,',
-      '  Cylinder, Cone, Torus, ThreeDAxes, VGroup.',
-      '- Sizes: Sphere(radius), Circle(radius),',
-      '  Cube(side_length), Cylinder(radius, height),',
-      '  Cone(base_radius, height),',
-      '  Torus(major_radius, minor_radius),',
-      '  Rectangle(width, height).',
-      '- Methods allowed: shift, move_to, to_edge,',
-      '  to_corner, scale, set_color, set_fill,',
-      '  set_stroke, set_opacity,',
-      '  VGroup.arrange(RIGHT or DOWN).',
-      '- Animations allowed: FadeIn, FadeOut,',
-      '  Create, Write, Transform, Indicate.',
-      '- Scene calls allowed: play(..., run_time=n),',
-      '  wait, add, remove,',
-      '  set_camera_orientation (call it once),',
-      '  begin_ambient_camera_rotation.',
-      '- Colors allowed: BLUE, PURPLE, TEAL, GREEN,',
-      '  YELLOW, GOLD, RED, PINK, ORANGE, WHITE, GRAY.',
-      '- Never use: .animate, next_to, rotate,',
-      '  updaters, LaTeX, Line, Arrow, Dot, Surface,',
-      '  or any other Manim feature.',
-      '- After self.play(FadeOut(a)),',
-      '  always call self.remove(a).',
-      '- After self.play(Transform(a, b)),',
-      '  a is gone. Use b from then on.',
-      '- Frame is 8 x 8 units: keep x and y',
-      '  between -3.5 and 3.5.',
-      '- Keep each Text under 20 characters,',
-      '  font_size 28 to 40, and avoid overlaps.'
-    ];
-
     const prompts = {
       html: [
         'Create a high-quality 3D motion graphics',
-        'animation as ONE self-contained HTML file.',
+        'animation with HTML, CSS and JavaScript.',
         'Rules:',
+        '- Best: ONE complete HTML file with CSS and',
+        '  JavaScript inside it. If you split, give',
+        '  exactly three code blocks: html, css,',
+        '  javascript, and link them in the HTML as',
+        '  style.css and script.js.',
+        '- Never ask me to upload or place any file.',
+        '  Link every file directly inside the code',
+        '  with its full https URL.',
+        '- Use only the file links I give below, or',
+        '  public CDN links you are sure about.',
+        '  Never invent a link. If there is no link,',
+        '  draw it with code.',
+        '- Images: img.crossOrigin = "anonymous";',
+        '  set it before img.src, then drawImage.',
+        '- Audio: const AUDIO_URL = "https://...";',
+        '- Subtitles: const SRT_URL = "https://...";',
+        '  The app adds audio and subtitles to the',
+        '  video itself, so do not play or draw them.',
         '- Use one full-viewport <canvas> with the 2D',
-        '  context. No libraries, no external files.',
-        '- Do the 3D yourself: perspective projection,',
-        '  depth sorting, shading, smooth camera motion.',
-        '- Inside a script tag define:',
+        '  context. Do the 3D yourself: perspective,',
+        '  depth sorting, shading, smooth camera.',
+        '- No type="module". Define globally:',
         '  const TOTAL_DURATION = 10.0;',
-        '- Define a global function renderFrame(t),',
-        '  t in seconds. The same t must always draw',
-        '  the same picture (no Math.random inside it,',
-        '  no state carried between frames).',
-        '- Preview it with a requestAnimationFrame loop.',
+        '  function renderFrame(t) { }',
+        '  t is in seconds. The same t must always',
+        '  draw the same picture.',
+        '- Preview with a requestAnimationFrame loop.',
         '- Draw ALL text and graphics on the canvas.',
-        '  HTML elements are not recorded in the video.',
+        '  HTML elements are not recorded.',
         '- Size everything from canvas.width and',
-        '  canvas.height, for both portrait and',
-        '  landscape. Handle window resize.',
-        'Give the complete file.',
-        'Topic: [Write your topic here]'
-      ].join('\n'),
-      python: [
-        'Write a Python 3D animation script.',
-        ...manimRules,
-        'Give the complete script.',
-        'Topic: [Write your topic here]'
-      ].join('\n'),
-      bash: [
-        'Write a Bash script that wraps a Python',
-        '3D animation script. Format:',
-        '#!/usr/bin/env bash',
-        "cat << 'EOF' > scene.py",
-        '(Python code here)',
-        'EOF',
-        'manim -pqh scene.py ClassName',
-        '',
-        'Rules for the Python code:',
-        ...manimRules,
-        'Give the complete script.',
-        'Topic: [Write your topic here]'
+        '  canvas.height. Handle window resize.',
+        'Topic: [Write your topic here]',
+        'File links: [Paste links here, or "none"]'
       ].join('\n'),
       ffmpeg: `Give me a single clean FFmpeg terminal command to combine frames/videos and audio into a 1080p/4K H.264 MP4 video. Task: [Write task here]`
     };
@@ -2910,11 +2066,14 @@ _SCENE_JSON
     const savedSession = JSON.parse(localStorage.getItem('decoder_auth_session') || 'null');
     applySessionState(savedSession);
 
-    const saved = localStorage.getItem('decoder_saved_code');
-    if (saved && saved.trim()) {
+    const saved = localStorage.getItem('decoder_saved_code') || '';
+    cssEditor.value = localStorage.getItem('decoder_saved_css') || '';
+    jsEditor.value = localStorage.getItem('decoder_saved_js') || '';
+    const isOldPython = /from\s+manim|^\s*#!.*sh/m.test(saved);
+    if (!isOldPython && (saved || cssEditor.value || jsEditor.value)) {
       editor.value = saved;
       updateAutoDurationBadge();
-      switchMode(detectCodeType(saved));
+      switchMode(/^\s*ffmpeg\s/.test(saved) ? 'ffmpeg' : 'html');
     } else {
       loadSample('html');
     }
