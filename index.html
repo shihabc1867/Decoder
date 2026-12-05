@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="app-version" content="5.5.0" />
+  <meta name="app-version" content="5.7.0" />
   <meta name="theme-color" content="#0f172a" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -660,11 +660,6 @@
     <span class="brand-title">Decoder</span>
   </div>
 
-  <div class="mode-tabs">
-    <button class="tab-btn active" data-mode="html" onclick="switchMode('html')">🌐 HTML / CSS / JS</button>
-    <button class="tab-btn" data-mode="ffmpeg" onclick="switchMode('ffmpeg')">🎞️ FFmpeg Code</button>
-  </div>
-
   <div class="header-actions">
     <span id="sessionUserBadge" class="badge">👤 User</span>
     <button id="manualUpdateBtn" disabled onclick="applyAppUpdate()" title="No new update available">🔄 আপডেট নেই</button>
@@ -711,19 +706,6 @@
     <button id="recordBtn" class="btn-success" onclick="fastExportHtmlMp4()">⚡ Fast Download MP4</button>
   </div>
 
-  <!-- 4. FFmpeg Code Controls -->
-  <div class="tool-group hidden" id="toolbar-ffmpeg">
-    <label>Output Name: <input type="text" id="ffmpegOutName" value="decoder_video.mp4" oninput="processFfmpegCode()" /></label>
-    <select id="ffmpegOsFormat" onchange="processFfmpegCode()">
-      <option value="single">Single Line</option>
-      <option value="bash">Linux / Mac / Termux (\)</option>
-      <option value="ps">Windows PowerShell (`)</option>
-    </select>
-    <button class="btn-success" onclick="copyFfmpegCode()">📋 Copy Command</button>
-    <button class="btn-primary" onclick="downloadBatFile()">🪟 Download .bat</button>
-    <button class="btn-purple" onclick="downloadShFile()">🐧 Download .sh</button>
-  </div>
-
   <div class="tool-group">
     <button onclick="copySmartPrompt()" title="Copy 3D Animation Prompt for ChatGPT, Gemini, Claude, DeepSeek">✨ Copy 3D AI Prompt</button>
   </div>
@@ -736,7 +718,6 @@
       <span>📝 Code Editor</span>
       <div class="pane-actions">
         <button onclick="loadSample('html')">3D Sample</button>
-        <button onclick="loadSample('ffmpeg')">FFmpeg</button>
         <button onclick="clearEditor()">Clear</button>
       </div>
     </div>
@@ -744,9 +725,16 @@
     <div class="asset-strip">
       <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
         <button class="btn-purple" style="padding:4px 10px; font-size:0.74rem;" onclick="document.getElementById('uploadAllFilesInput').click()">
-          📂 Upload Files (Optional)
+          📄 Files / ZIP
         </button>
-        <input type="file" id="uploadAllFilesInput" accept="audio/*,image/*,.pdf,.srt,.vtt,.txt,.json" multiple class="hidden" onchange="handleUploadAllFiles(event)" />
+        <button class="btn-primary"
+          style="padding:4px 10px; font-size:0.74rem;"
+          onclick="document.getElementById('folderInput').click()">
+          📁 Upload Folder
+        </button>
+        <input type="file" id="folderInput" webkitdirectory multiple
+          class="hidden" onchange="handleUploadAllFiles(event)" />
+        <input type="file" id="uploadAllFilesInput" accept="audio/*,video/*,image/*,.zip,.pdf,.srt,.vtt,.txt,.json,.html,.css,.js,.ttf,.otf,.woff,.woff2" multiple class="hidden" onchange="handleUploadAllFiles(event)" />
       </div>
       <div class="asset-chips" id="attachedAssetsList">
         <span style="color:var(--muted);">No external files attached</span>
@@ -785,28 +773,17 @@
     </div>
   </section>
 
-  <!-- Right Pane 4: FFmpeg Command Formatter -->
-  <section class="pane panel-view" id="panel-ffmpeg">
-    <div class="pane-header">
-      <span>🎞️ Ready-to-Run FFmpeg Terminal Command</span>
-      <span class="badge">Terminal / CMD / Termux</span>
-    </div>
-    <div class="info-banner">
-      Paste any AI-generated FFmpeg command on the left. Decoder cleans line breaks, ensures H.264 MP4 compatibility, and builds a 1-click <b>.bat</b> or <b>.sh</b> script.
-    </div>
-    <textarea id="ffmpegOutput" readonly spellcheck="false"></textarea>
-  </section>
 </main>
 
 <div class="status-bar">
-  <span class="status-msg" id="statusText">Decoder v5.5.0 Ready — HTML, CSS, JS & Fast MP4.</span>
-  <span id="pwaStatusBadge">Decoder v5.5.0</span>
+  <span class="status-msg" id="statusText">Decoder v5.7.0 Ready — HTML, CSS, JS & Fast MP4.</span>
+  <span id="pwaStatusBadge">Decoder v5.7.0</span>
 </div>
 
 
 
 <script>
-  const CURRENT_APP_VERSION = "5.5.0";
+  const CURRENT_APP_VERSION = "5.7.0";
 
   if (window.pdfjsLib) {
     pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
@@ -1131,8 +1108,19 @@
   }
 
   async function handleUploadAllFiles(e) {
-    const files = Array.from(e.target.files);
-    if (!files.length) return;
+    let files = Array.from(e.target.files);
+    if (!files.length) {
+      statusText.textContent = '⚠️ No files found. Try a ZIP instead.';
+      return;
+    }
+    try {
+      files = await expandZips(files);
+      files = await loadProjectCode(files);
+    } catch (err) {
+      statusText.textContent = '⚠️ Could not open ZIP: ' + err.message;
+      e.target.value = '';
+      return;
+    }
     statusText.textContent = `⏳ Loading ${files.length} file(s) & adding to the preview...`;
 
     for (const file of files) {
@@ -1140,7 +1128,10 @@
       const buf = await file.arrayBuffer();
       const bytes = new Uint8Array(buf);
 
-      if (file.type.startsWith('audio/') || /\.(mp3|wav|ogg|m4a|aac)$/i.test(lower)) {
+      if (file.type.startsWith('video/') || /\.(mp4|webm|mov|m4v)$/i.test(lower)) {
+        const url = URL.createObjectURL(file);
+        attachedFilesMap[lower] = { origName: file.name, url, type: 'video' };
+      } else if (file.type.startsWith('audio/') || /\.(mp3|wav|ogg|m4a|aac)$/i.test(lower)) {
         const blobUrl = URL.createObjectURL(file);
         const tempAudio = new Audio(blobUrl);
         await new Promise(res => {
@@ -1177,14 +1168,105 @@
         const imgEl = new Image();
         await new Promise(res => { imgEl.onload = res; imgEl.onerror = res; imgEl.src = dataUrl; });
         attachedFilesMap[lower] = { origName: file.name, url: dataUrl, bytes, imgEl, type: 'image' };
+      } else if (/\.(json|txt)$/i.test(lower)) {
+        const text = await file.text();
+        const url = 'data:text/plain;charset=utf-8,' + encodeURIComponent(text);
+        attachedFilesMap[lower] = { origName: file.name, url, text, type: 'text' };
+      } else if (/\.(ttf|otf|woff2?)$/i.test(lower)) {
+        const url = URL.createObjectURL(file);
+        attachedFilesMap[lower] = { origName: file.name, url, type: 'font' };
       }
     }
 
     renderAttachedChips();
     updateAutoDurationBadge();
-    if (currentMode === 'html') runHtmlPreview();
+    runHtmlPreview();
     statusText.textContent = `✅ Connected ${Object.keys(attachedFilesMap).length} file(s) to the preview!`;
     e.target.value = '';
+  }
+
+  // ===== ZIP AND FOLDER SUPPORT =====
+  async function unzip(file) {
+    const buf = await file.arrayBuffer();
+    const view = new DataView(buf);
+    let end = buf.byteLength - 22;
+    while (end >= 0 && view.getUint32(end, true) !== 0x06054b50) end--;
+    if (end < 0) throw new Error('not a ZIP file');
+    const count = view.getUint16(end + 10, true);
+    let p = view.getUint32(end + 16, true);
+    const out = [];
+    for (let i = 0; i < count; i++) {
+      const method = view.getUint16(p + 10, true);
+      const size = view.getUint32(p + 20, true);
+      const nameLen = view.getUint16(p + 28, true);
+      const skip = view.getUint16(p + 30, true) +
+        view.getUint16(p + 32, true);
+      const local = view.getUint32(p + 42, true);
+      const path = new TextDecoder().decode(
+        new Uint8Array(buf, p + 46, nameLen));
+      p += 46 + nameLen + skip;
+      const name = path.split('/').pop();
+      if (!name || name.startsWith('.') || path.startsWith('__MACOSX')) {
+        continue;
+      }
+      const start = local + 30 + view.getUint16(local + 26, true) +
+        view.getUint16(local + 28, true);
+      let data = new Blob([new Uint8Array(buf, start, size)]);
+      if (method === 8) {
+        const stream = data.stream().pipeThrough(
+          new DecompressionStream('deflate-raw'));
+        data = await new Response(stream).blob();
+      } else if (method !== 0) {
+        throw new Error('unsupported ZIP type');
+      }
+      out.push(new File([data], name));
+    }
+    return out;
+  }
+
+  async function expandZips(files) {
+    const out = [];
+    for (const f of files) {
+      if (/\.zip$/i.test(f.name)) out.push(...await unzip(f));
+      else out.push(f);
+    }
+    return out;
+  }
+
+  // Put .html .css .js files into the three boxes
+  async function loadProjectCode(files) {
+    const pick = (rx) => files.filter(f => rx.test(f.name))
+      .sort((a, b) => a.name.localeCompare(b.name));
+    const pages = pick(/\.html?$/i);
+    const styles = pick(/\.css$/i);
+    const scripts = pick(/\.js$/i);
+    if (!pages.length && !styles.length && !scripts.length) return files;
+    const page = pages.find(f => /^index\.html?$/i.test(f.name)) || pages[0];
+    const html = page ? await page.text() : '';
+    // keep the order used inside the HTML
+    const order = (list) => list.sort((a, b) => {
+      const x = html.indexOf(a.name), y = html.indexOf(b.name);
+      return (x < 0 ? 1e9 : x) - (y < 0 ? 1e9 : y);
+    });
+    const join = async (list) =>
+      (await Promise.all(order(list).map(f => f.text()))).join('\n;\n');
+    if (page) {
+      editor.value = html;
+      cssEditor.value = '';
+      jsEditor.value = '';
+      attachedFilesMap = {};
+      attachedAudio = null;
+      attachedSrt = null;
+      linkedKey = '';
+      document.getElementById('srtSyncControls').classList.add('hidden');
+    }
+    if (styles.length) {
+      cssEditor.value = (await join(styles)).replace(/\n;\n/g, '\n');
+    }
+    if (scripts.length) jsEditor.value = await join(scripts);
+    saveCode();
+    showCode('html');
+    return files.filter(f => !/\.(html?|css|js)$/i.test(f.name));
   }
 
   function renderAttachedChips() {
@@ -1196,7 +1278,7 @@
     }
     container.innerHTML = keys.map(k => {
       const item = attachedFilesMap[k];
-      const icon = item.type === 'audio' ? '🎵' : (item.type === 'srt' ? '💬' : '🖼️');
+      const icon = { audio: '🎵', srt: '💬', video: '🎬', text: '📄', font: '🔤' }[item.type] || '🖼️';
       return `<span class="chip">${icon} ${item.origName.slice(0, 16)} <span style="cursor:pointer; color:#ef4444; font-weight:bold;" onclick="removeAttachedFile('${k}')">✕</span></span>`;
     }).join('');
   }
@@ -1210,7 +1292,7 @@
     delete attachedFilesMap[key];
     renderAttachedChips();
     updateAutoDurationBadge();
-    if (currentMode === 'html') runHtmlPreview();
+    runHtmlPreview();
   }
 
   function toggleSrtOverlay() {
@@ -1311,8 +1393,11 @@
       assetLookup[lowerKey] = item.url;
       if (item.text) textAssetLookup[lowerKey] = item.text;
       const escaped = lowerKey.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-      const rx = new RegExp(`(["'])(?:\\./|/)?${escaped}\\1`, 'gi');
-      html = html.replace(rx, `$1${item.url}$1`);
+      const dirs = '(?:\\.{0,2}/)*(?:[^"\'()/:<>\\n]+/)*';
+      const quoted = new RegExp(`(["'])${dirs}${escaped}\\1`, 'gi');
+      html = html.replace(quoted, (m, q) => q + item.url + q);
+      const bare = new RegExp(`url\\(\\s*${dirs}${escaped}\\s*\\)`, 'gi');
+      html = html.replace(bare, () => `url("${item.url}")`);
     }
 
     const injectedBridge = `
@@ -1439,13 +1524,11 @@
   const frame = document.getElementById('previewFrame');
   const cssEditor = document.getElementById('cssEditor');
   const jsEditor = document.getElementById('jsEditor');
-  const ffmpegOutput = document.getElementById('ffmpegOutput');
   const statusText = document.getElementById('statusText');
   const timerBadge = document.getElementById('timerBadge');
   const recordBtn = document.getElementById('recordBtn');
   const installAppBtn = document.getElementById('installAppBtn');
 
-  let currentMode = 'html';
   let deferredInstallPrompt = null;
 
   function detectProjectDuration(code) {
@@ -1588,25 +1671,7 @@
 </body>
 </html>`,
 
-    ffmpeg: `ffmpeg -framerate 30 -i frame_%05d.png -i video_audio.mp3 -c:v libx264 -pix_fmt yuv420p -crf 18 -shortest decoder_output.mp4`
   };
-
-  function switchMode(mode) {
-    currentMode = mode;
-    document.querySelectorAll('.tab-btn').forEach(btn =>
-      btn.classList.toggle('active', btn.dataset.mode === mode));
-    ['html', 'ffmpeg'].forEach(m => {
-      document.getElementById(`toolbar-${m}`)
-        .classList.toggle('hidden', m !== mode);
-      document.getElementById(`panel-${m}`)
-        .classList.toggle('active', m === mode);
-    });
-    if (mode === 'html') runHtmlPreview();
-    else {
-      showCode('html');
-      processFfmpegCode();
-    }
-  }
 
   function showCode(name) {
     const boxes = { html: editor, css: cssEditor, js: jsEditor };
@@ -1753,15 +1818,14 @@
 
   let autoRunDebounce = null;
   function onCodeInput() {
-    if (currentMode === 'html' && splitAiAnswer()) {
+    if (splitAiAnswer()) {
       statusText.textContent = '✨ Split into HTML, CSS and JavaScript.';
     }
     saveCode();
     updateAutoDurationBadge();
     clearTimeout(autoRunDebounce);
     autoRunDebounce = setTimeout(() => {
-      if (currentMode === 'html') runHtmlPreview();
-      else processFfmpegCode();
+      runHtmlPreview();
     }, 700);
   }
   [editor, cssEditor, jsEditor].forEach(el =>
@@ -1782,6 +1846,42 @@
       if (callback) callback();
     };
     frame.srcdoc = code;
+  }
+
+  // Move every <video> to time t before drawing
+  async function seekVideos(doc, t) {
+    for (const v of doc.querySelectorAll('video')) {
+      const waitFor = (name) => new Promise(done => {
+        const end = () => {
+          clearTimeout(timer);
+          v.removeEventListener(name, end);
+          done();
+        };
+        const timer = setTimeout(end, 3000);
+        v.addEventListener(name, end);
+      });
+      if (v.error) continue;
+      v.autoplay = false;
+      v.pause();
+      if (v.readyState < 2) await waitFor('loadeddata');
+      // some servers do not allow seeking: copy the file first
+      const reach = v.seekable.length ? v.seekable.end(0) : 0;
+      if (reach < v.duration - 0.5 && !v.currentSrc.startsWith('blob:')) {
+        try {
+          const blob = await (await fetch(v.currentSrc)).blob();
+          const loaded = waitFor('loadeddata');
+          v.src = URL.createObjectURL(blob);
+          await loaded;
+        } catch (e) {}
+      }
+      const len = v.duration;
+      if (!(len > 0) || !isFinite(len)) continue;
+      const at = v.loop ? t % len : Math.min(t, len - 0.05);
+      if (Math.abs(v.currentTime - at) < 0.001) continue;
+      const seeked = waitFor('seeked');
+      v.currentTime = at;
+      await seeked;
+    }
   }
 
   // ================= ULTRA-FAST HARDWARE MP4 EXPORT (HTML) =================
@@ -1890,6 +1990,7 @@
 
             for (let f = 0; f < totalFrames; f++) {
               const tSec = f / fps;
+              await seekVideos(doc, tSec);
               if (hasDeterministicRenderer) {
                 win.renderFrame(tSec);
               } else {
@@ -1958,39 +2059,6 @@
     });
   }
 
-  // ================= FFMPEG CODE FORMATTER =================
-  function processFfmpegCode() {
-    const raw = stripMarkdownFences(editor.value);
-    if (!raw) { ffmpegOutput.value = '# Paste your FFmpeg command on the left...'; return; }
-    let cmd = raw.replace(/\\\s*\n/g, ' ').replace(/`\s*\n/g, ' ').replace(/\r?\n/g, ' ').replace(/\s+/g, ' ').trim();
-    if (!cmd.startsWith('ffmpeg')) cmd = 'ffmpeg ' + cmd;
-    if (!/\s-y(\s|$)/.test(cmd)) cmd = cmd.replace(/^ffmpeg\s+/, 'ffmpeg -y ');
-    const outName = document.getElementById('ffmpegOutName').value.trim();
-    if (outName) cmd = cmd.replace(/([^\s"']+\.(mp4|mkv|webm|mov|avi))$/i, outName);
-    if (!/-pix_fmt\s+yuv420p/i.test(cmd) && /-c:v\s+libx264/i.test(cmd)) {
-      cmd = cmd.replace(/-c:v\s+libx264/i, '-c:v libx264 -pix_fmt yuv420p');
-    }
-    const fmt = document.getElementById('ffmpegOsFormat').value;
-    if (fmt === 'bash') cmd = cmd.replace(/\s+(-[a-zA-Z0-9:_]+)/g, ' \\\n  $1');
-    if (fmt === 'ps') cmd = cmd.replace(/\s+(-[a-zA-Z0-9:_]+)/g, ' `\n  $1');
-    ffmpegOutput.value = cmd;
-  }
-
-  function copyFfmpegCode() {
-    navigator.clipboard.writeText(ffmpegOutput.value);
-    statusText.textContent = '📋 FFmpeg command copied!';
-  }
-
-  function downloadBatFile() {
-    const blob = new Blob([`@echo off\n${ffmpegOutput.value}\npause\n`], { type: 'text/plain' });
-    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'decoder_render.bat'; a.click();
-  }
-
-  function downloadShFile() {
-    const blob = new Blob([`#!/usr/bin/env bash\n${ffmpegOutput.value}\n`], { type: 'text/plain' });
-    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'decoder_render.sh'; a.click();
-  }
-
   // ================= HELPERS =================
   function loadSample(type) {
     editor.value = samples[type];
@@ -1999,7 +2067,7 @@
     showCode('html');
     saveCode();
     updateAutoDurationBadge();
-    switchMode(type);
+    runHtmlPreview();
   }
 
   function clearEditor() {
@@ -2015,49 +2083,64 @@
   }
 
   function copySmartPrompt() {
-    const prompts = {
-      html: [
-        'Create a high-quality 3D motion graphics',
-        'animation with HTML, CSS and JavaScript.',
-        'Rules:',
-        '- Best: ONE complete HTML file with CSS and',
-        '  JavaScript inside it. If you split, give',
-        '  exactly three code blocks: html, css,',
-        '  javascript, and link them in the HTML as',
-        '  style.css and script.js.',
-        '- Never ask me to upload or place any file.',
-        '  Link every file directly inside the code',
-        '  with its full https URL.',
-        '- Use only the file links I give below, or',
-        '  public CDN links you are sure about.',
-        '  Never invent a link. If there is no link,',
-        '  draw it with code.',
-        '- Images: img.crossOrigin = "anonymous";',
-        '  set it before img.src, then drawImage.',
-        '- Audio: const AUDIO_URL = "https://...";',
-        '- Subtitles: const SRT_URL = "https://...";',
-        '  The app adds audio and subtitles to the',
-        '  video itself, so do not play or draw them.',
-        '- Use one full-viewport <canvas> with the 2D',
-        '  context. Do the 3D yourself: perspective,',
-        '  depth sorting, shading, smooth camera.',
-        '- No type="module". Define globally:',
-        '  const TOTAL_DURATION = 10.0;',
-        '  function renderFrame(t) { }',
-        '  t is in seconds. The same t must always',
-        '  draw the same picture.',
-        '- Preview with a requestAnimationFrame loop.',
-        '- Draw ALL text and graphics on the canvas.',
-        '  HTML elements are not recorded.',
-        '- Size everything from canvas.width and',
-        '  canvas.height. Handle window resize.',
-        'Topic: [Write your topic here]',
-        'File links: [Paste links here, or "none"]'
-      ].join('\n'),
-      ffmpeg: `Give me a single clean FFmpeg terminal command to combine frames/videos and audio into a 1080p/4K H.264 MP4 video. Task: [Write task here]`
-    };
-    navigator.clipboard.writeText(prompts[currentMode]);
-    statusText.textContent = `✨ ${currentMode.toUpperCase()} AI Prompt copied!`;
+    const prompt = [
+      'Create a high-quality 3D motion graphics',
+      'animation with HTML, CSS and JavaScript.',
+      '',
+      'OUTPUT',
+      '- Best: ONE complete HTML file with CSS and',
+      '  JavaScript inside it. If you split, give',
+      '  exactly three code blocks: html, css,',
+      '  javascript, linked as style.css, script.js.',
+      '',
+      'FILES (very important)',
+      '- I will NOT upload, add or edit any file or',
+      '  link. YOU must put every link in the code',
+      '  yourself: images, audio, video, fonts, SRT.',
+      '- Never write placeholders such as',
+      '  "your-link-here" or a local file name.',
+      '- Use only real, direct, public https file',
+      '  URLs that allow cross-origin (CORS) use,',
+      '  for example upload.wikimedia.org or',
+      '  cdn.jsdelivr.net. Never invent a URL.',
+      '- If you cannot confirm a real URL, draw or',
+      '  animate that item with code instead.',
+      '- The animation must still work if a file',
+      '  fails to load.',
+      '- Images: set img.crossOrigin = "anonymous"',
+      '  before img.src, then draw on the canvas.',
+      '- Video: add a hidden element in the HTML:',
+      '  <video crossorigin="anonymous" muted loop',
+      '  autoplay playsinline preload="auto"',
+      '  src="https://..." style="display:none">',
+      '  </video>',
+      '  Draw it with drawImage in renderFrame.',
+      '  Never call play, pause or set currentTime.',
+      '- Sound: const AUDIO_URL = "https://...";',
+      '- Subtitles: const SRT_URL = "https://...";',
+      '  The app adds sound and subtitles to the',
+      '  video itself: do not play or draw them.',
+      '  Leave these lines out if not needed.',
+      '',
+      'ANIMATION',
+      '- One full-viewport <canvas>, 2D context.',
+      '  Do the 3D yourself: perspective, depth',
+      '  sorting, shading, smooth camera motion.',
+      '- No type="module". Define globally:',
+      '  const TOTAL_DURATION = 10.0;',
+      '  function renderFrame(t) { }',
+      '  t is in seconds. The same t must always',
+      '  draw the same picture.',
+      '- Preview with a requestAnimationFrame loop.',
+      '- Draw ALL text and graphics on the canvas.',
+      '  HTML elements are not recorded.',
+      '- Size everything from canvas.width and',
+      '  canvas.height. Handle window resize.',
+      '',
+      'Topic: [Write your topic here]'
+    ].join('\n');
+    navigator.clipboard.writeText(prompt);
+    statusText.textContent = '✨ 3D AI Prompt copied!';
   }
 
   window.onload = () => {
@@ -2069,11 +2152,11 @@
     const saved = localStorage.getItem('decoder_saved_code') || '';
     cssEditor.value = localStorage.getItem('decoder_saved_css') || '';
     jsEditor.value = localStorage.getItem('decoder_saved_js') || '';
-    const isOldPython = /from\s+manim|^\s*#!.*sh/m.test(saved);
+    const isOldPython = /from\s+manim|^\s*#!.*sh|^\s*ffmpeg\s/m.test(saved);
     if (!isOldPython && (saved || cssEditor.value || jsEditor.value)) {
       editor.value = saved;
       updateAutoDurationBadge();
-      switchMode(/^\s*ffmpeg\s/.test(saved) ? 'ffmpeg' : 'html');
+      runHtmlPreview();
     } else {
       loadSample('html');
     }
