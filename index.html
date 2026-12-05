@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="app-version" content="5.7.0" />
+  <meta name="app-version" content="6.0.0" />
   <meta name="theme-color" content="#0f172a" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -539,6 +539,47 @@
     table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 0.78rem; }
     th, td { border-bottom: 1px solid var(--border); padding: 7px 5px; text-align: left; }
 
+    .box {
+      border: 1px dashed var(--accent);
+      border-radius: 10px;
+      padding: 10px;
+      margin: 8px 0;
+    }
+    .field { display: block; margin: 8px 0; font-size: 0.82rem; }
+    .field input, .field select, .field textarea {
+      display: block;
+      width: 100%;
+      margin-top: 4px;
+      padding: 9px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--panel-alt);
+      color: var(--text);
+    }
+    .wide { width: 100%; padding: 10px; margin-top: 6px; }
+    .plan-list { display: flex; gap: 6px; }
+    .plan-list button { flex: 1; padding: 10px 4px; }
+    .plan-list button.active {
+      background: var(--accent);
+      color: #ffffff;
+    }
+    .cal-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .cal {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 3px;
+      text-align: center;
+      font-size: 0.75rem;
+      margin: 6px 0;
+    }
+    .cal span { padding: 4px 0; border-radius: 6px; }
+    .cal .on { background: rgba(16, 185, 129, 0.3); }
+    .cal .end { background: #ef4444; color: #ffffff; }
+
     @media (max-width: 900px) {
       main { grid-template-columns: 1fr; grid-template-rows: 1fr 1fr; }
       .left-pane { border-right: none; border-bottom: 1px solid var(--border); }
@@ -565,6 +606,122 @@
     <div class="modal-footer">
       <button onclick="dismissUpdateModal()">পরে করব</button>
       <button class="btn-success" onclick="applyAppUpdate()" style="padding:8px 16px; font-size:0.88rem;">⚡ এখনই আপডেট করুন</button>
+    </div>
+  </div>
+</div>
+
+<!-- ================= ACCOUNT / PLAN ================= -->
+<div id="planModal" class="modal-backdrop hidden">
+  <div class="modal-card" style="max-width:480px;">
+    <div class="modal-header">
+      <strong>👤 My Plan</strong>
+      <button type="button" onclick="closeModal('planModal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div id="planStatus" class="box"></div>
+      <div id="calendarBox"></div>
+      <h3>Choose a plan</h3>
+      <div id="planList" class="plan-list"></div>
+      <div class="box">
+        1. Open bKash and send <b id="payAmount">৳200</b>
+        to <b id="payNumber"></b><br>
+        2. Write the TrxID below<br>
+        3. Send it (or a screenshot) on WhatsApp
+      </div>
+      <button type="button" onclick="copyBkash()">📋 Copy bKash number</button>
+      <label class="field">Your mobile number
+        <input type="tel" id="payMobile" placeholder="01XXXXXXXXX">
+      </label>
+      <label class="field">bKash TrxID
+        <input type="text" id="payTrx" placeholder="e.g. 9AB1CD2EF3">
+      </label>
+      <button type="button" class="btn-success wide"
+        onclick="sendPayment()">💬 Send payment info on WhatsApp</button>
+      <h3>Have a code from Admin?</h3>
+      <label class="field">Secret / bonus code
+        <input type="text" id="redeemInput" placeholder="DEC-....">
+      </label>
+      <button type="button" class="btn-primary wide"
+        onclick="redeemCode()">🔓 Activate code</button>
+      <div id="referBox">
+        <h3>Refer and get 1 free day</h3>
+        <div class="box">Your referral code:
+          <b id="myRefCode"></b></div>
+        <button type="button" onclick="copyReferral()">
+          🔗 Copy referral link</button>
+        <button type="button" id="refClaimBtn" class="hidden"
+          onclick="sendReferralClaim()">
+          💬 Confirm my referral to Admin</button>
+      </div>
+      <div id="planMsg" class="auth-error"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ================= REPORT ================= -->
+<div id="reportModal" class="modal-backdrop hidden">
+  <div class="modal-card" style="max-width:440px;">
+    <div class="modal-header">
+      <strong>🚩 Report to Admin</strong>
+      <button type="button" onclick="closeModal('reportModal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <label class="field">What is the problem?
+        <textarea id="reportText" rows="5"></textarea>
+      </label>
+      <button type="button" class="btn-success wide"
+        onclick="sendReport()">💬 Send on WhatsApp</button>
+    </div>
+  </div>
+</div>
+
+<!-- ================= ADMIN PANEL ================= -->
+<div id="adminModal" class="modal-backdrop hidden">
+  <div class="modal-card">
+    <div class="modal-header">
+      <strong>👑 Admin Panel</strong>
+      <button type="button" onclick="closeModal('adminModal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <h3>Make a plan code</h3>
+      <label class="field">User mobile number
+        <input type="tel" id="genUserMobile" placeholder="01XXXXXXXXX">
+      </label>
+      <label class="field">Plan
+        <select id="genPlan" onchange="fillEndDate()"></select>
+      </label>
+      <label class="field">Ends on (date and time)
+        <input type="datetime-local" id="genUntil">
+      </label>
+      <button type="button" class="btn-primary wide"
+        onclick="adminGenerateCode()">Generate code</button>
+      <h3>Referral bonus (1 day)</h3>
+      <label class="field">Referrer's referral code
+        <input type="text" id="bonusRef" placeholder="REF-....">
+      </label>
+      <label class="field">New user's mobile number
+        <input type="tel" id="bonusFriend" placeholder="01XXXXXXXXX">
+      </label>
+      <button type="button" class="btn-purple wide"
+        onclick="adminBonusCode()">Generate bonus code</button>
+      <div id="generatedResultBox" class="generated-box hidden">
+        <div><div id="resInfo"></div>
+          <div id="resCodeLabel" class="code-pill"></div></div>
+        <button type="button" onclick="copyGeneratedCodeOnly()">
+          📋 Copy</button>
+        <button type="button" class="btn-success"
+          onclick="sendCodeToUser()">💬 Send to user</button>
+      </div>
+      <h3>Recent codes</h3>
+      <table><tbody id="adminHistoryTable"></tbody></table>
+      <h3>Settings</h3>
+      <label class="field">New admin password
+        <input type="password" id="newAdminPassInput">
+      </label>
+      <button type="button" onclick="updateAdminPassword()">
+        Update password</button>
+      <button type="button" class="btn-danger"
+        onclick="resetPhoneAccounts()">Reset accounts on this phone</button>
     </div>
   </div>
 </div>
@@ -603,8 +760,8 @@
         <input type="tel" id="userMobileInput" placeholder="e.g. 017XXXXXXXX" required />
       </div>
       <div class="form-group">
-        <label>Secret Code (Weekly / Monthly / Quarterly Plan)</label>
-        <input type="text" id="userSecretInput" placeholder="e.g. DEC-MO-XXXX-XXXX" required style="text-transform:uppercase; font-family:monospace;" />
+        <label>Secret Code (from Admin)</label>
+        <input type="text" id="userSecretInput" placeholder="DEC-......-XXXX-XXXX" required style="text-transform:uppercase; font-family:monospace;" />
       </div>
       <button type="submit" class="auth-submit">🔓 Unlock & Login</button>
     </form>
@@ -619,8 +776,12 @@
         <input type="tel" id="trialMobileInput" placeholder="e.g. 017XXXXXXXX" required />
       </div>
       <p style="font-size:0.75rem; color:#94a3b8; margin-bottom:10px;">
-        Start a <strong>7-Day Free Trial</strong> immediately. After 7 days, get a Weekly, Monthly, or Quarterly Secret Code from Admin.
+        Start a <strong>7-Day Free Trial</strong> immediately. After 7 days, buy a plan with bKash.
       </p>
+      <div class="form-group">
+        <label>Referral code (optional)</label>
+        <input type="text" id="trialRefInput" placeholder="REF-....." />
+      </div>
       <button type="submit" class="auth-submit">🚀 Create Free Account (7 Days)</button>
     </form>
 
@@ -637,6 +798,10 @@
     </form>
 
     <div id="authErrorMsg" class="auth-error"></div>
+    <button type="button" class="wide" onclick="openPlanModal()">
+      💳 Plans & Payment</button>
+    <button type="button" class="wide" onclick="contactAdmin()">
+      💬 WhatsApp Admin</button>
   </div>
 </div>
 
@@ -663,6 +828,12 @@
   <div class="header-actions">
     <span id="sessionUserBadge" class="badge">👤 User</span>
     <button id="manualUpdateBtn" disabled onclick="applyAppUpdate()" title="No new update available">🔄 আপডেট নেই</button>
+    <button id="myPlanBtn" class="btn-primary hidden"
+      onclick="openPlanModal()">👤 My Plan</button>
+    <button id="waBtn" class="btn-success hidden"
+      onclick="contactAdmin()">💬 WhatsApp</button>
+    <button id="reportBtn" class="hidden"
+      onclick="openReportModal()">🚩 Report</button>
     <button id="adminPanelBtn" class="btn-admin hidden" onclick="openAdminModal()">👑 Admin Panel</button>
     <button id="themeToggleBtn" onclick="toggleTheme()">☀️ Light</button>
     <button id="installAppBtn" class="btn-install hidden" onclick="installPWA()">📲 Install App</button>
@@ -708,6 +879,9 @@
 
   <div class="tool-group">
     <button onclick="copySmartPrompt()" title="Copy 3D Animation Prompt for ChatGPT, Gemini, Claude, DeepSeek">✨ Copy 3D AI Prompt</button>
+    <button onclick="copyMyFilesPrompt()"
+      title="Prompt for using your own files">
+      📎 My Files Prompt</button>
   </div>
 </div>
 
@@ -776,14 +950,14 @@
 </main>
 
 <div class="status-bar">
-  <span class="status-msg" id="statusText">Decoder v5.7.0 Ready — HTML, CSS, JS & Fast MP4.</span>
-  <span id="pwaStatusBadge">Decoder v5.7.0</span>
+  <span class="status-msg" id="statusText">Decoder v6.0.0 Ready — HTML, CSS, JS & Fast MP4.</span>
+  <span id="pwaStatusBadge">Decoder v6.0.0</span>
 </div>
 
 
 
 <script>
-  const CURRENT_APP_VERSION = "5.7.0";
+  const CURRENT_APP_VERSION = "6.0.0";
 
   if (window.pdfjsLib) {
     pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
@@ -892,180 +1066,526 @@
     return `${p1}-${p2}`;
   }
 
-  function generateUserSecretCode(mobileInput, validityDays) {
-    const mobile = normalizeMobile(mobileInput);
-    let tag = 'LT';
-    if (validityDays > 0) {
-      const expDay = Math.floor(Date.now() / 86400000) + parseInt(validityDays, 10);
-      tag = expDay.toString(36).toUpperCase();
-    }
+  // ===== SETTINGS (edit here) =====
+  const ADMIN_WHATSAPP = '8801867980349';
+  const BKASH_NUMBER = '01867980349';
+  const PLANS = [
+    { days: 7, price: 200 },
+    { days: 30, price: 700 },
+    { days: 50, price: 1000 }
+  ];
+  const TRIAL_DAYS = 7;
+  const MAX_ACCOUNTS = 2;
+  const DAY = 86400000;
+  const FOREVER = 8640000000000;
+
+  // ===== ACCOUNTS ON THIS PHONE =====
+  const byId = (id) => document.getElementById(id);
+  const readStore = (key, fallback) => {
+    try {
+      return JSON.parse(localStorage.getItem(key)) || fallback;
+    } catch (e) { return fallback; }
+  };
+  const writeStore = (key, value) =>
+    localStorage.setItem(key, JSON.stringify(value));
+  const validMobile = (m) => /^01\d{9}$/.test(m);
+  const getSession = () => readStore('decoder_auth_session', null);
+
+  // turning the phone clock back does not add time
+  function nowMs() {
+    const last = Number(localStorage.getItem('decoder_last_seen')) || 0;
+    const now = Math.max(Date.now(), last - 600000);
+    localStorage.setItem('decoder_last_seen', Math.max(now, last));
+    return now;
+  }
+
+  function getAccounts() {
+    const saved = readStore('decoder_accounts', null);
+    if (saved) return saved;
+    // keep trial users of the old version
+    const old = readStore('decoder_trial_records', {});
+    const out = {};
+    Object.entries(old).forEach(([m, r]) => {
+      out[m] = { name: r.name, expiresAt: r.expiresAt, used: [] };
+    });
+    return out;
+  }
+
+  function saveAccount(mobile, account) {
+    const all = getAccounts();
+    all[mobile] = account;
+    writeStore('decoder_accounts', all);
+  }
+
+  function canAddAccount(mobile) {
+    const all = getAccounts();
+    return !!all[mobile] || Object.keys(all).length < MAX_ACCOUNTS;
+  }
+  const LIMIT_TEXT =
+    '❌ This phone already has 2 accounts. Contact Admin.';
+
+  const makeRefCode = (mobile) =>
+    'REF-' + Number(mobile).toString(36).toUpperCase();
+  function readRefCode(code) {
+    const m = String(code).trim().toUpperCase().match(/^REF-([0-9A-Z]+)$/);
+    if (!m) return '';
+    const mobile = '0' + parseInt(m[1], 36);
+    return validMobile(mobile) ? mobile : '';
+  }
+
+  // ===== SECRET CODES =====
+  function generatePlanCode(mobile, untilMs) {
+    const tag = 'T' + Math.floor(untilMs / 60000).toString(36)
+      .toUpperCase().padStart(5, '0');
     return `DEC-${tag}-${computeSignature(mobile, tag)}`;
   }
 
-  function verifyUserSecretCode(mobileInput, codeInput) {
-    const mobile = normalizeMobile(mobileInput);
-    if (mobile.length < 8) return { valid: false, reason: 'Please enter a valid mobile number.' };
-    const cleanCode = String(codeInput || '').trim().toUpperCase();
-    const parts = cleanCode.split('-');
-    if (parts.length !== 4 || parts[0] !== 'DEC') return { valid: false, reason: 'Invalid Secret Code format! Contact Admin.' };
-    const tag = parts[1];
-    const providedSig = `${parts[2]}-${parts[3]}`;
-    let daysLeft = 'Lifetime';
-    if (tag !== 'LT') {
-      const expDay = parseInt(tag, 36);
-      const today = Math.floor(Date.now() / 86400000);
-      if (isNaN(expDay) || today > expDay) return { valid: false, reason: 'Subscription expired! Get a new code from Admin.' };
-      daysLeft = `${expDay - today}d left`;
-    }
-    if (providedSig !== computeSignature(mobile, tag)) return { valid: false, reason: 'Secret Code does not match this Mobile Number!' };
-    return { valid: true, daysLeft };
+  function generateBonusCode(owner, friend) {
+    const tag = 'B' + Number(friend).toString(36)
+      .toUpperCase().padStart(7, '0');
+    return `DEC-${tag}-${computeSignature(owner, tag)}`;
   }
 
+  function readCode(mobile, input) {
+    const parts = String(input || '').trim().toUpperCase().split('-');
+    const bad = { error: 'Invalid code for this mobile number.' };
+    if (parts.length !== 4 || parts[0] !== 'DEC') return bad;
+    const tag = parts[1];
+    if (`${parts[2]}-${parts[3]}` !== computeSignature(mobile, tag)) {
+      return bad;
+    }
+    if (tag.length === 8 && tag[0] === 'B') return { bonus: tag };
+    let until;
+    if (tag === 'LT') until = FOREVER;
+    else if (tag.length >= 6 && tag[0] === 'T') {
+      until = parseInt(tag.slice(1), 36) * 60000;
+    } else until = (parseInt(tag, 36) + 1) * DAY; // old codes
+    if (!(until > nowMs())) return { error: 'This code has expired.' };
+    return { until };
+  }
+
+  // returns an error text, or '' when the code was applied
+  function applyCode(mobile, input) {
+    if (!validMobile(mobile)) return 'Enter a valid mobile number.';
+    if (!canAddAccount(mobile)) return LIMIT_TEXT.slice(2);
+    const result = readCode(mobile, input);
+    if (result.error) return result.error;
+    const account = getAccounts()[mobile] ||
+      { name: '', expiresAt: 0, used: [] };
+    if (result.bonus) {
+      if (!getAccounts()[mobile]) return 'Create your account first.';
+      if (account.used.includes(result.bonus)) {
+        return 'This bonus code was already used.';
+      }
+      account.used.push(result.bonus);
+      account.expiresAt = Math.max(nowMs(), account.expiresAt) + DAY;
+    } else {
+      account.expiresAt = Math.max(account.expiresAt, result.until);
+      account.paid = true;
+    }
+    saveAccount(mobile, account);
+    return '';
+  }
+
+  // ===== LOGIN =====
   function switchAuthTab(tab) {
-    document.getElementById('tabUserLogin').classList.toggle('active', tab === 'user');
-    document.getElementById('tabTrialLogin').classList.toggle('active', tab === 'trial');
-    document.getElementById('tabAdminLogin').classList.toggle('active', tab === 'admin');
-    document.getElementById('userLoginForm').classList.toggle('hidden', tab !== 'user');
-    document.getElementById('trialLoginForm').classList.toggle('hidden', tab !== 'trial');
-    document.getElementById('adminLoginForm').classList.toggle('hidden', tab !== 'admin');
-    document.getElementById('authErrorMsg').textContent = '';
+    ['user', 'trial', 'admin'].forEach(name => {
+      const cap = name[0].toUpperCase() + name.slice(1);
+      byId(`tab${cap}Login`).classList.toggle('active', tab === name);
+      byId(`${name}LoginForm`).classList.toggle('hidden', tab !== name);
+    });
+    byId('authErrorMsg').textContent = '';
+  }
+
+  function startSession(session) {
+    writeStore('decoder_auth_session', session);
+    setTimeout(() => runHtmlPreview(), 0);
+    byId('authErrorMsg').textContent = '';
+    applySessionState(session);
   }
 
   function handleUserLogin(e) {
     e.preventDefault();
-    const mobile = document.getElementById('userMobileInput').value;
-    const code = document.getElementById('userSecretInput').value;
-    const check = verifyUserSecretCode(mobile, code);
-    if (!check.valid) { document.getElementById('authErrorMsg').textContent = '❌ ' + check.reason; return; }
-    const session = { role: 'user', id: normalizeMobile(mobile), code: code.trim().toUpperCase() };
-    localStorage.setItem('decoder_auth_session', JSON.stringify(session));
-    applySessionState(session);
+    const mobile = normalizeMobile(byId('userMobileInput').value);
+    const code = byId('userSecretInput').value;
+    const error = applyCode(mobile, code);
+    const account = getAccounts()[mobile];
+    // a used code still logs in while the plan is running
+    const stillOn = account && account.expiresAt > nowMs() &&
+      !readCode(mobile, code).error;
+    if (error && !stillOn) {
+      byId('authErrorMsg').textContent = '❌ ' + error;
+      return;
+    }
+    startSession({ role: 'member', id: mobile });
   }
 
   function handleFreeTrialStart(e) {
     e.preventDefault();
-    const name = document.getElementById('trialNameInput').value.trim();
-    const mobile = normalizeMobile(document.getElementById('trialMobileInput').value);
-    if (mobile.length < 8) { document.getElementById('authErrorMsg').textContent = '❌ Enter a valid mobile number.'; return; }
-    const trials = JSON.parse(localStorage.getItem('decoder_trial_records') || '{}');
-    const now = Date.now();
-    if (trials[mobile]) {
-      if (now > trials[mobile].expiresAt) {
-        document.getElementById('authErrorMsg').textContent = '⚠️ Your 7-Day Free Trial has ended! Login with an Admin Secret Code.';
+    const msg = byId('authErrorMsg');
+    const name = byId('trialNameInput').value.trim();
+    const mobile = normalizeMobile(byId('trialMobileInput').value);
+    if (!validMobile(mobile)) {
+      msg.textContent = '❌ Enter a valid 11 digit mobile number.';
+      return;
+    }
+    let account = getAccounts()[mobile];
+    if (!account) {
+      if (!canAddAccount(mobile)) { msg.textContent = LIMIT_TEXT; return; }
+      const refText = byId('trialRefInput').value.trim();
+      const owner = readRefCode(refText);
+      if (refText && (!owner || owner === mobile || getAccounts()[owner])) {
+        msg.textContent = '❌ This referral code cannot be used.';
         return;
       }
-    } else {
-      trials[mobile] = { name, startedAt: now, expiresAt: now + 7 * 86400000 };
-      localStorage.setItem('decoder_trial_records', JSON.stringify(trials));
+      account = {
+        name, used: [], expiresAt: nowMs() + TRIAL_DAYS * DAY,
+        referredBy: owner ? refText.toUpperCase() : ''
+      };
+      saveAccount(mobile, account);
+      startSession({ role: 'member', id: mobile });
+      if (owner) openPlanModal();
+      return;
     }
-    const session = { role: 'trial', id: mobile, name, expiresAt: trials[mobile].expiresAt };
-    localStorage.setItem('decoder_auth_session', JSON.stringify(session));
-    applySessionState(session);
+    if (account.expiresAt <= nowMs()) {
+      msg.textContent = '⚠️ Your time has ended. Buy a plan below.';
+      openPlanModal();
+      return;
+    }
+    startSession({ role: 'member', id: mobile });
   }
 
   function handleAdminLogin(e) {
     e.preventDefault();
-    const user = document.getElementById('adminUserInput').value.trim();
-    const pass = document.getElementById('adminPassInput').value;
-    const savedPass = localStorage.getItem('decoder_admin_password') || DEFAULT_ADMIN_PASS;
+    const user = byId('adminUserInput').value.trim();
+    const pass = byId('adminPassInput').value;
+    const savedPass = localStorage.getItem('decoder_admin_password') ||
+      DEFAULT_ADMIN_PASS;
     if (user === DEFAULT_ADMIN_USER && pass === savedPass) {
-      const session = { role: 'admin', id: 'Admin' };
-      localStorage.setItem('decoder_auth_session', JSON.stringify(session));
-      applySessionState(session);
+      startSession({ role: 'admin', id: 'Admin' });
     } else {
-      document.getElementById('authErrorMsg').textContent = '❌ Incorrect Admin Username or Password!';
+      byId('authErrorMsg').textContent =
+        '❌ Incorrect Admin Username or Password!';
     }
   }
 
-  function applySessionState(session) {
-    if (!session) { document.getElementById('authOverlay').classList.remove('hidden'); return; }
-    const badge = document.getElementById('sessionUserBadge');
-    const adminBtn = document.getElementById('adminPanelBtn');
-    if (session.role === 'trial') {
-      const msLeft = session.expiresAt - Date.now();
-      if (msLeft <= 0) {
-        localStorage.removeItem('decoder_auth_session');
-        document.getElementById('authOverlay').classList.remove('hidden');
-        document.getElementById('authErrorMsg').textContent = '⚠️ 7-Day Free Trial expired! Enter a Secret Code from Admin.';
-        return;
-      }
-      badge.textContent = `🎁 Trial (${Math.ceil(msLeft / 86400000)}d left)`;
-      adminBtn.classList.add('hidden');
-    } else if (session.role === 'user') {
-      const check = verifyUserSecretCode(session.id, session.code);
-      if (!check.valid) {
-        localStorage.removeItem('decoder_auth_session');
-        document.getElementById('authOverlay').classList.remove('hidden');
-        document.getElementById('authErrorMsg').textContent = '⚠️ ' + check.reason;
-        return;
-      }
-      badge.textContent = `👤 ${session.id} (${check.daysLeft})`;
-      adminBtn.classList.add('hidden');
-    } else if (session.role === 'admin') {
-      badge.textContent = '👑 Admin';
-      adminBtn.classList.remove('hidden');
+  // change sessions saved by the old version
+  function upgradeSession(session) {
+    if (!session || session.role === 'admin' ||
+        session.role === 'member') return session;
+    const mobile = session.id;
+    if (session.role === 'user') applyCode(mobile, session.code);
+    else if (!getAccounts()[mobile] && canAddAccount(mobile)) {
+      saveAccount(mobile, {
+        name: session.name, expiresAt: session.expiresAt, used: []
+      });
     }
-    document.getElementById('authOverlay').classList.add('hidden');
+    const next = { role: 'member', id: mobile };
+    writeStore('decoder_auth_session', next);
+    return next;
   }
 
-  function logoutSession() {
+  function timeLeft(ms) {
+    if (ms > 3650 * DAY) return 'Lifetime';
+    if (ms >= DAY) return `${Math.ceil(ms / DAY)}d left`;
+    if (ms >= 3600000) return `${Math.ceil(ms / 3600000)}h left`;
+    return `${Math.max(1, Math.ceil(ms / 60000))}m left`;
+  }
+
+  function lockApp(message) {
     localStorage.removeItem('decoder_auth_session');
-    document.getElementById('authOverlay').classList.remove('hidden');
-    document.getElementById('authErrorMsg').textContent = '';
+    ['adminModal', 'reportModal'].forEach(closeModal);
+    byId('previewFrame').srcdoc = '';
+    byId('authOverlay').classList.remove('hidden');
+    byId('authErrorMsg').textContent = message || '';
   }
 
-  // ================= ADMIN PANEL =================
-  let lastGeneratedEntry = null;
-  function openAdminModal() { renderAdminHistory(); document.getElementById('adminModal').classList.remove('hidden'); }
-  function closeAdminModal() { document.getElementById('adminModal').classList.add('hidden'); }
+  function applySessionState(raw) {
+    const session = upgradeSession(raw);
+    if (!session) { lockApp(''); return; }
+    const admin = session.role === 'admin';
+    byId('adminPanelBtn').classList.toggle('hidden', !admin);
+    ['myPlanBtn', 'waBtn', 'reportBtn'].forEach(id =>
+      byId(id).classList.toggle('hidden', admin));
+    if (admin) {
+      byId('sessionUserBadge').textContent = '👑 Admin';
+    } else {
+      const account = getAccounts()[session.id];
+      const left = account ? account.expiresAt - nowMs() : 0;
+      if (left <= 0) {
+        lockApp('⚠️ Your time has ended. Buy a plan or enter a code.');
+        byId('payMobile').value = session.id;
+        openPlanModal();
+        return;
+      }
+      byId('sessionUserBadge').textContent =
+        `${account.paid ? '⭐' : '🎁 Trial'} ${timeLeft(left)}`;
+    }
+    byId('authOverlay').classList.add('hidden');
+  }
 
-  function adminGenerateCode() {
-    const mobile = normalizeMobile(document.getElementById('genUserMobile').value);
-    if (mobile.length < 8) { alert('Enter a valid mobile number.'); return; }
-    const days = parseInt(document.getElementById('genValidityDays').value, 10);
-    const planNames = { 7: 'Weekly (7d)', 30: 'Monthly (30d)', 90: 'Quarterly (90d)', 0: 'Lifetime' };
-    const code = generateUserSecretCode(mobile, days);
-    lastGeneratedEntry = { mobile, code, plan: planNames[days] || `${days}d` };
-    document.getElementById('resMobileLabel').textContent = mobile;
-    document.getElementById('resPlanLabel').textContent = lastGeneratedEntry.plan;
-    document.getElementById('resCodeLabel').textContent = code;
-    document.getElementById('generatedResultBox').classList.remove('hidden');
-    const history = JSON.parse(localStorage.getItem('decoder_admin_codes') || '[]');
-    history.unshift(lastGeneratedEntry);
-    localStorage.setItem('decoder_admin_codes', JSON.stringify(history.slice(0, 30)));
+  // true only while someone with time left is logged in
+  function hasAccess() {
+    const session = getSession();
+    if (!session) return false;
+    if (session.role === 'admin') return true;
+    const account = getAccounts()[session.id];
+    return !!account && account.expiresAt > nowMs();
+  }
+
+  function checkExpiry() {
+    const session = getSession();
+    if (session) applySessionState(session);
+  }
+  setInterval(checkExpiry, 15000);
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible') checkExpiry();
+  });
+
+  function logoutSession() { lockApp(''); }
+
+  // ===== WHATSAPP, REPORT =====
+  const closeModal = (id) => byId(id).classList.add('hidden');
+  const currentMobile = () => {
+    const s = getSession();
+    return s && s.role === 'member' ? s.id : '';
+  };
+
+  function openWhatsApp(number, text) {
+    window.open(
+      `https://wa.me/${number}?text=${encodeURIComponent(text)}`,
+      '_blank', 'noopener');
+  }
+
+  function contactAdmin() {
+    openWhatsApp(ADMIN_WHATSAPP,
+      `Hello Admin, I use Decoder. My number: ${currentMobile()}`);
+  }
+
+  function openReportModal() {
+    byId('reportModal').classList.remove('hidden');
+  }
+
+  function sendReport() {
+    const text = byId('reportText').value.trim();
+    if (!text) return;
+    openWhatsApp(ADMIN_WHATSAPP,
+      `🚩 Decoder report\nUser: ${currentMobile()}\n` +
+      `Version: ${CURRENT_APP_VERSION}\nProblem: ${text}`);
+  }
+
+  // ===== PLAN SCREEN =====
+  let chosenPlan = PLANS[0];
+  let calendarMonth = null;
+  const showDate = (ms) => ms >= FOREVER ? 'Lifetime' :
+    new Date(ms).toLocaleString('en-GB',
+      { dateStyle: 'medium', timeStyle: 'short' });
+
+  function openPlanModal() {
+    const mobile = currentMobile() || normalizeMobile(
+      byId('payMobile').value || byId('userMobileInput').value ||
+      byId('trialMobileInput').value);
+    byId('payMobile').value = mobile;
+    byId('planMsg').textContent = '';
+    byId('planModal').classList.remove('hidden');
+    calendarMonth = null;
+    renderPlan();
+  }
+
+  function renderPlan() {
+    const mobile = normalizeMobile(byId('payMobile').value);
+    const account = getAccounts()[mobile];
+    const left = account ? account.expiresAt - nowMs() : 0;
+    byId('planStatus').textContent = !account ? 'No plan yet.' :
+      left > 0
+        ? `Active until ${showDate(account.expiresAt)} ` +
+          `(${timeLeft(left)})`
+        : `Ended on ${showDate(account.expiresAt)}`;
+    byId('planList').innerHTML = PLANS.map((p, i) =>
+      `<button type="button" onclick="choosePlan(${i})"
+        class="${p === chosenPlan ? 'active' : ''}">
+        ${p.days} days<br>৳${p.price}</button>`).join('');
+    byId('payAmount').textContent = '৳' + chosenPlan.price;
+    byId('payNumber').textContent = BKASH_NUMBER;
+    byId('referBox').classList.toggle('hidden', !account);
+    if (account) byId('myRefCode').textContent = makeRefCode(mobile);
+    byId('refClaimBtn').classList.toggle(
+      'hidden', !(account && account.referredBy));
+    renderCalendar(account);
+  }
+
+  function choosePlan(i) { chosenPlan = PLANS[i]; renderPlan(); }
+
+  function moveMonth(step) {
+    calendarMonth.setMonth(calendarMonth.getMonth() + step);
+    renderPlan();
+  }
+
+  function renderCalendar(account) {
+    const box = byId('calendarBox');
+    if (!account || account.expiresAt >= FOREVER) {
+      box.innerHTML = '';
+      return;
+    }
+    const today = new Date(nowMs());
+    today.setHours(0, 0, 0, 0);
+    const end = new Date(account.expiresAt);
+    end.setHours(0, 0, 0, 0);
+    if (!calendarMonth) {
+      calendarMonth = new Date(today.getFullYear(), today.getMonth(), 1);
+    }
+    const y = calendarMonth.getFullYear();
+    const m = calendarMonth.getMonth();
+    const cells = ['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa']
+      .map(d => `<b>${d}</b>`);
+    for (let i = 0; i < new Date(y, m, 1).getDay(); i++) {
+      cells.push('<span></span>');
+    }
+    const total = new Date(y, m + 1, 0).getDate();
+    for (let d = 1; d <= total; d++) {
+      const date = new Date(y, m, d);
+      const cls = +date === +end ? 'end'
+        : date >= today && date < end ? 'on' : '';
+      cells.push(`<span class="${cls}">${d}</span>`);
+    }
+    const title = calendarMonth.toLocaleString('en-GB',
+      { month: 'long', year: 'numeric' });
+    box.innerHTML =
+      `<div class="cal-head">
+        <button type="button" onclick="moveMonth(-1)">‹</button>
+        <b>${title}</b>
+        <button type="button" onclick="moveMonth(1)">›</button>
+      </div><div class="cal">${cells.join('')}</div>
+      <small>Green: active days. Red: end date.</small>`;
+  }
+
+  function copyBkash() {
+    navigator.clipboard.writeText(BKASH_NUMBER);
+    byId('planMsg').textContent = '📋 bKash number copied.';
+  }
+
+  function sendPayment() {
+    const mobile = normalizeMobile(byId('payMobile').value);
+    const trx = byId('payTrx').value.trim().toUpperCase();
+    if (!validMobile(mobile)) {
+      byId('planMsg').textContent = '❌ Enter your mobile number.';
+      return;
+    }
+    openWhatsApp(ADMIN_WHATSAPP,
+      `💳 Decoder payment\nMobile: ${mobile}\n` +
+      `Plan: ${chosenPlan.days} days (৳${chosenPlan.price})\n` +
+      `TrxID: ${trx || '(screenshot attached)'}`);
+  }
+
+  function redeemCode() {
+    const mobile = normalizeMobile(byId('payMobile').value);
+    const error = applyCode(mobile, byId('redeemInput').value);
+    if (error) { byId('planMsg').textContent = '❌ ' + error; return; }
+    byId('redeemInput').value = '';
+    startSession({ role: 'member', id: mobile });
+    renderPlan();
+    byId('planMsg').textContent = '✅ Activated.';
+  }
+
+  function copyReferral() {
+    const code = byId('myRefCode').textContent;
+    const link = location.origin + location.pathname + '?ref=' + code;
+    navigator.clipboard.writeText(link);
+    byId('planMsg').textContent = '📋 Referral link copied.';
+  }
+
+  function sendReferralClaim() {
+    const mobile = normalizeMobile(byId('payMobile').value);
+    const account = getAccounts()[mobile];
+    openWhatsApp(ADMIN_WHATSAPP,
+      `🎁 Decoder referral\nNew user: ${mobile}\n` +
+      `Referral code: ${account.referredBy}`);
+  }
+
+  // ===== ADMIN PANEL =====
+  let lastGenerated = null;
+
+  function openAdminModal() {
+    byId('genPlan').innerHTML = PLANS.map(p =>
+      `<option value="${p.days}">${p.days} days - ৳${p.price}</option>`
+    ).join('');
+    fillEndDate();
+    renderAdminHistory();
+    byId('adminModal').classList.remove('hidden');
+  }
+
+  function fillEndDate() {
+    const end = new Date(Date.now() + byId('genPlan').value * DAY);
+    end.setMinutes(end.getMinutes() - end.getTimezoneOffset());
+    byId('genUntil').value = end.toISOString().slice(0, 16);
+  }
+
+  function showGenerated(mobile, code, info) {
+    lastGenerated = { mobile, code, info };
+    byId('resInfo').textContent = `${mobile} · ${info}`;
+    byId('resCodeLabel').textContent = code;
+    byId('generatedResultBox').classList.remove('hidden');
+    const history = readStore('decoder_admin_codes', []);
+    history.unshift({ mobile, code, plan: info });
+    writeStore('decoder_admin_codes', history.slice(0, 30));
     renderAdminHistory();
   }
 
-  function copyGeneratedCodeOnly() {
-    if (lastGeneratedEntry) navigator.clipboard.writeText(lastGeneratedEntry.code);
-    statusText.textContent = '📋 Secret code copied!';
+  function adminGenerateCode() {
+    const mobile = normalizeMobile(byId('genUserMobile').value);
+    const until = new Date(byId('genUntil').value).getTime();
+    if (!validMobile(mobile)) { alert('Enter a valid mobile number.'); return; }
+    if (!(until > Date.now())) { alert('Choose a future date.'); return; }
+    showGenerated(mobile, generatePlanCode(mobile, until),
+      'until ' + showDate(until));
   }
 
-  function copyFullInviteMessage() {
-    if (!lastGeneratedEntry) return;
-    const msg = `🎬 Decoder 4K Studio Access\nLink: ${window.location.href}\nMobile ID: ${lastGeneratedEntry.mobile}\nSecret Code: ${lastGeneratedEntry.code}\nPlan: ${lastGeneratedEntry.plan}`;
-    navigator.clipboard.writeText(msg);
-    statusText.textContent = '📤 Invite message copied!';
+  function adminBonusCode() {
+    const owner = readRefCode(byId('bonusRef').value);
+    const friend = normalizeMobile(byId('bonusFriend').value);
+    if (!owner || !validMobile(friend) || owner === friend) {
+      alert('Check the referral code and the new number.');
+      return;
+    }
+    showGenerated(owner, generateBonusCode(owner, friend),
+      '1 day referral bonus');
+  }
+
+  function copyGeneratedCodeOnly() {
+    if (!lastGenerated) return;
+    navigator.clipboard.writeText(lastGenerated.code);
+    statusText.textContent = '📋 Code copied!';
+  }
+
+  function sendCodeToUser() {
+    if (!lastGenerated) return;
+    const { mobile, code, info } = lastGenerated;
+    openWhatsApp('88' + mobile,
+      `🎬 Decoder\nLink: ${location.origin + location.pathname}\n` +
+      `Mobile: ${mobile}\nCode: ${code}\nPlan: ${info}`);
   }
 
   function renderAdminHistory() {
-    const history = JSON.parse(localStorage.getItem('decoder_admin_codes') || '[]');
-    document.getElementById('adminHistoryTable').innerHTML = history.map(item => `
-      <tr>
-        <td>${item.mobile}</td>
-        <td style="font-family:monospace; color:#38bdf8; font-weight:700;">${item.code}</td>
-        <td>${item.plan}</td>
-        <td><button style="padding:2px 6px; font-size:0.7rem;" onclick="navigator.clipboard.writeText('${item.code}')">Copy</button></td>
-      </tr>
-    `).join('');
+    const clean = (v) => String(v).replace(/[<>&"']/g, '');
+    byId('adminHistoryTable').innerHTML =
+      readStore('decoder_admin_codes', []).map(item => `
+        <tr><td>${clean(item.mobile)}<br>${clean(item.plan)}</td>
+        <td class="code-pill">${clean(item.code)}</td></tr>`).join('');
   }
 
   function updateAdminPassword() {
-    const p = document.getElementById('newAdminPassInput').value.trim();
+    const p = byId('newAdminPassInput').value.trim();
     if (p.length < 4) { alert('Minimum 4 characters.'); return; }
     localStorage.setItem('decoder_admin_password', p);
-    document.getElementById('newAdminPassInput').value = '';
+    byId('newAdminPassInput').value = '';
     alert('✅ Admin password updated!');
+  }
+
+  function resetPhoneAccounts() {
+    if (!confirm('Remove all user accounts saved on this phone?')) return;
+    writeStore('decoder_accounts', {});
+    localStorage.removeItem('decoder_trial_records');
+    alert('Done.');
   }
 
   // ================= UNIFIED FILE UPLOAD + SRT SUBTITLE PARSER & SYNC =================
@@ -1886,6 +2406,7 @@
 
   // ================= ULTRA-FAST HARDWARE MP4 EXPORT (HTML) =================
   async function fastExportHtmlMp4() {
+    if (!hasAccess()) { checkExpiry(); return; }
     const code = getCombinedCode();
     if (!code) { statusText.textContent = '⚠️ Code editor is empty.'; return; }
     await loadLinkedFiles(code);
@@ -2143,24 +2664,45 @@
     statusText.textContent = '✨ 3D AI Prompt copied!';
   }
 
-  window.onload = () => {
-    initTheme();
-    applyResolutionPreset();
-    const savedSession = JSON.parse(localStorage.getItem('decoder_auth_session') || 'null');
-    applySessionState(savedSession);
-
-    const saved = localStorage.getItem('decoder_saved_code') || '';
-    cssEditor.value = localStorage.getItem('decoder_saved_css') || '';
-    jsEditor.value = localStorage.getItem('decoder_saved_js') || '';
-    const isOldPython = /from\s+manim|^\s*#!.*sh|^\s*ffmpeg\s/m.test(saved);
-    if (!isOldPython && (saved || cssEditor.value || jsEditor.value)) {
-      editor.value = saved;
-      updateAutoDurationBadge();
-      runHtmlPreview();
-    } else {
-      loadSample('html');
-    }
-  };
-</script>
-</body>
-</html>
+  function copyMyFilesPrompt() {
+    const lines = [
+      'I have attached my files.',
+      'Make a 3D motion graphics video',
+      'using HTML, CSS and JavaScript.',
+      '',
+      'MY FILES',
+      '- Use my attached files, with their',
+      '  EXACT file names (same spelling',
+      '  and same extension).',
+      '- Do not rename them. Do not use',
+      '  online links, base64 or',
+      '  placeholders for them.',
+      '- I will upload the same files into',
+      '  my app with your code.',
+      '- Look at the files and decide where',
+      '  each one fits in the video.',
+      '- First list the file names you see.',
+      '',
+      'HOW TO USE FILES',
+      '- Image: img.src = "name.jpg";',
+      '  then drawImage on the canvas.',
+      '- Video: put in the HTML:',
+      '  <video src="name.mp4" muted loop',
+      '  autoplay playsinline preload="auto"',
+      '  style="display:none"></video>',
+      '  Draw it with drawImage. Never call',
+      '  play, pause or set currentTime.',
+      '- Voice or music: do NOT add any',
+      '  audio code. My app adds the sound.',
+      '  Match the scene timing to it.',
+      '- SRT: do NOT show subtitles in code.',
+      '  My app adds them.',
+      '',
+      'CODE RULES',
+      '- Give ONE complete index.html with',
+      '  CSS and JavaScript inside.',
+      '- One full-viewport <canvas>, 2D',
+      '  context, no type="module".',
+      '- Define globally:',
+      '  const TOTAL_DURATION = 10.0;',
+      
