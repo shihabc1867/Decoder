@@ -1030,9 +1030,53 @@
     if (box && !res && !box.textContent) box.textContent = '⚠️ ' + m;
     info();
   }, true);
+  var note = '';
+  var MARK = 'window.__m' + '1 = 1';
+  function run(txt, how) {
+    try {
+      var el = document.createElement('script');
+      el.text = txt;
+      document.head.appendChild(el);
+      note = ' | healed:' + how;
+    } catch (x) { note = ' | heal failed:' + x.message; }
+    info();
+  }
+  function heal() {
+    if (window.__m1) return;
+    var ss = document.getElementsByTagName('script');
+    for (var i = 0; i < ss.length; i++) {
+      if (ss[i].text.indexOf(MARK) > -1) {
+        run(ss[i].text, 'rerun');
+        return;
+      }
+    }
+    note = ' | script missing, len ' +
+      document.documentElement.outerHTML.length;
+    info();
+    fetch(location.href.split('#')[0], { cache: 'reload' })
+      .then(function (r) { return r.text(); })
+      .then(function (t) {
+        var a = t.indexOf('<script>\n  ' + MARK);
+        var b = t.indexOf('window.__m' + '2 = 1;', a);
+        if (a < 0 || b < 0) {
+          note += ' | fetched ' + t.length + ' no main';
+          info(); return;
+        }
+        run(t.slice(a + 8, b + 16), 'fetched');
+      })
+      .catch(function (x) { note += ' | ' + x.message; info(); });
+  }
+  var rs = function () { return document.readyState; };
+  var oldInfo = info;
+  info = function () {
+    oldInfo();
+    var el = document.getElementById('bootInfo');
+    if (el) el.textContent += ' | ' + rs() + note;
+  };
   window.addEventListener('load', function () {
-    info(); setTimeout(info, 1500);
+    info(); setTimeout(function () { info(); heal(); }, 1200);
   });
+  setTimeout(function () { if (!window.__m1) heal(); }, 6000);
 })();
 </script>
 <script>
@@ -2681,35 +2725,4 @@
             compCtx.imageSmoothingQuality = 'high';
 
             const hasDeterministicRenderer = typeof win.renderFrame === 'function';
-            const srtCues = (attachedSrt && srtOverlayEnabled) ? attachedSrt.cues : [];
-            const tStart = performance.now();
-
-            for (let f = 0; f < totalFrames; f++) {
-              const tSec = f / fps;
-              await seekVideos(doc, tSec);
-              if (hasDeterministicRenderer) {
-                win.renderFrame(tSec);
-              } else {
-                await new Promise(r => requestAnimationFrame(r));
-              }
-
-              let drewCue = false;
-              compCtx.clearRect(0, 0, width, height);
-              const fit = Math.min(
-                width / srcCanvas.width, height / srcCanvas.height);
-              const dw = srcCanvas.width * fit;
-              const dh = srcCanvas.height * fit;
-              compCtx.drawImage(
-                srcCanvas, (width - dw) / 2, (height - dh) / 2, dw, dh);
-
-              if (srtCues.length) {
-                const st = tSec + srtSyncOffsetSec;
-                const cue = srtCues.find(c => st >= c.start && st <= c.end);
-                if (cue) {
-                  drewCue = true;
-                  const fontSize = Math.round(height * 0.032);
-                  compCtx.font = `bold ${fontSize}px "Noto Sans Bengali", "Segoe UI", sans-serif`;
-                  compCtx.textAlign = 'center';
-                  const textW = Math.min(width * 0.88, compCtx.measureText(cue.text).width + 36);
-                  const boxH = fontSize * 1.65;
-                  const boxY = height * 0.88 - b
+            const srtCues 
