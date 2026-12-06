@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="app-version" content="6.1.0" />
+  <meta name="app-version" content="6.2.0" />
   <meta name="theme-color" content="#0f172a" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -75,9 +75,13 @@
       justify-content: center;
       z-index: 10000;
       padding: 16px;
+      overflow-y: auto;
+      align-items: flex-start;
+      -webkit-overflow-scrolling: touch;
     }
 
     .auth-card {
+      margin: auto;
       background: rgba(17, 24, 39, 0.96);
       border: 1px solid #334155;
       border-radius: 18px;
@@ -873,6 +877,7 @@
       <option value="16:9" selected>📐 16:9 Landscape</option>
       <option value="9:16">📐 9:16 Vertical</option>
       <option value="1:1">📐 1:1 Square</option>
+      <option value="code" disabled>📐 Same as code</option>
       <option value="4:5">📐 4:5 Portrait</option>
     </select>
     <select id="qualitySelect" onchange="changeStage()" title="Export Quality">
@@ -978,14 +983,14 @@
 </main>
 
 <div class="status-bar">
-  <span class="status-msg" id="statusText">Decoder v6.1.0 Ready — HTML, CSS, JS & Fast MP4.</span>
-  <span id="pwaStatusBadge">Decoder v6.1.0</span>
+  <span class="status-msg" id="statusText">Decoder v6.2.0 Ready — HTML, CSS, JS & Fast MP4.</span>
+  <span id="pwaStatusBadge">Decoder v6.2.0</span>
 </div>
 
 
 
 <script>
-  const CURRENT_APP_VERSION = "6.1.0";
+  const CURRENT_APP_VERSION = "6.2.0";
 
   if (window.pdfjsLib) {
     pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
@@ -1383,9 +1388,13 @@
   };
 
   function openWhatsApp(number, text) {
-    window.open(
-      `https://wa.me/${number}?text=${encodeURIComponent(text)}`,
-      '_blank', 'noopener');
+    const link = document.createElement('a');
+    link.href = `https://wa.me/${number}?text=${encodeURIComponent(text)}`;
+    link.target = '_blank';
+    link.rel = 'noopener';
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
   }
 
   function contactAdmin() {
@@ -1805,11 +1814,6 @@
       editor.value = html;
       cssEditor.value = '';
       jsEditor.value = '';
-      attachedFilesMap = {};
-      attachedAudio = null;
-      attachedSrt = null;
-      linkedKey = '';
-      document.getElementById('srtSyncControls').classList.add('hidden');
     }
     if (styles.length) {
       cssEditor.value = (await join(styles)).replace(/\n;\n/g, '\n');
@@ -2362,9 +2366,48 @@
     localStorage.setItem('decoder_saved_js', jsEditor.value);
   }
 
+  // one HTML file with <style> and <script> inside: move them
+  // into the CSS and JavaScript boxes
+  function splitInlineCode() {
+    if (cssEditor.value.trim() || jsEditor.value.trim()) return false;
+    const html = editor.value;
+    if (!/<canvas|<body|<html/i.test(html)) return false;
+    if (/<script[^>]*type=["']module["']/i.test(html)) return false;
+    const styles = [];
+    const scripts = [];
+    let out = html.replace(/<style\b[^>]*>([\s\S]*?)<\/style>/gi,
+      (m, css) => { styles.push(css.trim()); return ''; });
+    out = out.replace(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi,
+      (m, attrs, js) => {
+        if (/\bsrc\s*=/i.test(attrs)) return m;
+        if (/type\s*=\s*["'](?!text\/javascript)/i.test(attrs)) return m;
+        scripts.push(js.trim());
+        return '';
+      });
+    if (!styles.length && !scripts.length) return false;
+    if (styles.length) {
+      const tag = '<link rel="stylesheet" href="style.css">\n';
+      out = /<\/head>/i.test(out)
+        ? out.replace(/<\/head>/i, () => tag + '</head>') : tag + out;
+    }
+    if (scripts.length) {
+      const tag = '<script src="script.js"><\/script>\n';
+      const at = out.toLowerCase().lastIndexOf('</body>');
+      out = at >= 0 ? out.slice(0, at) + tag + out.slice(at) : out + tag;
+    }
+    editor.value = out.replace(/\n{3,}/g, '\n\n').trim();
+    cssEditor.value = styles.join('\n\n');
+    jsEditor.value = scripts.join('\n\n');
+    return true;
+  }
+
+  let lastLength = 0;
   let autoRunDebounce = null;
-  function onCodeInput() {
-    if (splitAiAnswer()) {
+  function onCodeInput(e) {
+    const grew = editor.value.length - lastLength > 300 ||
+      (e && e.inputType === 'insertFromPaste');
+    lastLength = editor.value.length;
+    if (splitAiAnswer() || (grew && splitInlineCode())) {
       statusText.textContent = '✨ Split into HTML, CSS and JavaScript.';
     }
     saveCode();
@@ -2389,11 +2432,20 @@
 
     pausePlayer();
     player.run++;
+    if (shapeCode !== code) {
+      shapeCode = code;
+      codeShape = null;
+      document.getElementById('ratioSelect').value = userRatio;
+    }
     fitStage();
     frame.onload = () => {
-      statusText.textContent = '✅ Live preview active.';
-      if (callback) callback();
-      else setTimeout(() => loadPlayer(getCombinedCode()), 250);
+      statusText.textContent =
+        codeShape ? shapeNote : '✅ Live preview active.';
+      setTimeout(() => {
+        settleShape();
+        if (callback) callback();
+        else loadPlayer(getCombinedCode());
+      }, 300);
     };
     frame.srcdoc = code;
   }
@@ -2442,14 +2494,13 @@
     await loadLinkedFiles(code);
 
     const fps = parseInt(document.getElementById('fpsSelect').value, 10) || 30;
-    const ratioVal = document.getElementById('ratioSelect').value;
     const qualityVal = document.getElementById('qualitySelect').value;
 
     recordBtn.disabled = true;
     recordBtn.textContent = '⚡ Rendering Fast...';
     statusText.textContent = '⚡ Rendering...';
     pausePlayer();
-    const size = computeTargetDimensions(ratioVal, qualityVal);
+    let size = computeTargetDimensions(currentRatio(), qualityVal);
     stageOverride = size;
 
     runHtmlPreview(() => {
@@ -2460,6 +2511,12 @@
           const srcCanvas = doc.querySelector('canvas');
           if (!srcCanvas) throw new Error('No <canvas> found in code.');
 
+          if (settleShape()) {
+            size = computeTargetDimensions(currentRatio(), qualityVal);
+            stageOverride = size;
+            fitStage();
+            await new Promise(r => setTimeout(r, 200));
+          }
           const { width, height } = size;
           if (typeof win.renderFrame === 'function') win.__hold = true;
           const sound = await buildSoundtrack(
@@ -2498,14 +2555,47 @@
               fastStart: 'in-memory'
             });
 
-            const bitrate = width >= 3840 ? 28_000_000 : (width >= 2560 ? 16_000_000 : 10_000_000);
+            const bitrate = Math.min(60_000_000, Math.max(8_000_000,
+              Math.round(width * height * fps * 0.2)));
             const videoEncoder = new VideoEncoder({
               output: (chunk, meta) => muxer.addVideoChunk(chunk, meta),
-              error: (err) => console.error(err)
+              error: (err) => { soundNote += ' ⚠️ Video: ' + err.message; }
             });
 
-            const avc = width * height > 2073600 ? 'avc1.640033' : 'avc1.420028';
-            videoEncoder.configure({ codec: avc, width, height, bitrate, framerate: fps });
+            // pick the best H.264 profile this phone can make
+            const mbs = Math.ceil(width / 16) * Math.ceil(height / 16);
+            const levels = [[0x28, 8192, 245760], [0x2A, 8704, 522240],
+              [0x32, 22080, 589824], [0x33, 36864, 983040],
+              [0x34, 36864, 2073600]];
+            const lv = (levels.find(x => mbs <= x[1] &&
+              mbs * fps <= x[2]) || levels[4])[0].toString(16);
+            let videoConfig = null;
+            for (const prof of ['6400', '4d00', '4200']) {
+              const config = {
+                codec: 'avc1.' + prof + lv, width, height, bitrate,
+                framerate: fps, latencyMode: 'quality',
+                bitrateMode: 'variable'
+              };
+              const test = VideoEncoder.isConfigSupported
+                ? await VideoEncoder.isConfigSupported(config)
+                : { supported: true };
+              if (test.supported) { videoConfig = config; break; }
+            }
+            if (!videoConfig) throw new Error('This phone cannot make MP4');
+            videoEncoder.configure(videoConfig);
+            const waitQueue = () => new Promise(done => {
+              const end = () => {
+                clearTimeout(timer);
+                if (videoEncoder.removeEventListener) {
+                  videoEncoder.removeEventListener('dequeue', end);
+                }
+                done();
+              };
+              const timer = setTimeout(end, 40);
+              if (videoEncoder.addEventListener) {
+                videoEncoder.addEventListener('dequeue', end);
+              }
+            });
 
             if (audioBuffer) {
               const audioEncoder = new AudioEncoder({
@@ -2541,6 +2631,7 @@
             compCanvas.width = width;
             compCanvas.height = height;
             const compCtx = compCanvas.getContext('2d');
+            compCtx.imageSmoothingQuality = 'high';
 
             const hasDeterministicRenderer = typeof win.renderFrame === 'function';
             const srtCues = (attachedSrt && srtOverlayEnabled) ? attachedSrt.cues : [];
@@ -2555,6 +2646,7 @@
                 await new Promise(r => requestAnimationFrame(r));
               }
 
+              let drewCue = false;
               compCtx.clearRect(0, 0, width, height);
               const fit = Math.min(
                 width / srcCanvas.width, height / srcCanvas.height);
@@ -2567,6 +2659,7 @@
                 const st = tSec + srtSyncOffsetSec;
                 const cue = srtCues.find(c => st >= c.start && st <= c.end);
                 if (cue) {
+                  drewCue = true;
                   const fontSize = Math.round(height * 0.032);
                   compCtx.font = `bold ${fontSize}px "Noto Sans Bengali", "Segoe UI", sans-serif`;
                   compCtx.textAlign = 'center';
@@ -2582,17 +2675,20 @@
                 }
               }
 
-              const frameObj = new VideoFrame(compCanvas, {
+              const straight = !drewCue && srcCanvas.width === width &&
+                srcCanvas.height === height;
+              const frameObj = new VideoFrame(
+                straight ? srcCanvas : compCanvas, {
                 timestamp: Math.round(tSec * 1_000_000),
                 duration: Math.round(1_000_000 / fps)
               });
               videoEncoder.encode(frameObj, { keyFrame: f % (fps * 2) === 0 });
               frameObj.close();
 
+              if (videoEncoder.encodeQueueSize > 6) await waitQueue();
               if (f % 15 === 0) {
                 const pct = Math.round((f / totalFrames) * 100);
                 timerBadge.textContent = `⚡ ${pct}%`;
-                if (videoEncoder.encodeQueueSize > 8) await videoEncoder.flush();
                 await new Promise(r => setTimeout(r, 0));
               }
             }
@@ -2610,114 +2706,4 @@
             timerBadge.textContent = `Done in ${elapsedSec}s`;
             statusText.textContent = `🎉 Downloaded ${width}×${height} MP4 in ${elapsedSec} seconds!` + soundNote;
           } else {
-            throw new Error('WebCodecs unavailable');
-          }
-        } catch (err) {
-          statusText.textContent = '⚠️ Export notice: ' + err.message;
-        } finally {
-          recordBtn.disabled = false;
-          recordBtn.textContent = '⚡ Fast Download MP4';
-          stageOverride = null;
-          setTimeout(() => {
-            const note = statusText.textContent;
-            runHtmlPreview(() => {
-              statusText.textContent = note;
-              setTimeout(() => loadPlayer(getCombinedCode()), 250);
-            });
-          }, 100);
-        }
-      }, 250);
-    });
-  }
-
-  // ===== FIXED SIZE STAGE =====
-  let stageOverride = null;
-  function stageSize() {
-    if (stageOverride) return stageOverride;
-    const ratio = document.getElementById('ratioSelect').value;
-    const q = document.getElementById('qualitySelect').value;
-    return computeTargetDimensions(ratio, q === '720' ? '720' : '1080');
-  }
-
-  // the code always sees the same window size; we only zoom it
-  function fitStage() {
-    const box = document.getElementById('htmlPreviewContainer');
-    const { width, height } = stageSize();
-    const scale = Math.min(
-      box.clientWidth / width, box.clientHeight / height) || 0.1;
-    Object.assign(frame.style, {
-      position: 'absolute', left: '50%', top: '50%',
-      width: width + 'px', height: height + 'px',
-      maxWidth: 'none', maxHeight: 'none', flex: 'none', border: '0',
-      transform: `translate(-50%, -50%) scale(${scale})`
-    });
-  }
-  function changeStage() { fitStage(); runHtmlPreview(); }
-
-  // ===== SOUNDS: voice, music, effects =====
-  const SOUND_RATE = 48000;
-  const soundCache = new Map();
-
-  function makeEffect(name) {
-    const length = { pop: 0.15, click: 0.05, whoosh: 0.7,
-      ding: 1.0, boom: 0.9 }[name];
-    if (!length) return null;
-    const buf = new AudioBuffer({
-      length: Math.round(length * SOUND_RATE), sampleRate: SOUND_RATE
-    });
-    const data = buf.getChannelData(0);
-    let low = 0;
-    for (let i = 0; i < data.length; i++) {
-      const t = i / SOUND_RATE;
-      const p = t / length;
-      const noise = Math.random() * 2 - 1;
-      const sine = (f) => Math.sin(2 * Math.PI * f * t);
-      if (name === 'pop') data[i] = sine(500 - 1500 * t) * (1 - p) ** 2;
-      if (name === 'click') data[i] = noise * (1 - p) ** 4;
-      if (name === 'ding') {
-        data[i] = (sine(1320) + 0.4 * sine(2640)) * 0.6 * (1 - p) ** 3;
-      }
-      if (name === 'boom') {
-        data[i] = sine(90 - 40 * p) * (1 - p) ** 2;
-      }
-      if (name === 'whoosh') {
-        low += (noise - low) * (0.02 + 0.2 * Math.sin(Math.PI * p));
-        data[i] = low * Math.sin(Math.PI * p) * 1.6;
-      }
-    }
-    return buf;
-  }
-
-  async function decodeSound(key, getBytes) {
-    if (!soundCache.has(key)) {
-      const ctx = new OfflineAudioContext(2, 1, SOUND_RATE);
-      soundCache.set(key, await ctx.decodeAudioData(await getBytes()));
-    }
-    return soundCache.get(key);
-  }
-
-  function uploadedSounds() {
-    return Object.values(attachedFilesMap).filter(f => f.type === 'audio');
-  }
-
-  // reads "const SOUNDS = [...]" from the code and mixes everything
-  async function buildSoundtrack(win, codeLength) {
-    let list = [];
-    try {
-      list = win.eval('typeof SOUNDS === "undefined" ? [] : SOUNDS') || [];
-    } catch (e) {}
-    const uploads = uploadedSounds();
-    const tracks = [];
-    const failed = [];
-    let usedFile = false;
-    const findUpload = (file, name) => uploads.find(
-      u => u.url === file || u.origName.toLowerCase() === name);
-    const add = async (item) => {
-      const file = String(item.file || '');
-      const name = file.split('?')[0].split('/').pop().toLowerCase();
-      try {
-        let buffer;
-        if (/^sfx:/i.test(file)) {
-          buffer = makeEffect(file.slice(4).toLowerCase());
-        } else if (findUpload(file, name)) {
-          // the app may already have turned the name into a 
+       
