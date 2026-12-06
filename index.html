@@ -1013,17 +1013,37 @@
   document.addEventListener('click', onTap, true);
   document.addEventListener('touchend', onTap, true);
   var errs = [];
+  var lastTxt = '';
+  var healed = false;
   function info() {
     var el = document.getElementById('bootInfo');
     if (!el) return;
-    el.textContent = 'Boot: main ' + (window.__m1 ? 'start' : 'NO') +
+    var ss = document.getElementsByTagName('script'), sig = '';
+    for (var i = 0; i < ss.length; i++) {
+      var t = ss[i].text;
+      if (t.indexOf(MARK) > -1) {
+        var h = 0;
+        for (var k = 0; k < t.length; k++) {
+          h = (h * 31 + t.charCodeAt(k)) >>> 0;
+        }
+        sig = ' sig ' + t.length + '/' + h;
+      }
+    }
+    el.textContent = 'Boot' + sig + ': main ' + (window.__m1 ? 'start' : 'NO') +
       '/' + (window.__m2 ? 'end' : 'NO') + ' fn ' +
       (typeof window.switchAuthTab) +
       (errs.length ? ' | ' + errs.join(' | ') : '');
   }
   window.addEventListener('error', function (e) {
     var m = (e.message || (e.target && e.target.src) || 'unknown') +
-      ' L' + (e.lineno || '?');
+      ' L' + (e.lineno || '?') + ':' + (e.colno || '?');
+    if (lastTxt && e.lineno && /Syntax/.test(e.message || '')) {
+      var ln = lastTxt.split('\n');
+      var c = e.colno || 0;
+      m += ' >>' + (ln[e.lineno - 2] || '').trim().slice(0, 60) +
+        ' // ' + (ln[e.lineno - 1] || '').slice(Math.max(0, c - 40), c + 30) +
+        '<<';
+    }
     if (errs.length < 3) errs.push(m);
     var box = document.getElementById('authErrorMsg');
     var res = e.target && e.target !== window;
@@ -1034,6 +1054,7 @@
   var MARK = 'window.__m' + '1 = 1';
   function run(txt, how) {
     try {
+      lastTxt = txt;
       var el = document.createElement('script');
       el.text = txt;
       document.head.appendChild(el);
@@ -1042,7 +1063,8 @@
     info();
   }
   function heal() {
-    if (window.__m1) return;
+    if (window.__m1 || healed) return;
+    healed = true;
     var ss = document.getElementsByTagName('script');
     for (var i = 0; i < ss.length; i++) {
       if (ss[i].text.indexOf(MARK) > -1) {
@@ -2706,23 +2728,4 @@
                 }
                 const audioData = new AudioData({
                   format: 'f32-planar',
-                  sampleRate: audioBuffer.sampleRate,
-                  numberOfFrames: len,
-                  numberOfChannels: chCount,
-                  timestamp: Math.round((offset / audioBuffer.sampleRate) * 1_000_000),
-                  data: planar
-                });
-                audioEncoder.encode(audioData);
-                audioData.close();
-              }
-              await audioEncoder.flush();
-            }
-
-            const compCanvas = document.createElement('canvas');
-            compCanvas.width = width;
-            compCanvas.height = height;
-            const compCtx = compCanvas.getContext('2d');
-            compCtx.imageSmoothingQuality = 'high';
-
-            const hasDeterministicRenderer = typeof win.renderFrame === 'function';
-            const srtCues 
+                  sampleRate
