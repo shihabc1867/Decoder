@@ -1,4 +1,4 @@
-const CACHE_NAME = 'decoder-studio-v5.4';
+const CACHE_NAME = 'decoder-studio-v6.2.0';
 const CORE_ASSETS = [
   './manifest.json',
   './icon-192.png',
