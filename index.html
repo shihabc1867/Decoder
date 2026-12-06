@@ -1283,8 +1283,9 @@
       return;
     }
     if (account.expiresAt <= nowMs()) {
-      msg.textContent = '⚠️ Your time has ended. Buy a plan below.';
-      openPlanModal();
+      byId('payMobile').value = mobile;
+      msg.textContent =
+        '⚠️ Your time has ended. Tap Plans & Payment below.';
       return;
     }
     startSession({ role: 'member', id: mobile });
@@ -1329,7 +1330,7 @@
 
   function lockApp(message) {
     localStorage.removeItem('decoder_auth_session');
-    ['adminModal', 'reportModal'].forEach(closeModal);
+    ['adminModal', 'reportModal', 'planModal'].forEach(closeModal);
     pausePlayer();
     byId('previewFrame').srcdoc = '';
     byId('authOverlay').classList.remove('hidden');
@@ -1351,7 +1352,6 @@
       if (left <= 0) {
         lockApp('⚠️ Your time has ended. Buy a plan or enter a code.');
         byId('payMobile').value = session.id;
-        openPlanModal();
         return;
       }
       byId('sessionUserBadge').textContent =
@@ -2705,5 +2705,4 @@
 
             timerBadge.textContent = `Done in ${elapsedSec}s`;
             statusText.textContent = `🎉 Downloaded ${width}×${height} MP4 in ${elapsedSec} seconds!` + soundNote;
-          } else {
-       
+    
