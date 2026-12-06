@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="app-version" content="6.0.0" />
+  <meta name="app-version" content="6.1.0" />
   <meta name="theme-color" content="#0f172a" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -407,15 +407,39 @@
       background: #000000 !important;
     }
 
-    .preview-container.is-fullscreen iframe,
-    .preview-container.is-fullscreen #pyPreviewCanvas {
-      width: 100vw !important;
-      height: 100vh !important;
-      max-width: 100vw !important;
-      max-height: 100vh !important;
-      border: none !important;
-      border-radius: 0 !important;
-      object-fit: contain;
+    .preview-container.is-fullscreen {
+      bottom: auto !important;
+      height: calc(100dvh - 56px) !important;
+    }
+    #playerBar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 10px;
+      background: var(--panel);
+    }
+    #playerBar input { flex: 1; min-width: 0; height: 30px; }
+    #playBtn { width: 44px; height: 34px; }
+    #timeLabel { font-size: 0.75rem; font-family: monospace; }
+    body.fs #playerBar {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 56px;
+      z-index: 9700;
+    }
+    #backToast {
+      position: fixed;
+      bottom: 80px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #111827;
+      color: #ffffff;
+      padding: 10px 18px;
+      border-radius: 20px;
+      z-index: 20000;
+      white-space: nowrap;
     }
 
     .exit-fs-btn {
@@ -845,17 +869,15 @@
 <div class="toolbar">
   <!-- 1. HTML / Canvas Controls -->
   <div class="tool-group" id="toolbar-html">
-    <select id="ratioSelect" onchange="applyResolutionPreset()" title="Aspect Ratio">
-      <option value="auto" selected>📐 Ratio: Auto</option>
-      <option value="16:9">📐 16:9 Landscape</option>
+    <select id="ratioSelect" onchange="changeStage()" title="Aspect Ratio">
+      <option value="16:9" selected>📐 16:9 Landscape</option>
       <option value="9:16">📐 9:16 Vertical</option>
       <option value="1:1">📐 1:1 Square</option>
       <option value="4:5">📐 4:5 Portrait</option>
     </select>
-    <select id="qualitySelect" onchange="applyResolutionPreset()" title="Export Quality">
-      <option value="auto" selected>🎞️ Quality: Auto</option>
+    <select id="qualitySelect" onchange="changeStage()" title="Export Quality">
       <option value="720">🎞️ 720p HD</option>
-      <option value="1080">🎞️ 1080p Full HD</option>
+      <option value="1080" selected>🎞️ 1080p Full HD</option>
       <option value="1440">🎞️ 2K QHD</option>
       <option value="2160">🎞️ 4K UHD</option>
     </select>
@@ -945,19 +967,25 @@
       <button id="exitHtmlFsBtn" class="exit-fs-btn hidden" onclick="exitAllFullscreen()">✕ Exit Fullscreen</button>
       <iframe id="previewFrame" sandbox="allow-scripts allow-same-origin allow-downloads allow-modals allow-popups allow-forms"></iframe>
     </div>
+    <div id="playerBar">
+      <button type="button" id="playBtn" onclick="togglePlay()">▶</button>
+      <input type="range" id="seekBar" min="0" max="1000" value="0"
+        oninput="seekTo(this.value)">
+      <span id="timeLabel">0:00 / 0:00</span>
+    </div>
   </section>
 
 </main>
 
 <div class="status-bar">
-  <span class="status-msg" id="statusText">Decoder v6.0.0 Ready — HTML, CSS, JS & Fast MP4.</span>
-  <span id="pwaStatusBadge">Decoder v6.0.0</span>
+  <span class="status-msg" id="statusText">Decoder v6.1.0 Ready — HTML, CSS, JS & Fast MP4.</span>
+  <span id="pwaStatusBadge">Decoder v6.1.0</span>
 </div>
 
 
 
 <script>
-  const CURRENT_APP_VERSION = "6.0.0";
+  const CURRENT_APP_VERSION = "6.1.0";
 
   if (window.pdfjsLib) {
     pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
@@ -997,7 +1025,15 @@
         await Promise.all(keys.map(k => caches.delete(k)));
       }
     } catch (e) {}
-    window.location.reload();
+    if (pendingVersion) {
+      localStorage.setItem('decoder_update_tried', pendingVersion);
+    }
+    location.replace(location.pathname + '?u=' + Date.now());
+  }
+
+  let pendingVersion = '';
+  function isNewer(a, b) {
+    return a.localeCompare(b, undefined, { numeric: true }) > 0;
   }
 
   async function checkForServerUpdate() {
@@ -1007,7 +1043,9 @@
       if (res.ok) {
         const text = await res.text();
         const match = text.match(/<meta\s+name=["']app-version["']\s+content=["']([^"']+)["']/i);
-        if (match && match[1] && match[1] !== CURRENT_APP_VERSION) {
+        if (match && isNewer(match[1], CURRENT_APP_VERSION) &&
+            localStorage.getItem('decoder_update_tried') !== match[1]) {
+          pendingVersion = match[1];
           triggerUpdateAvailableUI(match[1]);
         }
       }
@@ -1019,14 +1057,6 @@
       try {
         const reg = await navigator.serviceWorker.register('./sw.js');
         swRegistrationRef = reg;
-        if (reg.waiting && navigator.serviceWorker.controller) triggerUpdateAvailableUI("Latest");
-        reg.addEventListener('updatefound', () => {
-          const nw = reg.installing;
-          if (!nw) return;
-          nw.addEventListener('statechange', () => {
-            if (nw.state === 'installed' && navigator.serviceWorker.controller) triggerUpdateAvailableUI("Latest");
-          });
-        });
         reg.update().catch(() => {});
       } catch (e) {}
       checkForServerUpdate();
@@ -1295,6 +1325,7 @@
   function lockApp(message) {
     localStorage.removeItem('decoder_auth_session');
     ['adminModal', 'reportModal'].forEach(closeModal);
+    pausePlayer();
     byId('previewFrame').srcdoc = '';
     byId('authOverlay').classList.remove('hidden');
     byId('authErrorMsg').textContent = message || '';
@@ -1857,32 +1888,20 @@
     return { width, height };
   }
 
-  function applyResolutionPreset() {
-    const ratioVal = document.getElementById('ratioSelect').value;
-    const qualityVal = document.getElementById('qualitySelect').value;
-    if (ratioVal === 'auto' && qualityVal === 'auto') {
-      frame.style.width = '100%';
-      frame.style.height = '100%';
-      frame.style.aspectRatio = 'auto';
-    } else {
-      const { width, height } = computeTargetDimensions(ratioVal, qualityVal, 1920, 1080);
-      frame.style.aspectRatio = `${width} / ${height}`;
-      if (height > width) { frame.style.width = 'auto'; frame.style.height = '96%'; }
-      else { frame.style.width = '96%'; frame.style.height = 'auto'; }
-    }
-  }
-
   // ================= PERSISTENT FULLSCREEN =================
   function enterHtmlFullscreen() {
     const container = document.getElementById('htmlPreviewContainer');
     container.classList.add('is-fullscreen');
+    document.body.classList.add('fs');
+    setTimeout(fitStage, 60);
     document.getElementById('exitHtmlFsBtn').classList.remove('hidden');
   }
 
   function exitAllFullscreen() {
     document.getElementById('htmlPreviewContainer').classList.remove('is-fullscreen');
     document.getElementById('exitHtmlFsBtn').classList.add('hidden');
-    applyResolutionPreset();
+    document.body.classList.remove('fs');
+    setTimeout(fitStage, 60);
   }
 
   document.addEventListener('keydown', (e) => {
@@ -1952,6 +1971,14 @@
 </style>
 <script>
 (function() {
+  const nativeFrame = window.requestAnimationFrame.bind(window);
+  window.requestAnimationFrame = (cb) =>
+    nativeFrame((ts) => { if (!window.__hold) cb(ts); });
+  const nativePlay = HTMLMediaElement.prototype.play;
+  HTMLMediaElement.prototype.play = function() {
+    if (this.tagName === 'AUDIO') this.muted = true;
+    return nativePlay.apply(this, arguments);
+  };
   const ASSET_MAP = ${JSON.stringify(assetLookup)};
   const TEXT_MAP = ${JSON.stringify(textAssetLookup)};
   const FALLBACK_AUDIO = ${JSON.stringify(fallbackAudioUrl)};
@@ -2015,7 +2042,7 @@
     const startTs = performance.now();
     function syncSrtLoop() {
       const audioEl = document.querySelector('audio');
-      let nowSec = (audioEl && !isNaN(audioEl.currentTime) && (audioEl.currentTime > 0 || !audioEl.paused))
+      let nowSec = window.__t !== undefined ? window.__t : (audioEl && !isNaN(audioEl.currentTime) && (audioEl.currentTime > 0 || !audioEl.paused))
         ? audioEl.currentTime
         : (performance.now() - startTs) / 1000;
 
@@ -2027,9 +2054,9 @@
       } else {
         hud.style.display = 'none';
       }
-      requestAnimationFrame(syncSrtLoop);
+      nativeFrame(syncSrtLoop);
     }
-    requestAnimationFrame(syncSrtLoop);
+    nativeFrame(syncSrtLoop);
   });
 })();
 <\/script>`;
@@ -2052,7 +2079,6 @@
   let deferredInstallPrompt = null;
 
   function detectProjectDuration(code) {
-    if (attachedAudio && attachedAudio.duration > 0) return attachedAudio.duration;
     if (attachedSrt && attachedSrt.cues.length > 0) {
       const lastCue = attachedSrt.cues[attachedSrt.cues.length - 1];
       if (lastCue.end > 0.5) return lastCue.end + 0.5;
@@ -2361,9 +2387,13 @@
     code = buildHtmlWithStabilizerAndAssets(code);
     updateAutoDurationBadge();
 
+    pausePlayer();
+    player.run++;
+    fitStage();
     frame.onload = () => {
       statusText.textContent = '✅ Live preview active.';
       if (callback) callback();
+      else setTimeout(() => loadPlayer(getCombinedCode()), 250);
     };
     frame.srcdoc = code;
   }
@@ -2411,15 +2441,16 @@
     if (!code) { statusText.textContent = '⚠️ Code editor is empty.'; return; }
     await loadLinkedFiles(code);
 
-    const duration = detectProjectDuration(code);
     const fps = parseInt(document.getElementById('fpsSelect').value, 10) || 30;
-    const totalFrames = Math.max(1, Math.ceil(duration * fps));
     const ratioVal = document.getElementById('ratioSelect').value;
     const qualityVal = document.getElementById('qualitySelect').value;
 
     recordBtn.disabled = true;
     recordBtn.textContent = '⚡ Rendering Fast...';
-    statusText.textContent = `⚡ Fast-rendering ${totalFrames} frames with Audio & SRT Sync...`;
+    statusText.textContent = '⚡ Rendering...';
+    pausePlayer();
+    const size = computeTargetDimensions(ratioVal, qualityVal);
+    stageOverride = size;
 
     runHtmlPreview(() => {
       setTimeout(async () => {
@@ -2429,36 +2460,41 @@
           const srcCanvas = doc.querySelector('canvas');
           if (!srcCanvas) throw new Error('No <canvas> found in code.');
 
-          const { width, height } = computeTargetDimensions(
-            ratioVal,
-            qualityVal,
-            srcCanvas.width || 1920,
-            srcCanvas.height || 1080
-          );
-
-          if (ratioVal !== 'auto' || qualityVal !== 'auto') {
-            srcCanvas.width = width;
-            srcCanvas.height = height;
-            win.dispatchEvent(new Event('resize'));
-          }
+          const { width, height } = size;
+          if (typeof win.renderFrame === 'function') win.__hold = true;
+          const sound = await buildSoundtrack(
+            win, detectProjectDuration(code));
+          const duration = sound.duration;
+          const totalFrames = Math.max(1, Math.ceil(duration * fps));
+          let soundNote = sound.failed.length
+            ? ` ⚠️ Sound not found: ${sound.failed.join(', ')}` : '';
 
           if (typeof VideoEncoder !== 'undefined' && typeof Mp4Muxer !== 'undefined') {
             const muxerTarget = new Mp4Muxer.ArrayBufferTarget();
-            const hasAudio = !!attachedAudio && !!attachedAudio.arrayBuffer && typeof AudioEncoder !== 'undefined';
-
-            let audioBuffer = null;
-            if (hasAudio) {
-              try {
-                const actx = new (window.AudioContext || window.webkitAudioContext)();
-                audioBuffer = await actx.decodeAudioData(attachedAudio.arrayBuffer.slice(0));
-                await actx.close();
-              } catch (e) { audioBuffer = null; }
+            let audioBuffer = sound.mix;
+            let audioConfig = null;
+            if (audioBuffer && typeof AudioEncoder !== 'undefined') {
+              for (const codec of ['mp4a.40.2', 'opus']) {
+                const config = {
+                  codec, numberOfChannels: 2,
+                  sampleRate: SOUND_RATE, bitrate: 128000
+                };
+                const test = await AudioEncoder.isConfigSupported(config);
+                if (test.supported) { audioConfig = config; break; }
+              }
+            }
+            if (audioBuffer && !audioConfig) {
+              audioBuffer = null;
+              soundNote += ' ⚠️ This phone cannot write sound.';
             }
 
             const muxer = new Mp4Muxer.Muxer({
               target: muxerTarget,
               video: { codec: 'avc', width, height },
-              audio: audioBuffer ? { codec: 'aac', numberOfChannels: Math.min(2, audioBuffer.numberOfChannels), sampleRate: audioBuffer.sampleRate } : undefined,
+              audio: audioConfig ? {
+                codec: audioConfig.codec === 'opus' ? 'opus' : 'aac',
+                numberOfChannels: 2, sampleRate: SOUND_RATE
+              } : undefined,
               fastStart: 'in-memory'
             });
 
@@ -2468,15 +2504,16 @@
               error: (err) => console.error(err)
             });
 
-            videoEncoder.configure({ codec: 'avc1.420028', width, height, bitrate, framerate: fps });
+            const avc = width * height > 2073600 ? 'avc1.640033' : 'avc1.420028';
+            videoEncoder.configure({ codec: avc, width, height, bitrate, framerate: fps });
 
             if (audioBuffer) {
               const audioEncoder = new AudioEncoder({
                 output: (chunk, meta) => muxer.addAudioChunk(chunk, meta),
-                error: (err) => console.error(err)
+                error: (err) => { soundNote += ' ⚠️ Sound: ' + err.message; }
               });
-              const chCount = Math.min(2, audioBuffer.numberOfChannels);
-              audioEncoder.configure({ codec: 'mp4a.40.2', numberOfChannels: chCount, sampleRate: audioBuffer.sampleRate, bitrate: 192_000 });
+              const chCount = 2;
+              audioEncoder.configure(audioConfig);
 
               const maxSamples = Math.min(audioBuffer.length, Math.ceil(duration * audioBuffer.sampleRate));
               const chunkSamples = audioBuffer.sampleRate;
@@ -2519,7 +2556,12 @@
               }
 
               compCtx.clearRect(0, 0, width, height);
-              compCtx.drawImage(srcCanvas, 0, 0, width, height);
+              const fit = Math.min(
+                width / srcCanvas.width, height / srcCanvas.height);
+              const dw = srcCanvas.width * fit;
+              const dh = srcCanvas.height * fit;
+              compCtx.drawImage(
+                srcCanvas, (width - dw) / 2, (height - dh) / 2, dw, dh);
 
               if (srtCues.length) {
                 const st = tSec + srtSyncOffsetSec;
@@ -2566,7 +2608,7 @@
             a.click();
 
             timerBadge.textContent = `Done in ${elapsedSec}s`;
-            statusText.textContent = `🎉 Downloaded ${width}×${height} MP4 in ${elapsedSec} seconds!`;
+            statusText.textContent = `🎉 Downloaded ${width}×${height} MP4 in ${elapsedSec} seconds!` + soundNote;
           } else {
             throw new Error('WebCodecs unavailable');
           }
@@ -2575,134 +2617,107 @@
         } finally {
           recordBtn.disabled = false;
           recordBtn.textContent = '⚡ Fast Download MP4';
+          stageOverride = null;
+          setTimeout(() => {
+            const note = statusText.textContent;
+            runHtmlPreview(() => {
+              statusText.textContent = note;
+              setTimeout(() => loadPlayer(getCombinedCode()), 250);
+            });
+          }, 100);
         }
       }, 250);
     });
   }
 
-  // ================= HELPERS =================
-  function loadSample(type) {
-    editor.value = samples[type];
-    cssEditor.value = '';
-    jsEditor.value = '';
-    showCode('html');
-    saveCode();
-    updateAutoDurationBadge();
-    runHtmlPreview();
+  // ===== FIXED SIZE STAGE =====
+  let stageOverride = null;
+  function stageSize() {
+    if (stageOverride) return stageOverride;
+    const ratio = document.getElementById('ratioSelect').value;
+    const q = document.getElementById('qualitySelect').value;
+    return computeTargetDimensions(ratio, q === '720' ? '720' : '1080');
   }
 
-  function clearEditor() {
-    editor.value = '';
-    cssEditor.value = '';
-    jsEditor.value = '';
-    frame.srcdoc = '';
-    saveCode();
-    loadLinkedFiles('');
-    showCode('html');
-    updateAutoDurationBadge();
-    statusText.textContent = 'Editor cleared.';
+  // the code always sees the same window size; we only zoom it
+  function fitStage() {
+    const box = document.getElementById('htmlPreviewContainer');
+    const { width, height } = stageSize();
+    const scale = Math.min(
+      box.clientWidth / width, box.clientHeight / height) || 0.1;
+    Object.assign(frame.style, {
+      position: 'absolute', left: '50%', top: '50%',
+      width: width + 'px', height: height + 'px',
+      maxWidth: 'none', maxHeight: 'none', flex: 'none', border: '0',
+      transform: `translate(-50%, -50%) scale(${scale})`
+    });
+  }
+  function changeStage() { fitStage(); runHtmlPreview(); }
+
+  // ===== SOUNDS: voice, music, effects =====
+  const SOUND_RATE = 48000;
+  const soundCache = new Map();
+
+  function makeEffect(name) {
+    const length = { pop: 0.15, click: 0.05, whoosh: 0.7,
+      ding: 1.0, boom: 0.9 }[name];
+    if (!length) return null;
+    const buf = new AudioBuffer({
+      length: Math.round(length * SOUND_RATE), sampleRate: SOUND_RATE
+    });
+    const data = buf.getChannelData(0);
+    let low = 0;
+    for (let i = 0; i < data.length; i++) {
+      const t = i / SOUND_RATE;
+      const p = t / length;
+      const noise = Math.random() * 2 - 1;
+      const sine = (f) => Math.sin(2 * Math.PI * f * t);
+      if (name === 'pop') data[i] = sine(500 - 1500 * t) * (1 - p) ** 2;
+      if (name === 'click') data[i] = noise * (1 - p) ** 4;
+      if (name === 'ding') {
+        data[i] = (sine(1320) + 0.4 * sine(2640)) * 0.6 * (1 - p) ** 3;
+      }
+      if (name === 'boom') {
+        data[i] = sine(90 - 40 * p) * (1 - p) ** 2;
+      }
+      if (name === 'whoosh') {
+        low += (noise - low) * (0.02 + 0.2 * Math.sin(Math.PI * p));
+        data[i] = low * Math.sin(Math.PI * p) * 1.6;
+      }
+    }
+    return buf;
   }
 
-  function copySmartPrompt() {
-    const prompt = [
-      'Create a high-quality 3D motion graphics',
-      'animation with HTML, CSS and JavaScript.',
-      '',
-      'OUTPUT',
-      '- Best: ONE complete HTML file with CSS and',
-      '  JavaScript inside it. If you split, give',
-      '  exactly three code blocks: html, css,',
-      '  javascript, linked as style.css, script.js.',
-      '',
-      'FILES (very important)',
-      '- I will NOT upload, add or edit any file or',
-      '  link. YOU must put every link in the code',
-      '  yourself: images, audio, video, fonts, SRT.',
-      '- Never write placeholders such as',
-      '  "your-link-here" or a local file name.',
-      '- Use only real, direct, public https file',
-      '  URLs that allow cross-origin (CORS) use,',
-      '  for example upload.wikimedia.org or',
-      '  cdn.jsdelivr.net. Never invent a URL.',
-      '- If you cannot confirm a real URL, draw or',
-      '  animate that item with code instead.',
-      '- The animation must still work if a file',
-      '  fails to load.',
-      '- Images: set img.crossOrigin = "anonymous"',
-      '  before img.src, then draw on the canvas.',
-      '- Video: add a hidden element in the HTML:',
-      '  <video crossorigin="anonymous" muted loop',
-      '  autoplay playsinline preload="auto"',
-      '  src="https://..." style="display:none">',
-      '  </video>',
-      '  Draw it with drawImage in renderFrame.',
-      '  Never call play, pause or set currentTime.',
-      '- Sound: const AUDIO_URL = "https://...";',
-      '- Subtitles: const SRT_URL = "https://...";',
-      '  The app adds sound and subtitles to the',
-      '  video itself: do not play or draw them.',
-      '  Leave these lines out if not needed.',
-      '',
-      'ANIMATION',
-      '- One full-viewport <canvas>, 2D context.',
-      '  Do the 3D yourself: perspective, depth',
-      '  sorting, shading, smooth camera motion.',
-      '- No type="module". Define globally:',
-      '  const TOTAL_DURATION = 10.0;',
-      '  function renderFrame(t) { }',
-      '  t is in seconds. The same t must always',
-      '  draw the same picture.',
-      '- Preview with a requestAnimationFrame loop.',
-      '- Draw ALL text and graphics on the canvas.',
-      '  HTML elements are not recorded.',
-      '- Size everything from canvas.width and',
-      '  canvas.height. Handle window resize.',
-      '',
-      'Topic: [Write your topic here]'
-    ].join('\n');
-    navigator.clipboard.writeText(prompt);
-    statusText.textContent = '✨ 3D AI Prompt copied!';
+  async function decodeSound(key, getBytes) {
+    if (!soundCache.has(key)) {
+      const ctx = new OfflineAudioContext(2, 1, SOUND_RATE);
+      soundCache.set(key, await ctx.decodeAudioData(await getBytes()));
+    }
+    return soundCache.get(key);
   }
 
-  function copyMyFilesPrompt() {
-    const lines = [
-      'I have attached my files.',
-      'Make a 3D motion graphics video',
-      'using HTML, CSS and JavaScript.',
-      '',
-      'MY FILES',
-      '- Use my attached files, with their',
-      '  EXACT file names (same spelling',
-      '  and same extension).',
-      '- Do not rename them. Do not use',
-      '  online links, base64 or',
-      '  placeholders for them.',
-      '- I will upload the same files into',
-      '  my app with your code.',
-      '- Look at the files and decide where',
-      '  each one fits in the video.',
-      '- First list the file names you see.',
-      '',
-      'HOW TO USE FILES',
-      '- Image: img.src = "name.jpg";',
-      '  then drawImage on the canvas.',
-      '- Video: put in the HTML:',
-      '  <video src="name.mp4" muted loop',
-      '  autoplay playsinline preload="auto"',
-      '  style="display:none"></video>',
-      '  Draw it with drawImage. Never call',
-      '  play, pause or set currentTime.',
-      '- Voice or music: do NOT add any',
-      '  audio code. My app adds the sound.',
-      '  Match the scene timing to it.',
-      '- SRT: do NOT show subtitles in code.',
-      '  My app adds them.',
-      '',
-      'CODE RULES',
-      '- Give ONE complete index.html with',
-      '  CSS and JavaScript inside.',
-      '- One full-viewport <canvas>, 2D',
-      '  context, no type="module".',
-      '- Define globally:',
-      '  const TOTAL_DURATION = 10.0;',
-      
+  function uploadedSounds() {
+    return Object.values(attachedFilesMap).filter(f => f.type === 'audio');
+  }
+
+  // reads "const SOUNDS = [...]" from the code and mixes everything
+  async function buildSoundtrack(win, codeLength) {
+    let list = [];
+    try {
+      list = win.eval('typeof SOUNDS === "undefined" ? [] : SOUNDS') || [];
+    } catch (e) {}
+    const uploads = uploadedSounds();
+    const tracks = [];
+    const failed = [];
+    let usedFile = false;
+    const findUpload = (file, name) => uploads.find(
+      u => u.url === file || u.origName.toLowerCase() === name);
+    const add = async (item) => {
+      const file = String(item.file || '');
+      const name = file.split('?')[0].split('/').pop().toLowerCase();
+      try {
+        let buffer;
+        if (/^sfx:/i.test(file)) {
+          buffer = makeEffect(file.slice(4).toLowerCase());
+        } else if (findUpload(file, name)) {
+          // the app may already have turned the name into a 
