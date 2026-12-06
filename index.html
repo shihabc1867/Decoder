@@ -830,6 +830,8 @@
       💳 Plans & Payment</button>
     <button type="button" class="wide" onclick="contactAdmin()">
       💬 WhatsApp Admin</button>
+    <div id="bootInfo" style="font-size:11px;color:#94a3b8;
+      margin-top:8px;word-break:break-all;text-align:center"></div>
   </div>
 </div>
 
@@ -1010,16 +1012,31 @@
   }
   document.addEventListener('click', onTap, true);
   document.addEventListener('touchend', onTap, true);
+  var errs = [];
+  function info() {
+    var el = document.getElementById('bootInfo');
+    if (!el) return;
+    el.textContent = 'Boot: main ' + (window.__m1 ? 'start' : 'NO') +
+      '/' + (window.__m2 ? 'end' : 'NO') + ' fn ' +
+      (typeof window.switchAuthTab) +
+      (errs.length ? ' | ' + errs.join(' | ') : '');
+  }
   window.addEventListener('error', function (e) {
+    var m = (e.message || (e.target && e.target.src) || 'unknown') +
+      ' L' + (e.lineno || '?');
+    if (errs.length < 3) errs.push(m);
     var box = document.getElementById('authErrorMsg');
-    if (box && !box.textContent) {
-      box.textContent = '⚠️ Error: ' + (e.message || 'unknown') +
-        ' (line ' + (e.lineno || '?') + ')';
-    }
+    var res = e.target && e.target !== window;
+    if (box && !res && !box.textContent) box.textContent = '⚠️ ' + m;
+    info();
+  }, true);
+  window.addEventListener('load', function () {
+    info(); setTimeout(info, 1500);
   });
 })();
 </script>
 <script>
+  window.__m1 = 1;
   const CURRENT_APP_VERSION = "6.2.0";
 
   if (window.pdfjsLib) {
@@ -2695,19 +2712,4 @@
                   compCtx.textAlign = 'center';
                   const textW = Math.min(width * 0.88, compCtx.measureText(cue.text).width + 36);
                   const boxH = fontSize * 1.65;
-                  const boxY = height * 0.88 - boxH / 2;
-                  compCtx.fillStyle = 'rgba(5, 9, 18, 0.82)';
-                  compCtx.beginPath();
-                  compCtx.roundRect((width - textW) / 2, boxY, textW, boxH, 10);
-                  compCtx.fill();
-                  compCtx.fillStyle = '#ffffff';
-                  compCtx.fillText(cue.text, width / 2, boxY + fontSize * 1.15);
-                }
-              }
-
-              const straight = !drewCue && srcCanvas.width === width &&
-                srcCanvas.height === height;
-              const frameObj = new VideoFrame(
-                straight ? srcCanvas : compCanvas, {
-                timestamp: Math.round(tSec * 1_000_000),
-                durat
+                  const boxY = height * 0.88 - b
