@@ -990,6 +990,36 @@
 
 
 <script>
+/* Safety net: login tabs work even if the main script fails */
+(function () {
+  var map = { tabUserLogin: 'user', tabTrialLogin: 'trial',
+              tabAdminLogin: 'admin' };
+  function show(tab) {
+    ['user', 'trial', 'admin'].forEach(function (n) {
+      var c = n.charAt(0).toUpperCase() + n.slice(1);
+      var b = document.getElementById('tab' + c + 'Login');
+      var f = document.getElementById(n + 'LoginForm');
+      if (b) b.classList.toggle('active', n === tab);
+      if (f) f.classList.toggle('hidden', n !== tab);
+    });
+  }
+  function onTap(e) {
+    var t = e.target && e.target.closest &&
+      e.target.closest('.auth-tab');
+    if (t && map[t.id]) show(map[t.id]);
+  }
+  document.addEventListener('click', onTap, true);
+  document.addEventListener('touchend', onTap, true);
+  window.addEventListener('error', function (e) {
+    var box = document.getElementById('authErrorMsg');
+    if (box && !box.textContent) {
+      box.textContent = '⚠️ Error: ' + (e.message || 'unknown') +
+        ' (line ' + (e.lineno || '?') + ')';
+    }
+  });
+})();
+</script>
+<script>
   const CURRENT_APP_VERSION = "6.2.0";
 
   if (window.pdfjsLib) {
@@ -2680,29 +2710,4 @@
               const frameObj = new VideoFrame(
                 straight ? srcCanvas : compCanvas, {
                 timestamp: Math.round(tSec * 1_000_000),
-                duration: Math.round(1_000_000 / fps)
-              });
-              videoEncoder.encode(frameObj, { keyFrame: f % (fps * 2) === 0 });
-              frameObj.close();
-
-              if (videoEncoder.encodeQueueSize > 6) await waitQueue();
-              if (f % 15 === 0) {
-                const pct = Math.round((f / totalFrames) * 100);
-                timerBadge.textContent = `⚡ ${pct}%`;
-                await new Promise(r => setTimeout(r, 0));
-              }
-            }
-
-            await videoEncoder.flush();
-            muxer.finalize();
-
-            const elapsedSec = ((performance.now() - tStart) / 1000).toFixed(1);
-            const blob = new Blob([muxerTarget.buffer], { type: 'video/mp4' });
-            const a = document.createElement('a');
-            a.href = URL.createObjectURL(blob);
-            a.download = `decoder_${width}x${height}_${Date.now()}.mp4`;
-            a.click();
-
-            timerBadge.textContent = `Done in ${elapsedSec}s`;
-            statusText.textContent = `🎉 Downloaded ${width}×${height} MP4 in ${elapsedSec} seconds!` + soundNote;
-    
+                durat
