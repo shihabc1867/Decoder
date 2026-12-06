@@ -992,10 +992,12 @@
 
 
 <script>
-/* Safety net: login tabs work even if the main script fails */
+/* Boot: tab safety net, error display, app unpacker */
 (function () {
   var map = { tabUserLogin: 'user', tabTrialLogin: 'trial',
               tabAdminLogin: 'admin' };
+  var errs = [], lastTxt = '', note = '';
+  var dclDone = false, loadDone = false;
   function show(tab) {
     ['user', 'trial', 'admin'].forEach(function (n) {
       var c = n.charAt(0).toUpperCase() + n.slice(1);
@@ -1012,1720 +1014,432 @@
   }
   document.addEventListener('click', onTap, true);
   document.addEventListener('touchend', onTap, true);
-  var errs = [];
-  var lastTxt = '';
-  var healed = false;
   function info() {
     var el = document.getElementById('bootInfo');
     if (!el) return;
-    var ss = document.getElementsByTagName('script'), sig = '';
-    for (var i = 0; i < ss.length; i++) {
-      var t = ss[i].text;
-      if (t.indexOf(MARK) > -1) {
-        var h = 0;
-        for (var k = 0; k < t.length; k++) {
-          h = (h * 31 + t.charCodeAt(k)) >>> 0;
-        }
-        sig = ' sig ' + t.length + '/' + h;
-      }
+    var h = 0;
+    for (var k = 0; k < lastTxt.length; k++) {
+      h = (h * 31 + lastTxt.charCodeAt(k)) >>> 0;
     }
-    el.textContent = 'Boot' + sig + ': main ' + (window.__m1 ? 'start' : 'NO') +
-      '/' + (window.__m2 ? 'end' : 'NO') + ' fn ' +
-      (typeof window.switchAuthTab) +
+    el.textContent = 'Boot ' + lastTxt.length + '/' + h +
+      ': main ' + (window.__m1 ? 'start' : 'NO') + '/' +
+      (window.__m2 ? 'end' : 'NO') + ' fn ' +
+      (typeof window.switchAuthTab) + note +
       (errs.length ? ' | ' + errs.join(' | ') : '');
   }
-  window.addEventListener('error', function (e) {
-    var m = (e.message || (e.target && e.target.src) || 'unknown') +
-      ' L' + (e.lineno || '?') + ':' + (e.colno || '?');
-    if (lastTxt && e.lineno && /Syntax/.test(e.message || '')) {
-      var ln = lastTxt.split('\n');
-      var c = e.colno || 0;
-      m += ' >>' + (ln[e.lineno - 2] || '').trim().slice(0, 60) +
-        ' // ' + (ln[e.lineno - 1] || '').slice(Math.max(0, c - 40), c + 30) +
-        '<<';
-    }
+  function report(m) {
     if (errs.length < 3) errs.push(m);
     var box = document.getElementById('authErrorMsg');
-    var res = e.target && e.target !== window;
-    if (box && !res && !box.textContent) box.textContent = '⚠️ ' + m;
+    if (box && !box.textContent) box.textContent = '⚠️ ' + m;
     info();
+  }
+  window.addEventListener('error', function (e) {
+    if (e.target && e.target !== window) return;
+    var m = (e.message || 'unknown') + ' L' + (e.lineno || '?') +
+      ':' + (e.colno || '?');
+    if (lastTxt && e.lineno && /Syntax/.test(e.message || '')) {
+      var ln = lastTxt.split('\n');
+      m += ' >>' + (ln[e.lineno - 1] || '').slice(0, 70) + '<<';
+    }
+    report(m);
   }, true);
-  var note = '';
-  var MARK = 'window.__m' + '1 = 1';
-  function run(txt, how) {
-    try {
+  document.addEventListener('DOMContentLoaded', function () {
+    dclDone = true;
+  });
+  window.addEventListener('load', function () {
+    loadDone = true;
+    setTimeout(info, 800);
+  });
+  function inflate(b64) {
+    var bin = atob(b64.replace(/\s+/g, ''));
+    var u8 = new Uint8Array(bin.length);
+    for (var i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
+    var st = new Blob([u8]).stream()
+      .pipeThrough(new DecompressionStream('gzip'));
+    return new Response(st).text();
+  }
+  function start() {
+    var pack = document.getElementById('appPack');
+    if (!pack) { note = ' | no pack'; info(); return; }
+    inflate(pack.textContent).then(function (txt) {
       lastTxt = txt;
+      var late = [];
+      var orig = window.addEventListener;
+      window.addEventListener = function (t, f, o) {
+        if ((t === 'DOMContentLoaded' && dclDone) ||
+            (t === 'load' && loadDone)) { late.push(f); return; }
+        return orig.call(this, t, f, o);
+      };
       var el = document.createElement('script');
       el.text = txt;
       document.head.appendChild(el);
-      note = ' | healed:' + how;
-    } catch (x) { note = ' | heal failed:' + x.message; }
-    info();
-  }
-  function heal() {
-    if (window.__m1 || healed) return;
-    healed = true;
-    var ss = document.getElementsByTagName('script');
-    for (var i = 0; i < ss.length; i++) {
-      if (ss[i].text.indexOf(MARK) > -1) {
-        run(ss[i].text, 'rerun');
-        return;
+      window.addEventListener = orig;
+      late.forEach(function (f) {
+        try { f.call(window, new Event('load')); }
+        catch (x) { report('late: ' + x.message); }
+      });
+      if (loadDone && typeof window.onload === 'function') {
+        try { window.onload(new Event('load')); }
+        catch (x) { report('onload: ' + x.message); }
       }
-    }
-    note = ' | script missing, len ' +
-      document.documentElement.outerHTML.length;
-    info();
-    fetch(location.href.split('#')[0], { cache: 'reload' })
-      .then(function (r) { return r.text(); })
-      .then(function (t) {
-        var a = t.indexOf('<script>\n  ' + MARK);
-        var b = t.indexOf('window.__m' + '2 = 1;', a);
-        if (a < 0 || b < 0) {
-          note += ' | fetched ' + t.length + ' no main';
-          info(); return;
-        }
-        run(t.slice(a + 8, b + 16), 'fetched');
-      })
-      .catch(function (x) { note += ' | ' + x.message; info(); });
+      info();
+    }).catch(function (x) {
+      note = ' | unpack failed: ' + x.message; info();
+    });
   }
-  var rs = function () { return document.readyState; };
-  var oldInfo = info;
-  info = function () {
-    oldInfo();
-    var el = document.getElementById('bootInfo');
-    if (el) el.textContent += ' | ' + rs() + note;
-  };
-  window.addEventListener('load', function () {
-    info(); setTimeout(function () { info(); heal(); }, 1200);
-  });
-  setTimeout(function () { if (!window.__m1) heal(); }, 6000);
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', start);
+  } else { start(); }
 })();
+
 </script>
-<script>
-  window.__m1 = 1;
-  const CURRENT_APP_VERSION = "6.2.0";
-
-  if (window.pdfjsLib) {
-    pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
-  }
-
-  // ================= AUTO & MANUAL APP UPDATE ENGINE =================
-  let swRegistrationRef = null;
-  let updateAvailableFlag = false;
-
-  function triggerUpdateAvailableUI(remoteVersionLabel = "New") {
-    if (updateAvailableFlag) return;
-    updateAvailableFlag = true;
-    const manualBtn = document.getElementById('manualUpdateBtn');
-    manualBtn.disabled = false;
-    manualBtn.classList.add('btn-update-ready');
-    manualBtn.textContent = '🔄 আপডেট এসেছে!';
-    manualBtn.title = 'নতুন আপডেট ইনস্টল করতে ক্লিক করুন';
-    document.getElementById('newVersionBadge').textContent = `v${remoteVersionLabel}`;
-    document.getElementById('updateNoticeModal').classList.remove('hidden');
-  }
-
-  function dismissUpdateModal() {
-    document.getElementById('updateNoticeModal').classList.add('hidden');
-    statusText.textContent = '🔔 আপডেট প্রস্তুত আছে—ওপরের "🔄 আপডেট এসেছে!" বাটনে ক্লিক করুন।';
-  }
-
-  async function applyAppUpdate() {
-    const manualBtn = document.getElementById('manualUpdateBtn');
-    manualBtn.textContent = '⏳ আপডেট হচ্ছে...';
-    manualBtn.disabled = true;
-    try {
-      if (swRegistrationRef && swRegistrationRef.waiting) {
-        swRegistrationRef.waiting.postMessage({ type: 'SKIP_WAITING' });
-      }
-      if ('caches' in window) {
-        const keys = await caches.keys();
-        await Promise.all(keys.map(k => caches.delete(k)));
-      }
-    } catch (e) {}
-    if (pendingVersion) {
-      localStorage.setItem('decoder_update_tried', pendingVersion);
-    }
-    location.replace(location.pathname + '?u=' + Date.now());
-  }
-
-  let pendingVersion = '';
-  function isNewer(a, b) {
-    return a.localeCompare(b, undefined, { numeric: true }) > 0;
-  }
-
-  async function checkForServerUpdate() {
-    if (!location.protocol.startsWith('http')) return;
-    try {
-      const res = await fetch(`./index.html?vcheck=${Date.now()}`, { cache: 'no-store' });
-      if (res.ok) {
-        const text = await res.text();
-        const match = text.match(/<meta\s+name=["']app-version["']\s+content=["']([^"']+)["']/i);
-        if (match && isNewer(match[1], CURRENT_APP_VERSION) &&
-            localStorage.getItem('decoder_update_tried') !== match[1]) {
-          pendingVersion = match[1];
-          triggerUpdateAvailableUI(match[1]);
-        }
-      }
-    } catch (e) {}
-  }
-
-  if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
-    window.addEventListener('load', async () => {
-      try {
-        const reg = await navigator.serviceWorker.register('./sw.js');
-        swRegistrationRef = reg;
-        reg.update().catch(() => {});
-      } catch (e) {}
-      checkForServerUpdate();
-    });
-    document.addEventListener('visibilitychange', () => {
-      if (document.visibilityState === 'visible') {
-        if (swRegistrationRef) swRegistrationRef.update().catch(() => {});
-        checkForServerUpdate();
-      }
-    });
-  }
-
-  // ================= AUTHENTICATION, 7-DAY FREE TRIAL & SUBSCRIPTION PLANS =================
-  const MASTER_SIGNING_KEY = "DECODER_STUDIO_MASTER_KEY_2026_#99X";
-  const DEFAULT_ADMIN_USER = "admin";
-  const DEFAULT_ADMIN_PASS = "admin2026";
-
-  function normalizeMobile(raw) {
-    let digits = String(raw || '').replace(/\D/g, '');
-    if (digits.startsWith('880') && digits.length === 13) digits = '0' + digits.slice(3);
-    return digits;
-  }
-
-  function computeSignature(mobile, tag) {
-    const payload = `${MASTER_SIGNING_KEY}::${mobile}::${tag}`;
-    let h1 = 0xdeadbeef ^ payload.length;
-    let h2 = 0x41c6ce57 ^ payload.length;
-    for (let i = 0; i < payload.length; i++) {
-      const ch = payload.charCodeAt(i);
-      h1 = Math.imul(h1 ^ ch, 2654435761);
-      h2 = Math.imul(h2 ^ ch, 1597334677);
-    }
-    h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
-    h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
-    const p1 = (h1 >>> 0).toString(36).toUpperCase().padStart(4, '0').slice(0, 4);
-    const p2 = (h2 >>> 0).toString(36).toUpperCase().padStart(4, '0').slice(0, 4);
-    return `${p1}-${p2}`;
-  }
-
-  // ===== SETTINGS (edit here) =====
-  const ADMIN_WHATSAPP = '8801867980349';
-  const BKASH_NUMBER = '01867980349';
-  const PLANS = [
-    { days: 7, price: 200 },
-    { days: 30, price: 700 },
-    { days: 50, price: 1000 }
-  ];
-  const TRIAL_DAYS = 7;
-  const MAX_ACCOUNTS = 2;
-  const DAY = 86400000;
-  const FOREVER = 8640000000000;
-
-  // ===== ACCOUNTS ON THIS PHONE =====
-  const byId = (id) => document.getElementById(id);
-  const readStore = (key, fallback) => {
-    try {
-      return JSON.parse(localStorage.getItem(key)) || fallback;
-    } catch (e) { return fallback; }
-  };
-  const writeStore = (key, value) =>
-    localStorage.setItem(key, JSON.stringify(value));
-  const validMobile = (m) => /^01\d{9}$/.test(m);
-  const getSession = () => readStore('decoder_auth_session', null);
-
-  // turning the phone clock back does not add time
-  function nowMs() {
-    const last = Number(localStorage.getItem('decoder_last_seen')) || 0;
-    const now = Math.max(Date.now(), last - 600000);
-    localStorage.setItem('decoder_last_seen', Math.max(now, last));
-    return now;
-  }
-
-  function getAccounts() {
-    const saved = readStore('decoder_accounts', null);
-    if (saved) return saved;
-    // keep trial users of the old version
-    const old = readStore('decoder_trial_records', {});
-    const out = {};
-    Object.entries(old).forEach(([m, r]) => {
-      out[m] = { name: r.name, expiresAt: r.expiresAt, used: [] };
-    });
-    return out;
-  }
-
-  function saveAccount(mobile, account) {
-    const all = getAccounts();
-    all[mobile] = account;
-    writeStore('decoder_accounts', all);
-  }
-
-  function canAddAccount(mobile) {
-    const all = getAccounts();
-    return !!all[mobile] || Object.keys(all).length < MAX_ACCOUNTS;
-  }
-  const LIMIT_TEXT =
-    '❌ This phone already has 2 accounts. Contact Admin.';
-
-  const makeRefCode = (mobile) =>
-    'REF-' + Number(mobile).toString(36).toUpperCase();
-  function readRefCode(code) {
-    const m = String(code).trim().toUpperCase().match(/^REF-([0-9A-Z]+)$/);
-    if (!m) return '';
-    const mobile = '0' + parseInt(m[1], 36);
-    return validMobile(mobile) ? mobile : '';
-  }
-
-  // ===== SECRET CODES =====
-  function generatePlanCode(mobile, untilMs) {
-    const tag = 'T' + Math.floor(untilMs / 60000).toString(36)
-      .toUpperCase().padStart(5, '0');
-    return `DEC-${tag}-${computeSignature(mobile, tag)}`;
-  }
-
-  function generateBonusCode(owner, friend) {
-    const tag = 'B' + Number(friend).toString(36)
-      .toUpperCase().padStart(7, '0');
-    return `DEC-${tag}-${computeSignature(owner, tag)}`;
-  }
-
-  function readCode(mobile, input) {
-    const parts = String(input || '').trim().toUpperCase().split('-');
-    const bad = { error: 'Invalid code for this mobile number.' };
-    if (parts.length !== 4 || parts[0] !== 'DEC') return bad;
-    const tag = parts[1];
-    if (`${parts[2]}-${parts[3]}` !== computeSignature(mobile, tag)) {
-      return bad;
-    }
-    if (tag.length === 8 && tag[0] === 'B') return { bonus: tag };
-    let until;
-    if (tag === 'LT') until = FOREVER;
-    else if (tag.length >= 6 && tag[0] === 'T') {
-      until = parseInt(tag.slice(1), 36) * 60000;
-    } else until = (parseInt(tag, 36) + 1) * DAY; // old codes
-    if (!(until > nowMs())) return { error: 'This code has expired.' };
-    return { until };
-  }
-
-  // returns an error text, or '' when the code was applied
-  function applyCode(mobile, input) {
-    if (!validMobile(mobile)) return 'Enter a valid mobile number.';
-    if (!canAddAccount(mobile)) return LIMIT_TEXT.slice(2);
-    const result = readCode(mobile, input);
-    if (result.error) return result.error;
-    const account = getAccounts()[mobile] ||
-      { name: '', expiresAt: 0, used: [] };
-    if (result.bonus) {
-      if (!getAccounts()[mobile]) return 'Create your account first.';
-      if (account.used.includes(result.bonus)) {
-        return 'This bonus code was already used.';
-      }
-      account.used.push(result.bonus);
-      account.expiresAt = Math.max(nowMs(), account.expiresAt) + DAY;
-    } else {
-      account.expiresAt = Math.max(account.expiresAt, result.until);
-      account.paid = true;
-    }
-    saveAccount(mobile, account);
-    return '';
-  }
-
-  // ===== LOGIN =====
-  function switchAuthTab(tab) {
-    ['user', 'trial', 'admin'].forEach(name => {
-      const cap = name[0].toUpperCase() + name.slice(1);
-      byId(`tab${cap}Login`).classList.toggle('active', tab === name);
-      byId(`${name}LoginForm`).classList.toggle('hidden', tab !== name);
-    });
-    byId('authErrorMsg').textContent = '';
-  }
-
-  function startSession(session) {
-    writeStore('decoder_auth_session', session);
-    setTimeout(() => runHtmlPreview(), 0);
-    byId('authErrorMsg').textContent = '';
-    applySessionState(session);
-  }
-
-  function handleUserLogin(e) {
-    e.preventDefault();
-    const mobile = normalizeMobile(byId('userMobileInput').value);
-    const code = byId('userSecretInput').value;
-    const error = applyCode(mobile, code);
-    const account = getAccounts()[mobile];
-    // a used code still logs in while the plan is running
-    const stillOn = account && account.expiresAt > nowMs() &&
-      !readCode(mobile, code).error;
-    if (error && !stillOn) {
-      byId('authErrorMsg').textContent = '❌ ' + error;
-      return;
-    }
-    startSession({ role: 'member', id: mobile });
-  }
-
-  function handleFreeTrialStart(e) {
-    e.preventDefault();
-    const msg = byId('authErrorMsg');
-    const name = byId('trialNameInput').value.trim();
-    const mobile = normalizeMobile(byId('trialMobileInput').value);
-    if (!validMobile(mobile)) {
-      msg.textContent = '❌ Enter a valid 11 digit mobile number.';
-      return;
-    }
-    let account = getAccounts()[mobile];
-    if (!account) {
-      if (!canAddAccount(mobile)) { msg.textContent = LIMIT_TEXT; return; }
-      const refText = byId('trialRefInput').value.trim();
-      const owner = readRefCode(refText);
-      if (refText && (!owner || owner === mobile || getAccounts()[owner])) {
-        msg.textContent = '❌ This referral code cannot be used.';
-        return;
-      }
-      account = {
-        name, used: [], expiresAt: nowMs() + TRIAL_DAYS * DAY,
-        referredBy: owner ? refText.toUpperCase() : ''
-      };
-      saveAccount(mobile, account);
-      startSession({ role: 'member', id: mobile });
-      if (owner) openPlanModal();
-      return;
-    }
-    if (account.expiresAt <= nowMs()) {
-      byId('payMobile').value = mobile;
-      msg.textContent =
-        '⚠️ Your time has ended. Tap Plans & Payment below.';
-      return;
-    }
-    startSession({ role: 'member', id: mobile });
-  }
-
-  function handleAdminLogin(e) {
-    e.preventDefault();
-    const user = byId('adminUserInput').value.trim();
-    const pass = byId('adminPassInput').value;
-    const savedPass = localStorage.getItem('decoder_admin_password') ||
-      DEFAULT_ADMIN_PASS;
-    if (user === DEFAULT_ADMIN_USER && pass === savedPass) {
-      startSession({ role: 'admin', id: 'Admin' });
-    } else {
-      byId('authErrorMsg').textContent =
-        '❌ Incorrect Admin Username or Password!';
-    }
-  }
-
-  // change sessions saved by the old version
-  function upgradeSession(session) {
-    if (!session || session.role === 'admin' ||
-        session.role === 'member') return session;
-    const mobile = session.id;
-    if (session.role === 'user') applyCode(mobile, session.code);
-    else if (!getAccounts()[mobile] && canAddAccount(mobile)) {
-      saveAccount(mobile, {
-        name: session.name, expiresAt: session.expiresAt, used: []
-      });
-    }
-    const next = { role: 'member', id: mobile };
-    writeStore('decoder_auth_session', next);
-    return next;
-  }
-
-  function timeLeft(ms) {
-    if (ms > 3650 * DAY) return 'Lifetime';
-    if (ms >= DAY) return `${Math.ceil(ms / DAY)}d left`;
-    if (ms >= 3600000) return `${Math.ceil(ms / 3600000)}h left`;
-    return `${Math.max(1, Math.ceil(ms / 60000))}m left`;
-  }
-
-  function lockApp(message) {
-    localStorage.removeItem('decoder_auth_session');
-    ['adminModal', 'reportModal', 'planModal'].forEach(closeModal);
-    pausePlayer();
-    byId('previewFrame').srcdoc = '';
-    byId('authOverlay').classList.remove('hidden');
-    byId('authErrorMsg').textContent = message || '';
-  }
-
-  function applySessionState(raw) {
-    const session = upgradeSession(raw);
-    if (!session) { lockApp(''); return; }
-    const admin = session.role === 'admin';
-    byId('adminPanelBtn').classList.toggle('hidden', !admin);
-    ['myPlanBtn', 'waBtn', 'reportBtn'].forEach(id =>
-      byId(id).classList.toggle('hidden', admin));
-    if (admin) {
-      byId('sessionUserBadge').textContent = '👑 Admin';
-    } else {
-      const account = getAccounts()[session.id];
-      const left = account ? account.expiresAt - nowMs() : 0;
-      if (left <= 0) {
-        lockApp('⚠️ Your time has ended. Buy a plan or enter a code.');
-        byId('payMobile').value = session.id;
-        return;
-      }
-      byId('sessionUserBadge').textContent =
-        `${account.paid ? '⭐' : '🎁 Trial'} ${timeLeft(left)}`;
-    }
-    byId('authOverlay').classList.add('hidden');
-  }
-
-  // true only while someone with time left is logged in
-  function hasAccess() {
-    const session = getSession();
-    if (!session) return false;
-    if (session.role === 'admin') return true;
-    const account = getAccounts()[session.id];
-    return !!account && account.expiresAt > nowMs();
-  }
-
-  function checkExpiry() {
-    const session = getSession();
-    if (session) applySessionState(session);
-  }
-  setInterval(checkExpiry, 15000);
-  document.addEventListener('visibilitychange', () => {
-    if (document.visibilityState === 'visible') checkExpiry();
-  });
-
-  function logoutSession() { lockApp(''); }
-
-  // ===== WHATSAPP, REPORT =====
-  const closeModal = (id) => byId(id).classList.add('hidden');
-  const currentMobile = () => {
-    const s = getSession();
-    return s && s.role === 'member' ? s.id : '';
-  };
-
-  function openWhatsApp(number, text) {
-    const link = document.createElement('a');
-    link.href = `https://wa.me/${number}?text=${encodeURIComponent(text)}`;
-    link.target = '_blank';
-    link.rel = 'noopener';
-    document.body.appendChild(link);
-    link.click();
-    link.remove();
-  }
-
-  function contactAdmin() {
-    openWhatsApp(ADMIN_WHATSAPP,
-      `Hello Admin, I use Decoder. My number: ${currentMobile()}`);
-  }
-
-  function openReportModal() {
-    byId('reportModal').classList.remove('hidden');
-  }
-
-  function sendReport() {
-    const text = byId('reportText').value.trim();
-    if (!text) return;
-    openWhatsApp(ADMIN_WHATSAPP,
-      `🚩 Decoder report\nUser: ${currentMobile()}\n` +
-      `Version: ${CURRENT_APP_VERSION}\nProblem: ${text}`);
-  }
-
-  // ===== PLAN SCREEN =====
-  let chosenPlan = PLANS[0];
-  let calendarMonth = null;
-  const showDate = (ms) => ms >= FOREVER ? 'Lifetime' :
-    new Date(ms).toLocaleString('en-GB',
-      { dateStyle: 'medium', timeStyle: 'short' });
-
-  function openPlanModal() {
-    const mobile = currentMobile() || normalizeMobile(
-      byId('payMobile').value || byId('userMobileInput').value ||
-      byId('trialMobileInput').value);
-    byId('payMobile').value = mobile;
-    byId('planMsg').textContent = '';
-    byId('planModal').classList.remove('hidden');
-    calendarMonth = null;
-    renderPlan();
-  }
-
-  function renderPlan() {
-    const mobile = normalizeMobile(byId('payMobile').value);
-    const account = getAccounts()[mobile];
-    const left = account ? account.expiresAt - nowMs() : 0;
-    byId('planStatus').textContent = !account ? 'No plan yet.' :
-      left > 0
-        ? `Active until ${showDate(account.expiresAt)} ` +
-          `(${timeLeft(left)})`
-        : `Ended on ${showDate(account.expiresAt)}`;
-    byId('planList').innerHTML = PLANS.map((p, i) =>
-      `<button type="button" onclick="choosePlan(${i})"
-        class="${p === chosenPlan ? 'active' : ''}">
-        ${p.days} days<br>৳${p.price}</button>`).join('');
-    byId('payAmount').textContent = '৳' + chosenPlan.price;
-    byId('payNumber').textContent = BKASH_NUMBER;
-    byId('referBox').classList.toggle('hidden', !account);
-    if (account) byId('myRefCode').textContent = makeRefCode(mobile);
-    byId('refClaimBtn').classList.toggle(
-      'hidden', !(account && account.referredBy));
-    renderCalendar(account);
-  }
-
-  function choosePlan(i) { chosenPlan = PLANS[i]; renderPlan(); }
-
-  function moveMonth(step) {
-    calendarMonth.setMonth(calendarMonth.getMonth() + step);
-    renderPlan();
-  }
-
-  function renderCalendar(account) {
-    const box = byId('calendarBox');
-    if (!account || account.expiresAt >= FOREVER) {
-      box.innerHTML = '';
-      return;
-    }
-    const today = new Date(nowMs());
-    today.setHours(0, 0, 0, 0);
-    const end = new Date(account.expiresAt);
-    end.setHours(0, 0, 0, 0);
-    if (!calendarMonth) {
-      calendarMonth = new Date(today.getFullYear(), today.getMonth(), 1);
-    }
-    const y = calendarMonth.getFullYear();
-    const m = calendarMonth.getMonth();
-    const cells = ['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa']
-      .map(d => `<b>${d}</b>`);
-    for (let i = 0; i < new Date(y, m, 1).getDay(); i++) {
-      cells.push('<span></span>');
-    }
-    const total = new Date(y, m + 1, 0).getDate();
-    for (let d = 1; d <= total; d++) {
-      const date = new Date(y, m, d);
-      const cls = +date === +end ? 'end'
-        : date >= today && date < end ? 'on' : '';
-      cells.push(`<span class="${cls}">${d}</span>`);
-    }
-    const title = calendarMonth.toLocaleString('en-GB',
-      { month: 'long', year: 'numeric' });
-    box.innerHTML =
-      `<div class="cal-head">
-        <button type="button" onclick="moveMonth(-1)">‹</button>
-        <b>${title}</b>
-        <button type="button" onclick="moveMonth(1)">›</button>
-      </div><div class="cal">${cells.join('')}</div>
-      <small>Green: active days. Red: end date.</small>`;
-  }
-
-  function copyBkash() {
-    navigator.clipboard.writeText(BKASH_NUMBER);
-    byId('planMsg').textContent = '📋 bKash number copied.';
-  }
-
-  function sendPayment() {
-    const mobile = normalizeMobile(byId('payMobile').value);
-    const trx = byId('payTrx').value.trim().toUpperCase();
-    if (!validMobile(mobile)) {
-      byId('planMsg').textContent = '❌ Enter your mobile number.';
-      return;
-    }
-    openWhatsApp(ADMIN_WHATSAPP,
-      `💳 Decoder payment\nMobile: ${mobile}\n` +
-      `Plan: ${chosenPlan.days} days (৳${chosenPlan.price})\n` +
-      `TrxID: ${trx || '(screenshot attached)'}`);
-  }
-
-  function redeemCode() {
-    const mobile = normalizeMobile(byId('payMobile').value);
-    const error = applyCode(mobile, byId('redeemInput').value);
-    if (error) { byId('planMsg').textContent = '❌ ' + error; return; }
-    byId('redeemInput').value = '';
-    startSession({ role: 'member', id: mobile });
-    renderPlan();
-    byId('planMsg').textContent = '✅ Activated.';
-  }
-
-  function copyReferral() {
-    const code = byId('myRefCode').textContent;
-    const link = location.origin + location.pathname + '?ref=' + code;
-    navigator.clipboard.writeText(link);
-    byId('planMsg').textContent = '📋 Referral link copied.';
-  }
-
-  function sendReferralClaim() {
-    const mobile = normalizeMobile(byId('payMobile').value);
-    const account = getAccounts()[mobile];
-    openWhatsApp(ADMIN_WHATSAPP,
-      `🎁 Decoder referral\nNew user: ${mobile}\n` +
-      `Referral code: ${account.referredBy}`);
-  }
-
-  // ===== ADMIN PANEL =====
-  let lastGenerated = null;
-
-  function openAdminModal() {
-    byId('genPlan').innerHTML = PLANS.map(p =>
-      `<option value="${p.days}">${p.days} days - ৳${p.price}</option>`
-    ).join('');
-    fillEndDate();
-    renderAdminHistory();
-    byId('adminModal').classList.remove('hidden');
-  }
-
-  function fillEndDate() {
-    const end = new Date(Date.now() + byId('genPlan').value * DAY);
-    end.setMinutes(end.getMinutes() - end.getTimezoneOffset());
-    byId('genUntil').value = end.toISOString().slice(0, 16);
-  }
-
-  function showGenerated(mobile, code, info) {
-    lastGenerated = { mobile, code, info };
-    byId('resInfo').textContent = `${mobile} · ${info}`;
-    byId('resCodeLabel').textContent = code;
-    byId('generatedResultBox').classList.remove('hidden');
-    const history = readStore('decoder_admin_codes', []);
-    history.unshift({ mobile, code, plan: info });
-    writeStore('decoder_admin_codes', history.slice(0, 30));
-    renderAdminHistory();
-  }
-
-  function adminGenerateCode() {
-    const mobile = normalizeMobile(byId('genUserMobile').value);
-    const until = new Date(byId('genUntil').value).getTime();
-    if (!validMobile(mobile)) { alert('Enter a valid mobile number.'); return; }
-    if (!(until > Date.now())) { alert('Choose a future date.'); return; }
-    showGenerated(mobile, generatePlanCode(mobile, until),
-      'until ' + showDate(until));
-  }
-
-  function adminBonusCode() {
-    const owner = readRefCode(byId('bonusRef').value);
-    const friend = normalizeMobile(byId('bonusFriend').value);
-    if (!owner || !validMobile(friend) || owner === friend) {
-      alert('Check the referral code and the new number.');
-      return;
-    }
-    showGenerated(owner, generateBonusCode(owner, friend),
-      '1 day referral bonus');
-  }
-
-  function copyGeneratedCodeOnly() {
-    if (!lastGenerated) return;
-    navigator.clipboard.writeText(lastGenerated.code);
-    statusText.textContent = '📋 Code copied!';
-  }
-
-  function sendCodeToUser() {
-    if (!lastGenerated) return;
-    const { mobile, code, info } = lastGenerated;
-    openWhatsApp('88' + mobile,
-      `🎬 Decoder\nLink: ${location.origin + location.pathname}\n` +
-      `Mobile: ${mobile}\nCode: ${code}\nPlan: ${info}`);
-  }
-
-  function renderAdminHistory() {
-    const clean = (v) => String(v).replace(/[<>&"']/g, '');
-    byId('adminHistoryTable').innerHTML =
-      readStore('decoder_admin_codes', []).map(item => `
-        <tr><td>${clean(item.mobile)}<br>${clean(item.plan)}</td>
-        <td class="code-pill">${clean(item.code)}</td></tr>`).join('');
-  }
-
-  function updateAdminPassword() {
-    const p = byId('newAdminPassInput').value.trim();
-    if (p.length < 4) { alert('Minimum 4 characters.'); return; }
-    localStorage.setItem('decoder_admin_password', p);
-    byId('newAdminPassInput').value = '';
-    alert('✅ Admin password updated!');
-  }
-
-  function resetPhoneAccounts() {
-    if (!confirm('Remove all user accounts saved on this phone?')) return;
-    writeStore('decoder_accounts', {});
-    localStorage.removeItem('decoder_trial_records');
-    alert('Done.');
-  }
-
-  // ================= UNIFIED FILE UPLOAD + SRT SUBTITLE PARSER & SYNC =================
-  let attachedAudio = null; // { name, blobUrl, arrayBuffer, duration }
-  let attachedSrt = null;   // { name, rawText, cues: [{start, end, text}] }
-  let attachedFilesMap = {}; // lowercase filename -> { origName, url, text, bytes, imgEl, type }
-  let srtOverlayEnabled = true;
-  let srtSyncOffsetSec = 0.0;
-
-  function parseSrtTimestamp(ts) {
-    const m = ts.trim().match(/(\d+):(\d+):(\d+)[,.](\d+)/);
-    if (!m) return 0;
-    return parseInt(m[1], 10) * 3600 + parseInt(m[2], 10) * 60 + parseInt(m[3], 10) + parseInt(m[4].padEnd(3, '0'), 10) / 1000;
-  }
-
-  function parseSrtContent(rawText) {
-    const clean = rawText.replace(/^\uFEFF/, '').replace(/\r\n/g, '\n');
-    const blocks = clean.split(/\n\s*\n/);
-    const cues = [];
-    for (const block of blocks) {
-      const lines = block.trim().split('\n');
-      if (lines.length < 2) continue;
-      const timeLineIdx = lines.findIndex(l => l.includes('-->'));
-      if (timeLineIdx === -1) continue;
-      const [startStr, endStr] = lines[timeLineIdx].split('-->');
-      const start = parseSrtTimestamp(startStr);
-      const end = parseSrtTimestamp(endStr);
-      const text = lines.slice(timeLineIdx + 1).join('\n').replace(/<[^>]+>/g, '').trim();
-      if (text) cues.push({ start, end, text });
-    }
-    return cues;
-  }
-
-  function fileToDataUrl(file) {
-    return new Promise((resolve) => {
-      const reader = new FileReader();
-      reader.onload = () => resolve(reader.result);
-      reader.readAsDataURL(file);
-    });
-  }
-
-  async function handleUploadAllFiles(e) {
-    let files = Array.from(e.target.files);
-    if (!files.length) {
-      statusText.textContent = '⚠️ No files found. Try a ZIP instead.';
-      return;
-    }
-    try {
-      files = await expandZips(files);
-      files = await loadProjectCode(files);
-    } catch (err) {
-      statusText.textContent = '⚠️ Could not open ZIP: ' + err.message;
-      e.target.value = '';
-      return;
-    }
-    statusText.textContent = `⏳ Loading ${files.length} file(s) & adding to the preview...`;
-
-    for (const file of files) {
-      const lower = file.name.toLowerCase();
-      const buf = await file.arrayBuffer();
-      const bytes = new Uint8Array(buf);
-
-      if (file.type.startsWith('video/') || /\.(mp4|webm|mov|m4v)$/i.test(lower)) {
-        const url = URL.createObjectURL(file);
-        attachedFilesMap[lower] = { origName: file.name, url, type: 'video' };
-      } else if (file.type.startsWith('audio/') || /\.(mp3|wav|ogg|m4a|aac)$/i.test(lower)) {
-        const blobUrl = URL.createObjectURL(file);
-        const tempAudio = new Audio(blobUrl);
-        await new Promise(res => {
-          tempAudio.onloadedmetadata = res;
-          tempAudio.onerror = res;
-        });
-        attachedAudio = { name: file.name, blobUrl, arrayBuffer: buf, duration: tempAudio.duration || 0 };
-        attachedFilesMap[lower] = { origName: file.name, url: blobUrl, bytes, type: 'audio' };
-      } else if (/\.(srt|vtt)$/i.test(lower)) {
-        const rawText = await file.text();
-        const cues = parseSrtContent(rawText);
-        const dataUrl = 'data:text/plain;charset=utf-8,' + encodeURIComponent(rawText);
-        attachedSrt = { name: file.name, rawText, cues };
-        attachedFilesMap[lower] = { origName: file.name, url: dataUrl, text: rawText, bytes, type: 'srt' };
-        document.getElementById('srtSyncControls').classList.remove('hidden');
-      } else if (file.type === 'application/pdf' || lower.endsWith('.pdf')) {
-        if (window.pdfjsLib) {
-          const pdf = await pdfjsLib.getDocument({ data: buf }).promise;
-          for (let p = 1; p <= pdf.numPages; p++) {
-            const page = await pdf.getPage(p);
-            const vp = page.getViewport({ scale: 2.0 });
-            const c = document.createElement('canvas');
-            c.width = vp.width; c.height = vp.height;
-            await page.render({ canvasContext: c.getContext('2d'), viewport: vp }).promise;
-            const pName = `page_${p}.png`;
-            const dUrl = c.toDataURL('image/png');
-            const imgEl = new Image();
-            imgEl.src = dUrl;
-            attachedFilesMap[pName] = { origName: pName, url: dUrl, imgEl, type: 'image' };
-          }
-        }
-      } else if (file.type.startsWith('image/') || /\.(jpg|jpeg|png|webp|gif|svg)$/i.test(lower)) {
-        const dataUrl = await fileToDataUrl(file);
-        const imgEl = new Image();
-        await new Promise(res => { imgEl.onload = res; imgEl.onerror = res; imgEl.src = dataUrl; });
-        attachedFilesMap[lower] = { origName: file.name, url: dataUrl, bytes, imgEl, type: 'image' };
-      } else if (/\.(json|txt)$/i.test(lower)) {
-        const text = await file.text();
-        const url = 'data:text/plain;charset=utf-8,' + encodeURIComponent(text);
-        attachedFilesMap[lower] = { origName: file.name, url, text, type: 'text' };
-      } else if (/\.(ttf|otf|woff2?)$/i.test(lower)) {
-        const url = URL.createObjectURL(file);
-        attachedFilesMap[lower] = { origName: file.name, url, type: 'font' };
-      }
-    }
-
-    renderAttachedChips();
-    updateAutoDurationBadge();
-    runHtmlPreview();
-    statusText.textContent = `✅ Connected ${Object.keys(attachedFilesMap).length} file(s) to the preview!`;
-    e.target.value = '';
-  }
-
-  // ===== ZIP AND FOLDER SUPPORT =====
-  async function unzip(file) {
-    const buf = await file.arrayBuffer();
-    const view = new DataView(buf);
-    let end = buf.byteLength - 22;
-    while (end >= 0 && view.getUint32(end, true) !== 0x06054b50) end--;
-    if (end < 0) throw new Error('not a ZIP file');
-    const count = view.getUint16(end + 10, true);
-    let p = view.getUint32(end + 16, true);
-    const out = [];
-    for (let i = 0; i < count; i++) {
-      const method = view.getUint16(p + 10, true);
-      const size = view.getUint32(p + 20, true);
-      const nameLen = view.getUint16(p + 28, true);
-      const skip = view.getUint16(p + 30, true) +
-        view.getUint16(p + 32, true);
-      const local = view.getUint32(p + 42, true);
-      const path = new TextDecoder().decode(
-        new Uint8Array(buf, p + 46, nameLen));
-      p += 46 + nameLen + skip;
-      const name = path.split('/').pop();
-      if (!name || name.startsWith('.') || path.startsWith('__MACOSX')) {
-        continue;
-      }
-      const start = local + 30 + view.getUint16(local + 26, true) +
-        view.getUint16(local + 28, true);
-      let data = new Blob([new Uint8Array(buf, start, size)]);
-      if (method === 8) {
-        const stream = data.stream().pipeThrough(
-          new DecompressionStream('deflate-raw'));
-        data = await new Response(stream).blob();
-      } else if (method !== 0) {
-        throw new Error('unsupported ZIP type');
-      }
-      out.push(new File([data], name));
-    }
-    return out;
-  }
-
-  async function expandZips(files) {
-    const out = [];
-    for (const f of files) {
-      if (/\.zip$/i.test(f.name)) out.push(...await unzip(f));
-      else out.push(f);
-    }
-    return out;
-  }
-
-  // Put .html .css .js files into the three boxes
-  async function loadProjectCode(files) {
-    const pick = (rx) => files.filter(f => rx.test(f.name))
-      .sort((a, b) => a.name.localeCompare(b.name));
-    const pages = pick(/\.html?$/i);
-    const styles = pick(/\.css$/i);
-    const scripts = pick(/\.js$/i);
-    if (!pages.length && !styles.length && !scripts.length) return files;
-    const page = pages.find(f => /^index\.html?$/i.test(f.name)) || pages[0];
-    const html = page ? await page.text() : '';
-    // keep the order used inside the HTML
-    const order = (list) => list.sort((a, b) => {
-      const x = html.indexOf(a.name), y = html.indexOf(b.name);
-      return (x < 0 ? 1e9 : x) - (y < 0 ? 1e9 : y);
-    });
-    const join = async (list) =>
-      (await Promise.all(order(list).map(f => f.text()))).join('\n;\n');
-    if (page) {
-      editor.value = html;
-      cssEditor.value = '';
-      jsEditor.value = '';
-    }
-    if (styles.length) {
-      cssEditor.value = (await join(styles)).replace(/\n;\n/g, '\n');
-    }
-    if (scripts.length) jsEditor.value = await join(scripts);
-    saveCode();
-    showCode('html');
-    return files.filter(f => !/\.(html?|css|js)$/i.test(f.name));
-  }
-
-  function renderAttachedChips() {
-    const container = document.getElementById('attachedAssetsList');
-    const keys = Object.keys(attachedFilesMap);
-    if (!keys.length) {
-      container.innerHTML = '<span style="color:var(--muted);">No external files attached</span>';
-      return;
-    }
-    container.innerHTML = keys.map(k => {
-      const item = attachedFilesMap[k];
-      const icon = { audio: '🎵', srt: '💬', video: '🎬', text: '📄', font: '🔤' }[item.type] || '🖼️';
-      return `<span class="chip">${icon} ${item.origName.slice(0, 16)} <span style="cursor:pointer; color:#ef4444; font-weight:bold;" onclick="removeAttachedFile('${k}')">✕</span></span>`;
-    }).join('');
-  }
-
-  function removeAttachedFile(key) {
-    if (attachedAudio && attachedAudio.name.toLowerCase() === key) attachedAudio = null;
-    if (attachedSrt && attachedSrt.name.toLowerCase() === key) {
-      attachedSrt = null;
-      document.getElementById('srtSyncControls').classList.add('hidden');
-    }
-    delete attachedFilesMap[key];
-    renderAttachedChips();
-    updateAutoDurationBadge();
-    runHtmlPreview();
-  }
-
-  function toggleSrtOverlay() {
-    srtOverlayEnabled = !srtOverlayEnabled;
-    const btn = document.getElementById('srtOverlayBtn');
-    btn.textContent = srtOverlayEnabled ? '💬 SRT: ON' : '💬 SRT: OFF';
-    btn.classList.toggle('btn-primary', srtOverlayEnabled);
-    runHtmlPreview();
-  }
-
-  function adjustSrtOffset(delta) {
-    srtSyncOffsetSec = Math.round((srtSyncOffsetSec + delta) * 10) / 10;
-    document.getElementById('srtOffsetBadge').textContent = `${srtSyncOffsetSec >= 0 ? '+' : ''}${srtSyncOffsetSec.toFixed(1)}s`;
-    if (frame.contentWindow) {
-      frame.contentWindow.postMessage({ type: 'DECODER_SRT_OFFSET', offset: srtSyncOffsetSec }, '*');
-    }
-  }
-
-  // ================= SEPARATED RATIO & QUALITY CALCULATOR =================
-  function computeTargetDimensions(ratioVal, qualityVal, fallbackW = 1920, fallbackH = 1080) {
-    if (ratioVal === 'auto' && qualityVal === 'auto') {
-      return { width: fallbackW, height: fallbackH };
-    }
-    const baseQ = qualityVal === 'auto' ? Math.min(fallbackW, fallbackH) : parseInt(qualityVal, 10);
-    let rw = 16, rh = 9;
-    if (ratioVal === 'auto') {
-      rw = fallbackW; rh = fallbackH;
-    } else {
-      [rw, rh] = ratioVal.split(':').map(Number);
-    }
-
-    let width, height;
-    if (rw >= rh) {
-      height = baseQ;
-      width = Math.round((baseQ * rw) / rh);
-    } else {
-      width = baseQ;
-      height = Math.round((baseQ * rh) / rw);
-    }
-    width = width % 2 === 0 ? width : width + 1;
-    height = height % 2 === 0 ? height : height + 1;
-    return { width, height };
-  }
-
-  // ================= PERSISTENT FULLSCREEN =================
-  function enterHtmlFullscreen() {
-    const container = document.getElementById('htmlPreviewContainer');
-    container.classList.add('is-fullscreen');
-    document.body.classList.add('fs');
-    setTimeout(fitStage, 60);
-    document.getElementById('exitHtmlFsBtn').classList.remove('hidden');
-  }
-
-  function exitAllFullscreen() {
-    document.getElementById('htmlPreviewContainer').classList.remove('is-fullscreen');
-    document.getElementById('exitHtmlFsBtn').classList.add('hidden');
-    document.body.classList.remove('fs');
-    setTimeout(fitStage, 60);
-  }
-
-  document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape') exitAllFullscreen();
-  });
-
-  // ================= CANVAS-ONLY STAGE FOCUS TOGGLE =================
-  let isCanvasOnlyMode = false;
-  function toggleCanvasOnlyView() {
-    isCanvasOnlyMode = !isCanvasOnlyMode;
-    const btn = document.getElementById('canvasOnlyToggleBtn');
-    btn.classList.toggle('btn-primary', isCanvasOnlyMode);
-    btn.textContent = isCanvasOnlyMode ? '🖥️ Full Studio UI' : '🎯 Canvas Only';
-    runHtmlPreview();
-  }
-
-  // ================= TRANSPARENT-SAFE + SRT AUDIO SYNC BRIDGE =================
-  function buildHtmlWithStabilizerAndAssets(rawHtml) {
-    let html = rawHtml;
-
-    const assetLookup = {};
-    const textAssetLookup = {};
-    let fallbackAudioUrl = attachedAudio ? attachedAudio.blobUrl : null;
-    let fallbackSrtText = attachedSrt ? attachedSrt.rawText : null;
-    const srtCues = attachedSrt ? attachedSrt.cues : [];
-
-    for (const [lowerKey, item] of Object.entries(attachedFilesMap)) {
-      assetLookup[lowerKey] = item.url;
-      if (item.text) textAssetLookup[lowerKey] = item.text;
-      const escaped = lowerKey.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-      const dirs = '(?:\\.{0,2}/)*(?:[^"\'()/:<>\\n]+/)*';
-      const quoted = new RegExp(`(["'])${dirs}${escaped}\\1`, 'gi');
-      html = html.replace(quoted, (m, q) => q + item.url + q);
-      const bare = new RegExp(`url\\(\\s*${dirs}${escaped}\\s*\\)`, 'gi');
-      html = html.replace(bare, () => `url("${item.url}")`);
-    }
-
-    const injectedBridge = `
-<style id="decoder-stabilizer-css">
-  * { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
-  ${isCanvasOnlyMode ? `
-  header, aside, .sidebar-left, .sidebar-right, .transport-bar, .srt-ribbon, .hud-overlay { display: none !important; }
-  .workspace { display: flex !important; align-items: center !important; justify-content: center !important; height: 100vh !important; }
-  .stage-center { padding: 0 !important; width: 100vw !important; height: 100vh !important; justify-content: center !important; }
-  .canvas-shell { width: min(100vw, 100vh) !important; height: min(100vw, 100vh) !important; border: none !important; border-radius: 0 !important; }
-  ` : ''}
-  #decoder-srt-hud {
-    position: fixed;
-    bottom: 6%;
-    left: 50%;
-    transform: translateX(-50%);
-    background: rgba(5, 9, 18, 0.84);
-    color: #ffffff;
-    border: 1px solid rgba(56, 189, 248, 0.45);
-    padding: 8px 18px;
-    border-radius: 10px;
-    font-family: 'Noto Sans Bengali', 'Segoe UI', sans-serif;
-    font-size: clamp(14px, 2.2vw, 24px);
-    font-weight: 600;
-    text-align: center;
-    max-width: 88%;
-    z-index: 99999;
-    pointer-events: none;
-    text-shadow: 0 2px 4px rgba(0,0,0,0.9);
-    display: none;
-  }
-</style>
-<script>
-(function() {
-  const nativeFrame = window.requestAnimationFrame.bind(window);
-  window.requestAnimationFrame = (cb) =>
-    nativeFrame((ts) => { if (!window.__hold) cb(ts); });
-  const nativePlay = HTMLMediaElement.prototype.play;
-  HTMLMediaElement.prototype.play = function() {
-    if (this.tagName === 'AUDIO') this.muted = true;
-    return nativePlay.apply(this, arguments);
-  };
-  const ASSET_MAP = ${JSON.stringify(assetLookup)};
-  const TEXT_MAP = ${JSON.stringify(textAssetLookup)};
-  const FALLBACK_AUDIO = ${JSON.stringify(fallbackAudioUrl)};
-  const FALLBACK_SRT = ${JSON.stringify(fallbackSrtText)};
-  const SRT_CUES = ${JSON.stringify(srtCues)};
-  const SRT_ENABLED = ${JSON.stringify(srtOverlayEnabled)};
-  let srtOffset = ${JSON.stringify(srtSyncOffsetSec)};
-
-  window.addEventListener('message', (e) => {
-    if (e.data && e.data.type === 'DECODER_SRT_OFFSET') srtOffset = e.data.offset || 0;
-  });
-
-  function resolveAssetUrl(origUrl) {
-    if (!origUrl || typeof origUrl !== 'string') return origUrl;
-    if (origUrl.startsWith('data:') || origUrl.startsWith('blob:')) return origUrl;
-    const cleanName = origUrl.split('?')[0].split('/').pop().toLowerCase();
-    if (ASSET_MAP[cleanName]) return ASSET_MAP[cleanName];
-    if (FALLBACK_AUDIO && /\\.(mp3|wav|ogg|m4a|aac)$/i.test(cleanName)) return FALLBACK_AUDIO;
-    if (FALLBACK_SRT && /\\.(srt|vtt)$/i.test(cleanName)) {
-      return 'data:text/plain;charset=utf-8,' + encodeURIComponent(FALLBACK_SRT);
-    }
-    return origUrl;
-  }
-
-  const origFetch = window.fetch;
-  window.fetch = function(input, init) {
-    const url = typeof input === 'string' ? input : (input && input.url ? input.url : '');
-    const cleanName = url.split('?')[0].split('/').pop().toLowerCase();
-    if (TEXT_MAP[cleanName]) return Promise.resolve(new Response(TEXT_MAP[cleanName], { status: 200 }));
-    if (FALLBACK_SRT && /\\.(srt|vtt)$/i.test(cleanName)) return Promise.resolve(new Response(FALLBACK_SRT, { status: 200 }));
-    return origFetch.apply(this, arguments);
-  };
-
-  const origImgDesc = Object.getOwnPropertyDescriptor(HTMLImageElement.prototype, 'src');
-  if (origImgDesc && origImgDesc.set) {
-    Object.defineProperty(HTMLImageElement.prototype, 'src', {
-      set: function(val) {
-        const resolved = resolveAssetUrl(val);
-        if (resolved && resolved.startsWith('data:')) this.removeAttribute('crossorigin');
-        else if (/^https?:/i.test(resolved)) this.crossOrigin = 'anonymous';
-        origImgDesc.set.call(this, resolved);
-      },
-      get: origImgDesc.get
-    });
-  }
-
-  const origMediaDesc = Object.getOwnPropertyDescriptor(HTMLMediaElement.prototype, 'src');
-  if (origMediaDesc && origMediaDesc.set) {
-    Object.defineProperty(HTMLMediaElement.prototype, 'src', {
-      set: function(val) { origMediaDesc.set.call(this, resolveAssetUrl(val)); },
-      get: origMediaDesc.get
-    });
-  }
-
-  window.addEventListener('DOMContentLoaded', () => {
-    if (!SRT_CUES.length || !SRT_ENABLED) return;
-    const hud = document.createElement('div');
-    hud.id = 'decoder-srt-hud';
-    document.body.appendChild(hud);
-
-    const startTs = performance.now();
-    function syncSrtLoop() {
-      const audioEl = document.querySelector('audio');
-      let nowSec = window.__t !== undefined ? window.__t : (audioEl && !isNaN(audioEl.currentTime) && (audioEl.currentTime > 0 || !audioEl.paused))
-        ? audioEl.currentTime
-        : (performance.now() - startTs) / 1000;
-
-      const t = nowSec + srtOffset;
-      const activeCue = SRT_CUES.find(c => t >= c.start && t <= c.end);
-      if (activeCue) {
-        hud.textContent = activeCue.text;
-        hud.style.display = 'block';
-      } else {
-        hud.style.display = 'none';
-      }
-      nativeFrame(syncSrtLoop);
-    }
-    nativeFrame(syncSrtLoop);
-  });
-})();
-<\/script>`;
-
-    if (/<head[^>]*>/i.test(html)) html = html.replace(/<head[^>]*>/i, (m) => m + '\n' + injectedBridge);
-    else html = injectedBridge + '\n' + html;
-    return html;
-  }
-
-  // ================= CORE EDITOR & AUTO-DURATION =================
-  const editor = document.getElementById('codeEditor');
-  const frame = document.getElementById('previewFrame');
-  const cssEditor = document.getElementById('cssEditor');
-  const jsEditor = document.getElementById('jsEditor');
-  const statusText = document.getElementById('statusText');
-  const timerBadge = document.getElementById('timerBadge');
-  const recordBtn = document.getElementById('recordBtn');
-  const installAppBtn = document.getElementById('installAppBtn');
-
-  let deferredInstallPrompt = null;
-
-  function detectProjectDuration(code) {
-    if (attachedSrt && attachedSrt.cues.length > 0) {
-      const lastCue = attachedSrt.cues[attachedSrt.cues.length - 1];
-      if (lastCue.end > 0.5) return lastCue.end + 0.5;
-    }
-    const syncM = code.match(/sync_to\s*\(\s*([0-9]+(?:\.[0-9]+)?)\s*\)/g);
-    if (syncM && syncM.length) {
-      const last = syncM[syncM.length - 1].match(/([0-9]+(?:\.[0-9]+)?)/);
-      if (last) return parseFloat(last[1]);
-    }
-    const patterns = [
-      /TOTAL_DURATION\s*=\s*([0-9]+(?:\.[0-9]+)?)/i,
-      /totalDuration\s*=\s*([0-9]+(?:\.[0-9]+)?)/i,
-      /VIDEO_DURATION\s*=\s*([0-9]+(?:\.[0-9]+)?)/i,
-      /duration\s*[:=]\s*([0-9]+(?:\.[0-9]+)?)/i
-    ];
-    for (const rx of patterns) {
-      const m = code.match(rx);
-      if (m && parseFloat(m[1]) > 0.5) return parseFloat(m[1]);
-    }
-    return 10.0;
-  }
-
-  function updateAutoDurationBadge() {
-    const dur = detectProjectDuration(getCombinedCode());
-    document.getElementById('detectedDurBadge').textContent = `⏱️ ${dur.toFixed(1)}s`;
-  }
-
-  function toggleTheme() {
-    const next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
-    document.documentElement.setAttribute('data-theme', next);
-    localStorage.setItem('decoder_theme', next);
-    document.getElementById('themeToggleBtn').textContent = next === 'dark' ? '☀️ Light' : '🌙 Dark';
-  }
-
-  function initTheme() {
-    const saved = localStorage.getItem('decoder_theme') || 'dark';
-    document.documentElement.setAttribute('data-theme', saved);
-    document.getElementById('themeToggleBtn').textContent = saved === 'dark' ? '☀️ Light' : '🌙 Dark';
-  }
-
-  window.addEventListener('beforeinstallprompt', (e) => {
-    e.preventDefault();
-    deferredInstallPrompt = e;
-    installAppBtn.classList.remove('hidden');
-  });
-  async function installPWA() {
-    if (!deferredInstallPrompt) return;
-    deferredInstallPrompt.prompt();
-    const { outcome } = await deferredInstallPrompt.userChoice;
-    if (outcome === 'accepted') installAppBtn.classList.add('hidden');
-    deferredInstallPrompt = null;
-  }
-
-  function downloadDecoderIcons() {
-    [192, 512].forEach((size, idx) => {
-      setTimeout(() => {
-        const c = document.createElement('canvas');
-        c.width = size; c.height = size;
-        const ctx = c.getContext('2d');
-        const s = size / 512;
-        ctx.scale(s, s);
-        const grad = ctx.createLinearGradient(0, 0, 512, 512);
-        grad.addColorStop(0, '#38bdf8'); grad.addColorStop(0.5, '#6366f1'); grad.addColorStop(1, '#c084fc');
-        ctx.fillStyle = grad; ctx.beginPath(); ctx.roundRect(0, 0, 512, 512, 115); ctx.fill();
-        ctx.fillStyle = '#090d16'; ctx.beginPath(); ctx.roundRect(28, 28, 456, 456, 95); ctx.fill();
-        ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 36; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
-        ctx.beginPath(); ctx.moveTo(165, 185); ctx.lineTo(95, 256); ctx.lineTo(165, 327); ctx.stroke();
-        ctx.fillStyle = grad; ctx.beginPath(); ctx.moveTo(222, 182); ctx.lineTo(222, 330); ctx.lineTo(342, 256); ctx.closePath(); ctx.fill();
-        ctx.strokeStyle = '#c084fc'; ctx.beginPath(); ctx.moveTo(365, 185); ctx.lineTo(425, 256); ctx.lineTo(365, 327); ctx.stroke();
-
-        c.toBlob(blob => {
-          const a = document.createElement('a');
-          a.href = URL.createObjectURL(blob);
-          a.download = `icon-${size}.png`;
-          a.click();
-        }, 'image/png');
-      }, idx * 300);
-    });
-  }
-
-  const samples = {
-    html: `<!DOCTYPE html>
-<html>
-<head>
-  <style>
-    body { margin: 0; overflow: hidden; background: #040711; }
-    canvas { display: block; width: 100vw; height: 100vh; }
-  </style>
-</head>
-<body>
-  <canvas id="c"></canvas>
-  <script>
-    const TOTAL_DURATION = 6.0;
-    const c = document.getElementById('c');
-    const ctx = c.getContext('2d');
-    function resize() { c.width = window.innerWidth; c.height = window.innerHeight; }
-    window.addEventListener('resize', resize);
-    resize();
-
-    function renderFrame(t) {
-      ctx.fillStyle = '#040711';
-      ctx.fillRect(0, 0, c.width, c.height);
-      const cx = c.width / 2, cy = c.height / 2;
-      const baseR = Math.min(c.width, c.height) * 0.25;
-
-      for (let ring = 0; ring < 3; ring++) {
-        for (let i = 0; i < 20; i++) {
-          const angle = t * (1.2 + ring * 0.4) + (i * Math.PI * 2) / 20;
-          const tilt = Math.sin(t * 0.8 + ring) * 0.65;
-          const x3d = Math.cos(angle) * baseR;
-          const z3d = Math.sin(angle) * baseR;
-          const y3d = z3d * tilt + (ring - 1) * 45;
-          const scale = 600 / (600 + z3d);
-
-          ctx.beginPath();
-          ctx.arc(cx + x3d * scale, cy + y3d * scale, Math.max(4, 11 * scale), 0, Math.PI * 2);
-          ctx.fillStyle = \`hsl(\${(t * 60 + i * 18 + ring * 90) % 360}, 90%, 60%)\`;
-          ctx.fill();
-        }
-      }
-
-      ctx.font = \`bold \${Math.round(c.width * 0.04)}px Segoe UI, sans-serif\`;
-      ctx.textAlign = 'center';
-      ctx.fillStyle = '#ffffff';
-      ctx.fillText('DECODER 3D STUDIO', cx, cy + 12);
-    }
-
-    let start = performance.now();
-    function loop(now) {
-      const t = ((now - start) / 1000) % TOTAL_DURATION;
-      renderFrame(t);
-      requestAnimationFrame(loop);
-    }
-    requestAnimationFrame(loop);
-  <\/script>
+<script id="appPack" type="text/plain">
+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
+FklYX7v1/wLRMQLOkUkBAA==
+</script>
+<div id="backToast" class="hidden">Press back again to exit</div>
 </body>
-</html>`,
-
-  };
-
-  function showCode(name) {
-    const boxes = { html: editor, css: cssEditor, js: jsEditor };
-    Object.entries(boxes).forEach(([k, el]) =>
-      el.classList.toggle('hidden', k !== name));
-    document.querySelectorAll('.code-tab').forEach(b =>
-      b.classList.toggle('active', b.dataset.code === name));
-  }
-
-  function stripMarkdownFences(code) {
-    return code
-      .replace(/^\s*```[a-zA-Z0-9_-]*[ \t]*\n/, '')
-      .replace(/\n?```\s*$/, '')
-      .trim();
-  }
-
-  // A whole AI answer with ```html ```css ```js blocks
-  function splitAiAnswer() {
-    const rx = /```(html|css|javascript|js)[ \t]*\n([\s\S]*?)```/gi;
-    const found = { html: [], css: [], js: [] };
-    let count = 0;
-    for (const m of editor.value.matchAll(rx)) {
-      let lang = m[1].toLowerCase();
-      if (lang === 'javascript') lang = 'js';
-      found[lang].push(m[2].trim());
-      count++;
-    }
-    if (count < 2 || !found.html.length) return false;
-    editor.value = found.html.join('\n');
-    cssEditor.value = found.css.join('\n\n');
-    jsEditor.value = found.js.join('\n\n');
-    return true;
-  }
-
-  // Joins the three boxes into one page
-  function getCombinedCode() {
-    let html = stripMarkdownFences(editor.value);
-    const css = stripMarkdownFences(cssEditor.value);
-    const js = stripMarkdownFences(jsEditor.value);
-    if (!css && !js) return html;
-    if (!html) html = '<canvas id="c"></canvas>';
-    if (!/<body/i.test(html)) {
-      html = '<!DOCTYPE html><html><head>' +
-        '<meta charset="utf-8"></head><body>' +
-        html + '</body></html>';
-    }
-    if (css) {
-      // drop <link href="style.css">, keep https links
-      html = html.replace(
-        /<link\b[^>]*href=["'](?!https?:|\/\/)[^"']*\.css["'][^>]*>/gi,
-        '');
-      const tag = '<style>\n' + css + '\n</style>\n';
-      html = /<\/head>/i.test(html)
-        ? html.replace(/<\/head>/i, () => tag + '</head>')
-        : tag + html;
-    }
-    if (js) {
-      // drop <script src="script.js">, keep https links
-      html = html.replace(
-        /<script\b[^>]*src=["'](?!https?:|\/\/)[^"']*\.js["'][^>]*>\s*<\/script>/gi,
-        '');
-      const safe = js.replace(/<\/script/gi, '<\\/script');
-      const tag = '<script>\n' + safe + '\n<\/script>\n';
-      const at = html.toLowerCase().lastIndexOf('</body>');
-      html = at >= 0
-        ? html.slice(0, at) + tag + html.slice(at)
-        : html + tag;
-    }
-    return html;
-  }
-
-  // ===== FILES LINKED INSIDE THE CODE =====
-  let linkedKey = '';
-  let linkedJob = Promise.resolve();
-
-  function findLink(code, name, ext) {
-    const named = new RegExp(
-      name + '\\s*=\\s*["\'`](https?:[^"\'`]+)["\'`]');
-    const tagged = new RegExp(
-      '<(?:audio|source|track)\\b[^>]*src=["\'](https?:[^"\']+\\.(?:' +
-      ext + ')[^"\']*)["\']', 'i');
-    const m = code.match(named) || code.match(tagged);
-    return m ? m[1] : '';
-  }
-
-  function loadLinkedFiles(code) {
-    const audio = findLink(code, 'AUDIO_URL', 'mp3|wav|ogg|m4a|aac');
-    const srt = findLink(code, 'SRT_URL', 'srt|vtt');
-    const key = audio + '|' + srt;
-    if (key === linkedKey) return linkedJob;
-    linkedKey = key;
-    if (attachedAudio && attachedAudio.fromLink) attachedAudio = null;
-    if (attachedSrt && attachedSrt.fromLink) attachedSrt = null;
-    linkedJob = (async () => {
-      const failed = [];
-      const get = async (url) => {
-        const res = await fetch(url);
-        if (!res.ok) throw new Error(res.status);
-        return res;
-      };
-      if (audio && !attachedAudio) {
-        try {
-          const buf = await (await get(audio)).arrayBuffer();
-          const blobUrl = URL.createObjectURL(new Blob([buf]));
-          const probe = new Audio(blobUrl);
-          await new Promise(done => {
-            probe.onloadedmetadata = done;
-            probe.onerror = done;
-          });
-          if (key !== linkedKey) return;
-          attachedAudio = {
-            name: 'linked-audio', blobUrl, arrayBuffer: buf,
-            duration: probe.duration || 0, fromLink: true
-          };
-        } catch (e) { failed.push('audio'); }
-      }
-      if (srt && !attachedSrt) {
-        try {
-          const rawText = await (await get(srt)).text();
-          if (key !== linkedKey) return;
-          attachedSrt = {
-            name: 'linked-srt', rawText,
-            cues: parseSrtContent(rawText), fromLink: true
-          };
-          document.getElementById('srtSyncControls')
-            .classList.remove('hidden');
-        } catch (e) { failed.push('SRT'); }
-      }
-      updateAutoDurationBadge();
-      if (failed.length) {
-        linkedKey = '';
-        statusText.textContent =
-          `⚠️ Linked ${failed.join(' & ')} could not load. Check the link.`;
-      }
-    })();
-    return linkedJob;
-  }
-
-  function saveCode() {
-    localStorage.setItem('decoder_saved_code', editor.value);
-    localStorage.setItem('decoder_saved_css', cssEditor.value);
-    localStorage.setItem('decoder_saved_js', jsEditor.value);
-  }
-
-  // one HTML file with <style> and <script> inside: move them
-  // into the CSS and JavaScript boxes
-  function splitInlineCode() {
-    if (cssEditor.value.trim() || jsEditor.value.trim()) return false;
-    const html = editor.value;
-    if (!/<canvas|<body|<html/i.test(html)) return false;
-    if (/<script[^>]*type=["']module["']/i.test(html)) return false;
-    const styles = [];
-    const scripts = [];
-    let out = html.replace(/<style\b[^>]*>([\s\S]*?)<\/style>/gi,
-      (m, css) => { styles.push(css.trim()); return ''; });
-    out = out.replace(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi,
-      (m, attrs, js) => {
-        if (/\bsrc\s*=/i.test(attrs)) return m;
-        if (/type\s*=\s*["'](?!text\/javascript)/i.test(attrs)) return m;
-        scripts.push(js.trim());
-        return '';
-      });
-    if (!styles.length && !scripts.length) return false;
-    if (styles.length) {
-      const tag = '<link rel="stylesheet" href="style.css">\n';
-      out = /<\/head>/i.test(out)
-        ? out.replace(/<\/head>/i, () => tag + '</head>') : tag + out;
-    }
-    if (scripts.length) {
-      const tag = '<script src="script.js"><\/script>\n';
-      const at = out.toLowerCase().lastIndexOf('</body>');
-      out = at >= 0 ? out.slice(0, at) + tag + out.slice(at) : out + tag;
-    }
-    editor.value = out.replace(/\n{3,}/g, '\n\n').trim();
-    cssEditor.value = styles.join('\n\n');
-    jsEditor.value = scripts.join('\n\n');
-    return true;
-  }
-
-  let lastLength = 0;
-  let autoRunDebounce = null;
-  function onCodeInput(e) {
-    const grew = editor.value.length - lastLength > 300 ||
-      (e && e.inputType === 'insertFromPaste');
-    lastLength = editor.value.length;
-    if (splitAiAnswer() || (grew && splitInlineCode())) {
-      statusText.textContent = '✨ Split into HTML, CSS and JavaScript.';
-    }
-    saveCode();
-    updateAutoDurationBadge();
-    clearTimeout(autoRunDebounce);
-    autoRunDebounce = setTimeout(() => {
-      runHtmlPreview();
-    }, 700);
-  }
-  [editor, cssEditor, jsEditor].forEach(el =>
-    el.addEventListener('input', onCodeInput));
-
-  async function runHtmlPreview(callback) {
-    let code = getCombinedCode();
-    if (!code) {
-      statusText.textContent = '⚠️ Code editor is empty.';
-      return;
-    }
-    await loadLinkedFiles(code);
-    code = buildHtmlWithStabilizerAndAssets(code);
-    updateAutoDurationBadge();
-
-    pausePlayer();
-    player.run++;
-    if (shapeCode !== code) {
-      shapeCode = code;
-      codeShape = null;
-      document.getElementById('ratioSelect').value = userRatio;
-    }
-    fitStage();
-    frame.onload = () => {
-      statusText.textContent =
-        codeShape ? shapeNote : '✅ Live preview active.';
-      setTimeout(() => {
-        settleShape();
-        if (callback) callback();
-        else loadPlayer(getCombinedCode());
-      }, 300);
-    };
-    frame.srcdoc = code;
-  }
-
-  // Move every <video> to time t before drawing
-  async function seekVideos(doc, t) {
-    for (const v of doc.querySelectorAll('video')) {
-      const waitFor = (name) => new Promise(done => {
-        const end = () => {
-          clearTimeout(timer);
-          v.removeEventListener(name, end);
-          done();
-        };
-        const timer = setTimeout(end, 3000);
-        v.addEventListener(name, end);
-      });
-      if (v.error) continue;
-      v.autoplay = false;
-      v.pause();
-      if (v.readyState < 2) await waitFor('loadeddata');
-      // some servers do not allow seeking: copy the file first
-      const reach = v.seekable.length ? v.seekable.end(0) : 0;
-      if (reach < v.duration - 0.5 && !v.currentSrc.startsWith('blob:')) {
-        try {
-          const blob = await (await fetch(v.currentSrc)).blob();
-          const loaded = waitFor('loadeddata');
-          v.src = URL.createObjectURL(blob);
-          await loaded;
-        } catch (e) {}
-      }
-      const len = v.duration;
-      if (!(len > 0) || !isFinite(len)) continue;
-      const at = v.loop ? t % len : Math.min(t, len - 0.05);
-      if (Math.abs(v.currentTime - at) < 0.001) continue;
-      const seeked = waitFor('seeked');
-      v.currentTime = at;
-      await seeked;
-    }
-  }
-
-  // ================= ULTRA-FAST HARDWARE MP4 EXPORT (HTML) =================
-  async function fastExportHtmlMp4() {
-    if (!hasAccess()) { checkExpiry(); return; }
-    const code = getCombinedCode();
-    if (!code) { statusText.textContent = '⚠️ Code editor is empty.'; return; }
-    await loadLinkedFiles(code);
-
-    const fps = parseInt(document.getElementById('fpsSelect').value, 10) || 30;
-    const qualityVal = document.getElementById('qualitySelect').value;
-
-    recordBtn.disabled = true;
-    recordBtn.textContent = '⚡ Rendering Fast...';
-    statusText.textContent = '⚡ Rendering...';
-    pausePlayer();
-    let size = computeTargetDimensions(currentRatio(), qualityVal);
-    stageOverride = size;
-
-    runHtmlPreview(() => {
-      setTimeout(async () => {
-        try {
-          const win = frame.contentWindow;
-          const doc = frame.contentDocument || win.document;
-          const srcCanvas = doc.querySelector('canvas');
-          if (!srcCanvas) throw new Error('No <canvas> found in code.');
-
-          if (settleShape()) {
-            size = computeTargetDimensions(currentRatio(), qualityVal);
-            stageOverride = size;
-            fitStage();
-            await new Promise(r => setTimeout(r, 200));
-          }
-          const { width, height } = size;
-          if (typeof win.renderFrame === 'function') win.__hold = true;
-          const sound = await buildSoundtrack(
-            win, detectProjectDuration(code));
-          const duration = sound.duration;
-          const totalFrames = Math.max(1, Math.ceil(duration * fps));
-          let soundNote = sound.failed.length
-            ? ` ⚠️ Sound not found: ${sound.failed.join(', ')}` : '';
-
-          if (typeof VideoEncoder !== 'undefined' && typeof Mp4Muxer !== 'undefined') {
-            const muxerTarget = new Mp4Muxer.ArrayBufferTarget();
-            let audioBuffer = sound.mix;
-            let audioConfig = null;
-            if (audioBuffer && typeof AudioEncoder !== 'undefined') {
-              for (const codec of ['mp4a.40.2', 'opus']) {
-                const config = {
-                  codec, numberOfChannels: 2,
-                  sampleRate: SOUND_RATE, bitrate: 128000
-                };
-                const test = await AudioEncoder.isConfigSupported(config);
-                if (test.supported) { audioConfig = config; break; }
-              }
-            }
-            if (audioBuffer && !audioConfig) {
-              audioBuffer = null;
-              soundNote += ' ⚠️ This phone cannot write sound.';
-            }
-
-            const muxer = new Mp4Muxer.Muxer({
-              target: muxerTarget,
-              video: { codec: 'avc', width, height },
-              audio: audioConfig ? {
-                codec: audioConfig.codec === 'opus' ? 'opus' : 'aac',
-                numberOfChannels: 2, sampleRate: SOUND_RATE
-              } : undefined,
-              fastStart: 'in-memory'
-            });
-
-            const bitrate = Math.min(60_000_000, Math.max(8_000_000,
-              Math.round(width * height * fps * 0.2)));
-            const videoEncoder = new VideoEncoder({
-              output: (chunk, meta) => muxer.addVideoChunk(chunk, meta),
-              error: (err) => { soundNote += ' ⚠️ Video: ' + err.message; }
-            });
-
-            // pick the best H.264 profile this phone can make
-            const mbs = Math.ceil(width / 16) * Math.ceil(height / 16);
-            const levels = [[0x28, 8192, 245760], [0x2A, 8704, 522240],
-              [0x32, 22080, 589824], [0x33, 36864, 983040],
-              [0x34, 36864, 2073600]];
-            const lv = (levels.find(x => mbs <= x[1] &&
-              mbs * fps <= x[2]) || levels[4])[0].toString(16);
-            let videoConfig = null;
-            for (const prof of ['6400', '4d00', '4200']) {
-              const config = {
-                codec: 'avc1.' + prof + lv, width, height, bitrate,
-                framerate: fps, latencyMode: 'quality',
-                bitrateMode: 'variable'
-              };
-              const test = VideoEncoder.isConfigSupported
-                ? await VideoEncoder.isConfigSupported(config)
-                : { supported: true };
-              if (test.supported) { videoConfig = config; break; }
-            }
-            if (!videoConfig) throw new Error('This phone cannot make MP4');
-            videoEncoder.configure(videoConfig);
-            const waitQueue = () => new Promise(done => {
-              const end = () => {
-                clearTimeout(timer);
-                if (videoEncoder.removeEventListener) {
-                  videoEncoder.removeEventListener('dequeue', end);
-                }
-                done();
-              };
-              const timer = setTimeout(end, 40);
-              if (videoEncoder.addEventListener) {
-                videoEncoder.addEventListener('dequeue', end);
-              }
-            });
-
-            if (audioBuffer) {
-              const audioEncoder = new AudioEncoder({
-                output: (chunk, meta) => muxer.addAudioChunk(chunk, meta),
-                error: (err) => { soundNote += ' ⚠️ Sound: ' + err.message; }
-              });
-              const chCount = 2;
-              audioEncoder.configure(audioConfig);
-
-              const maxSamples = Math.min(audioBuffer.length, Math.ceil(duration * audioBuffer.sampleRate));
-              const chunkSamples = audioBuffer.sampleRate;
-              for (let offset = 0; offset < maxSamples; offset += chunkSamples) {
-                const len = Math.min(chunkSamples, maxSamples - offset);
-                const planar = new Float32Array(len * chCount);
-                for (let ch = 0; ch < chCount; ch++) {
-                  planar.set(audioBuffer.getChannelData(ch).subarray(offset, offset + len), ch * len);
-                }
-                const audioData = new AudioData({
-                  format: 'f32-planar',
-                  sampleRate
+</html>
