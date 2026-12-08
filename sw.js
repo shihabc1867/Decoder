@@ -1,4 +1,4 @@
-const CACHE_NAME = 'decoder-studio-v6.13.0';
+const CACHE_NAME = 'decoder-studio-v6.14.0';
 const CORE_ASSETS = [
   './manifest.json',
   './icon-192.png',
@@ -48,5 +48,15 @@ self.addEventListener('fetch', (event) => {
 
   event.respondWith(
     caches.match(event.request).then((cached) => cached || fetch(event.request))
+  );
+});
+
+self.addEventListener('notificationclick', (event) => {
+  event.notification.close();
+  event.waitUntil(
+    self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((list) => {
+      if (list.length) return list[0].focus();
+      return self.clients.openWindow('./');
+    })
   );
 });
