@@ -23,11 +23,16 @@ const addVersion=(pid,data)=>put('versions',{id:uid(),pid,sid:sid(),data,at:Date
 const scenesOf=p=>p.scenes||(p.active=0,p.scenes=[{id:'main',name:'Scene 1',data:p.data}]);
 const sid=()=>scenesOf(cur)[cur.active].id;
 async function useScene(i){scenesOf(cur)[cur.active].data=cur.data;cur.active=i;cur.data=cur.scenes[i].data;await put('projects',cur);show(cur)}
+async function moveScene(i,d){
+ const j=i+d,l=scenesOf(cur);if(j<0||j>=l.length)return;
+ l[cur.active].data=cur.data;const act=l[cur.active];[l[i],l[j]]=[l[j],l[i]];cur.active=l.indexOf(act);
+ await put('projects',cur);await scenes()}
 async function scenes(){
  await flush();open();
  row('Scenes',[['New scene',async()=>{const n=prompt('Scene name');if(!n)return;scenesOf(cur).push({id:uid(),name:n,data:empty()});await useScene(cur.scenes.length-1);await scenes()}]]);
  scenesOf(cur).forEach((c,i)=>row((i===cur.active?'● ':'')+c.name,[
   ['Open',async()=>{await flush();await useScene(i);$('#panel').close()}],
+  ['Up',()=>moveScene(i,-1)],['Down',()=>moveScene(i,1)],
   ['Rename',async()=>{const n=prompt('New name',c.name);if(!n)return;c.name=n;await put('projects',cur);await scenes()}],
   ['Delete',async()=>{if(i===cur.active)return alert('The open scene cannot be deleted.');if(!confirm('Permanently delete scene "'+c.name+'"?'))return;cur.scenes.splice(i,1);if(i<cur.active)cur.active--;await put('projects',cur);await scenes()}]]))}
 function pack(){
@@ -108,6 +113,8 @@ async function init(a){
 addEventListener('error',e=>{if($('#status'))fail(e.message)});
 addEventListener('unhandledrejection',e=>fail(e.reason));
 window.Foundation={init,changed,config,
+ sceneCount:async()=>{await flush();return scenesOf(cur).length},
+ openScene:async i=>{await flush();if(i!==cur.active)await useScene(i)},
  get api(){return api},
  metaGet:async k=>((await get('meta',k))||{}).value,
  metaPut:(k,value)=>put('meta',{id:k,value}),

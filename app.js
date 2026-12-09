@@ -24,14 +24,15 @@ const TYPES={
 };
 const KEY='studio-scene-v2';
 let items=[],sel=null,mode='position',viewCam=null,sym=false,ed=null,marks=new Set(),pp=[0,0,0],prev=null,history=[],future=[],count=0,gizmo=null,lock='All',snapOn=false,pivot='Object',start=null;
-let T=0,dur=5,playing=false,camKeys=[],camFollow=true,auto=true,loop=true;
+let speed=1,dir=1,pingpong=false,clip=null,gch=0,T=0,dur=5,fps=24,rs=0,re=5,playing=false,camKeys=[],camFollow=true,auto=true,loop=true;
 const target=new THREE.Vector3();let theta,phi,dist;
 
 /* ---- scene data ---- */
 function make(d){
  const m=new THREE.Mesh(d.mesh?build(d.mesh):TYPES[d.t][1](),new THREE.MeshStandardMaterial({color:d.c,roughness:.55}));
  m.position.fromArray(d.p);m.rotation.set(d.r[0],d.r[1],d.r[2]);m.scale.fromArray(d.s);
- m.userData={mesh:d.mesh,t:d.t,n:d.n,keys:d.k||[],id:d.id||Date.now().toString(36)+Math.random().toString(36).slice(2,7),pid:d.pid||null,label:d.label||''};if(d.t==='point'||d.t==='sun'||d.t==='camera'){
+ if(d.o!==undefined){m.material.opacity=d.o;m.material.transparent=d.o<1}if(d.ro!==undefined)m.material.roughness=d.ro;
+ m.userData={proc:d.proc,mesh:d.mesh,t:d.t,n:d.n,keys:d.k||[],id:d.id||Date.now().toString(36)+Math.random().toString(36).slice(2,7),pid:d.pid||null,label:d.label||''};if(d.t==='point'||d.t==='sun'||d.t==='camera'){
   m.material.dispose();m.material=new THREE.MeshBasicMaterial({color:d.c,wireframe:true});
   if(d.t==='camera'){m.userData.cam=new THREE.PerspectiveCamera(50,1,.1,500);m.add(m.userData.cam)}
   else{const l=d.t==='point'?new THREE.PointLight(d.c,1,30):new THREE.DirectionalLight(d.c,1);l.position.set(0,0,0);m.add(l);
@@ -39,15 +40,15 @@ function make(d){
    m.userData.light=l;m.userData.power=l.intensity=Number.isFinite(d.power)?d.power:1}}
  if(d.mesh)m.material.side=THREE.DoubleSide;
  scene.add(m);items.push(m);return m}
-const pose=m=>({p:m.position.toArray(),r:[m.rotation.x,m.rotation.y,m.rotation.z],s:m.scale.toArray(),c:'#'+m.material.color.getHexString()});
-const data=m=>Object.assign({mesh:m.userData.mesh,t:m.userData.t,n:m.userData.n,k:m.userData.keys,id:m.userData.id,pid:m.userData.pid,label:m.userData.label,power:m.userData.power},pose(m));
+const pose=m=>({p:m.position.toArray(),r:[m.rotation.x,m.rotation.y,m.rotation.z],s:m.scale.toArray(),c:'#'+m.material.color.getHexString(),o:m.material.opacity,ro:m.material.roughness,w:m.userData.light?m.userData.power:undefined});
+const data=m=>Object.assign({mesh:m.userData.mesh,t:m.userData.t,n:m.userData.n,k:m.userData.keys,id:m.userData.id,pid:m.userData.pid,label:m.userData.label,power:m.userData.power,proc:m.userData.proc},pose(m));
 const camPose=()=>({g:target.toArray(),a:theta,b:phi,d:dist});
-const snap=()=>JSON.stringify({count,dur,camKeys,sel:items.indexOf(sel),list:items.map(data)});
+const snap=()=>JSON.stringify({count,dur,fps,rs,re,camKeys,sel:items.indexOf(sel),list:items.map(data)});
 function save(){Foundation.changed()}
 function remember(){const s=snap();future=[];$('#redo').disabled=true;if(history[history.length-1]!==s){history.push(s);if(history.length>50)history.shift()}$('#undo').disabled=false}
 function load(s){
  items.forEach(m=>{m.parent&&m.parent.remove(m);m.geometry.dispose();m.material.dispose()});items=[];
- const o=JSON.parse(s);count=o.count||0;dur=o.dur||5;camKeys=o.camKeys||[];
+ const o=JSON.parse(s);count=o.count||0;dur=o.dur||5;fps=o.fps||24;rs=o.rs||0;re=Math.min(o.re||dur,dur);$('#fps').value=fps;$('#rs').value=rs;$('#re').value=re;camKeys=o.camKeys||[];
  o.list.forEach(make);items.forEach(link);$('#dur').value=dur;T=Math.min(T,dur);select(items[o.sel]||null)}
 
 const byId=id=>items.find(m=>m.userData.id===id);
@@ -184,48 +185,156 @@ $('#objfile').onchange=async e=>{const file=e.target.files[0];e.target.value='';
  remember();select(make({t:'box',n:++count,label:file.name.slice(0,40),mesh,c:'#b0b7c3',p:[0,0,0],r:[0,0,0],s:[1,1,1]}));save()};
 
 /* ---- keyframes ---- */
-const ease=x=>x*x*(3-2*x);
-const tk=()=>Math.round(T*10)/10;
+const CURVES=['smooth','linear','in','out','step'];
+const bez=(b,x)=>{let lo=0,hi=1,t=x;const f=(a,c,s)=>3*a*(1-s)*(1-s)*s+3*c*(1-s)*s*s+s**3;
+ for(let i=0;i<30;i++){t=(lo+hi)/2;if(f(b[0],b[2],t)<x)lo=t;else hi=t}return f(b[1],b[3],t)};
+const curve=(e,x,b)=>e==='bezier'&&b?bez(b,x):e==='linear'?x:e==='in'?x*x:e==='out'?1-(1-x)*(1-x):e==='step'?0:x*x*(3-2*x);
+const tk=()=>Math.round(T*fps)/fps;
 function sample(k,t){
  if(t<=k[0].t)return[k[0],k[0],0];
- for(let i=1;i<k.length;i++)if(t<=k[i].t){const a=k[i-1],b=k[i];return[a,b,ease((t-a.t)/((b.t-a.t)||1))]}
+ for(let i=1;i<k.length;i++)if(t<=k[i].t){const a=k[i-1],b=k[i];return[a,b,curve(a.e,(t-a.t)/((b.t-a.t)||1),a.bz)]}
  const l=k[k.length-1];return[l,l,0]}
 const mix=(a,b,f)=>a.map((v,i)=>v+(b[i]-v)*f);
 const cb=new THREE.Color();
 function apply(){
  items.forEach(m=>{const k=m.userData.keys;if(!k.length)return;const[a,b,f]=sample(k,T);
   m.position.fromArray(mix(a.p,b.p,f));const r=mix(a.r,b.r,f);m.rotation.set(r[0],r[1],r[2]);
-  m.scale.fromArray(mix(a.s,b.s,f));m.material.color.set(a.c).lerp(cb.set(b.c),f)});
+  m.scale.fromArray(mix(a.s,b.s,f));m.material.color.set(a.c).lerp(cb.set(b.c),f);
+  const sc=(n,d)=>{const x=a[n]===undefined?d:a[n],y=b[n]===undefined?d:b[n];return x+(y-x)*f};
+  if(a.o!==undefined||b.o!==undefined){m.material.opacity=sc('o',1);m.material.transparent=m.material.opacity<1}
+  if(a.ro!==undefined||b.ro!==undefined)m.material.roughness=sc('ro',.55);
+  if(m.userData.light&&(a.w!==undefined||b.w!==undefined))m.userData.power=m.userData.light.intensity=sc('w',1)});
  if(camFollow&&camKeys.length){const[a,b,f]=sample(camKeys,T);target.fromArray(mix(a.g,b.g,f));[theta,phi,dist]=mix([a.a,a.b,a.d],[b.a,b.b,b.d],f);cam()}
  if(sel)outline.setFromObject(sel)}
-function setKey(k,v){const t=tk(),i=k.findIndex(x=>Math.abs(x.t-t)<.05);v.t=t;if(i>=0)k[i]=v;else{k.push(v);k.sort((a,b)=>a.t-b.t)}}
-function delKey(k){const i=k.findIndex(x=>Math.abs(x.t-T)<.05);if(i>=0){k.splice(i,1);return true}return false}
+function setKey(k,v){const t=tk(),i=k.findIndex(x=>Math.abs(x.t-t)<.5/fps);v.t=t;if(i>=0)k[i]=v;else{k.push(v);k.sort((a,b)=>a.t-b.t)}}
+function delKey(k){const i=k.findIndex(x=>Math.abs(x.t-T)<.5/fps);if(i>=0){k.splice(i,1);return true}return false}
 function touched(){if(sel&&auto&&sel.userData.keys.length)setKey(sel.userData.keys,pose(sel));save();drawTrack()}
+
+const AX={x:0,y:1,z:2};
+function withMotion(fn){
+ const saved=items.filter(m=>m.userData.proc).map(m=>{const s=[m,m.position.clone(),m.rotation.clone(),m.scale.clone()],q=m.userData.proc,i=AX[q.axis];
+  if(q.type==='osc')m.position.setComponent(i,m.position.getComponent(i)+q.amp*Math.sin(2*Math.PI*q.freq*T));
+  if(q.type==='spin')m.rotation[q.axis]+=2*Math.PI*q.freq*T;
+  if(q.type==='pulse')m.scale.multiplyScalar(1+q.amp*Math.sin(2*Math.PI*q.freq*T));return s});
+ try{fn()}finally{saved.forEach(([m,p,r,s])=>{m.position.copy(p);m.rotation.copy(r);m.scale.copy(s)})}}
+$('#motion').onclick=()=>{if(!sel)return;
+ const v=prompt('Motion: type,axis,amount,speed\nTypes: osc (sway), spin (turn), pulse (grow/shrink)\nExample: osc,y,0.5,1\nType "off" to remove',sel.userData.proc?[sel.userData.proc.type,sel.userData.proc.axis,sel.userData.proc.amp,sel.userData.proc.freq].join():'osc,y,0.5,1');
+ if(v===null)return;remember();
+ if(v.trim()==='off'){sel.userData.proc=undefined;save();return}
+ const[type,axis,amp,freq]=v.split(',').map(x=>x.trim()),a=Number(amp),f=Number(freq);
+ if(!['osc','spin','pulse'].includes(type)||!(axis in AX)||!Number.isFinite(a)||!Number.isFinite(f)||Math.abs(a)>20||Math.abs(f)>20){history.pop();return alert('Use: type,axis,amount,speed — for example osc,y,0.5,1')}
+ sel.userData.proc={type,axis,amp:a,freq:f};save()};
+$('#opacity').onclick=()=>{if(!sel)return;const v=Number(prompt('Opacity (0–1)',sel.material.opacity));if(!(v>=0&&v<=1))return;
+ remember();sel.material.opacity=v;sel.material.transparent=v<1;touched()};
+$('#rough').onclick=()=>{if(!sel)return;const v=Number(prompt('Roughness (0–1)',sel.material.roughness));if(!(v>=0&&v<=1))return;
+ remember();sel.material.roughness=v;touched()};
+$('#custom').onclick=()=>{
+ const k=(sel&&sel.userData.keys.find(x=>Math.abs(x.t-T)<.5/fps))||camKeys.find(x=>Math.abs(x.t-T)<.5/fps);
+ if(!k)return alert('Move the timeline to a keyframe first.');
+ const b=(prompt('Custom curve: x1,y1,x2,y2 (x values 0–1)\nExample: 0.4,0,0.2,1',(k.bz||[.4,0,.2,1]).join())||'').split(',').map(Number);
+ if(b.length!==4||b.some(x=>!Number.isFinite(x))||b[0]<0||b[0]>1||b[2]<0||b[2]>1||b.some(x=>Math.abs(x)>3))return;
+ remember();k.e='bezier';k.bz=b;save();$('#curve').textContent='Curve: custom'};
+
+/* ---- dope sheet & graph editor ---- */
+const dope=$('#dope'),graph=$('#graph');
+function drawDope(){
+ if(dope.hidden)return;dope.textContent='';
+ const row=(label,keys,cls,onSel)=>{const r=document.createElement('div');r.className='drow';
+  const b=document.createElement('button');b.textContent=label;b.onclick=onSel;r.appendChild(b);
+  const t=document.createElement('div');t.className='dtrack';
+  keys.forEach(k=>{const d=document.createElement('i');d.style.left=(k.t/dur*100)+'%';d.className=cls;d.onpointerdown=e=>{e.preventDefault();d.setPointerCapture(e.pointerId);const tr=t.getBoundingClientRect();let nt=k.t,moved=false;
+   d.onpointermove=ev=>{nt=Math.max(0,Math.min(dur,Math.round((ev.clientX-tr.left)/tr.width*dur*fps)/fps));if(nt!==k.t)moved=true;d.style.left=(nt/dur*100)+'%'};
+   d.onpointerup=()=>{d.onpointermove=d.onpointerup=null;
+    if(!moved){setPlay(false);onSel();seek(k.t);return}
+    remember();for(let i=keys.length-1;i>=0;i--)if(keys[i]!==k&&Math.abs(keys[i].t-nt)<.5/fps)keys.splice(i,1);
+    k.t=nt;keys.sort((p,q)=>p.t-q.t);apply();save();drawTrack()}};t.appendChild(d)});
+  r.appendChild(t);dope.appendChild(r)};
+ row('Camera',camKeys,'c',()=>{});
+ items.forEach(m=>row(nm(m),m.userData.keys,m===sel?'s':'',()=>select(m)))}
+function drawGraph(){
+ if(graph.hidden)return;
+ const c=graph.getContext('2d'),w=graph.width=graph.clientWidth*2,h=graph.height=graph.clientHeight*2;c.clearRect(0,0,w,h);
+ if(!sel||!sel.userData.keys.length){c.fillStyle='#8a93a3';c.font='24px sans-serif';c.fillText('Select an object with keyframes',20,50);return}
+ const k=sel.userData.keys,N=120,F=['p','r','s'][gch],ch=[0,1,2].map(j=>Array.from({length:N+1},(_,i)=>{const[a,b,f]=sample(k,dur*i/N);return a[F][j]+(b[F][j]-a[F][j])*f}));
+ const all=ch.flat(),lo=Math.min(...all),hi=Math.max(...all),span=(hi-lo)||1,y=v=>h-12-(v-lo)/span*(h-24);
+ ['#ff6b6b','#6bdc8b','#5aa9ff'].forEach((col,j)=>{c.strokeStyle=col;c.lineWidth=3;c.beginPath();ch[j].forEach((v,i)=>i?c.lineTo(i/N*w,y(v)):c.moveTo(0,y(v)));c.stroke()});
+ c.fillStyle='#ffa53d';k.forEach(q=>{c.beginPath();c.arc(q.t/dur*w,h/2,7,0,7);c.fill()});
+ c.strokeStyle='#fff';c.lineWidth=2;c.beginPath();c.moveTo(T/dur*w,0);c.lineTo(T/dur*w,h);c.stroke()}
+$('#opendope').onclick=e=>{dope.hidden=!dope.hidden;e.currentTarget.classList.toggle('on',!dope.hidden);drawDope()};
+$('#opengraph').onclick=e=>{graph.hidden=!graph.hidden;e.currentTarget.classList.toggle('on',!graph.hidden);drawGraph()};
+graph.addEventListener('pointerdown',e=>{const r=graph.getBoundingClientRect();setPlay(false);seek(Math.round((e.clientX-r.left)/r.width*dur*fps)/fps)});
+
+$('#speed').onchange=e=>{speed=Number(e.target.value)||1};
+$('#reverse').onclick=e=>{dir=-dir;e.currentTarget.classList.toggle('on',dir<0)};
+$('#pingpong').onclick=e=>{pingpong=!pingpong;e.currentTarget.classList.toggle('on',pingpong)};
+
+/* ---- key copy, paste, move ---- */
+const keyAt=k=>k.find(x=>Math.abs(x.t-T)<.5/fps);
+const keyList=()=>sel?sel.userData.keys:camKeys;
+$('#kcopy').onclick=()=>{const k=keyAt(keyList());if(!k)return alert('Move the timeline to a keyframe first.');clip=JSON.parse(JSON.stringify(k));$('#kpaste').disabled=false};
+$('#kpaste').onclick=()=>{if(!clip)return;const list=keyList();if(!!sel!==!clip.p)return alert(sel?'Camera keys can only be pasted on the camera.':'Object keys need an object selected.');
+ remember();const k=JSON.parse(JSON.stringify(clip));setKey(list,k);apply();save();drawTrack()};
+$('#kmove').onclick=()=>{const list=keyList(),k=keyAt(list);if(!k)return alert('Move the timeline to a keyframe first.');
+ const t=Number(prompt('Move this key to time (seconds)',k.t));if(!(t>=0&&t<=dur))return;
+ remember();const at=Math.round(t*fps)/fps;
+ for(let i=list.length-1;i>=0;i--)if(list[i]!==k&&Math.abs(list[i].t-at)<.5/fps)list.splice(i,1);
+ k.t=at;list.sort((a,b)=>a.t-b.t);T=at;apply();save();drawTrack();moveHead()};
+$('#kshift').onclick=()=>{const list=keyList();if(!list.length)return;
+ const d=Number(prompt('Shift all keys of this track by (seconds, can be negative)',0));if(!Number.isFinite(d)||!d)return;
+ if(list.some(k=>k.t+d<0||k.t+d>dur))return alert('Some keys would move outside the animation length.');
+ remember();list.forEach(k=>k.t=Math.round((k.t+d)*fps)/fps);apply();save();drawTrack()};
+$('#kvalue').onclick=()=>{const k=sel&&keyAt(sel.userData.keys);if(!k)return alert('Select an object and move the timeline to its keyframe.');
+ const f=['p','r','s'][gch],deg=gch===1,cur=k[f].map(x=>+(deg?x*180/Math.PI:x).toFixed(3)).join();
+ const v=(prompt((['Position','Rotation (degrees)','Scale'][gch])+' x,y,z',cur)||'').split(',').map(Number);
+ if(v.length!==3||v.some(x=>!Number.isFinite(x)||Math.abs(x)>1e4))return;
+ remember();k[f]=v.map(x=>deg?x*Math.PI/180:x);apply();save();drawTrack()};
+$('#gch').onclick=e=>{gch=(gch+1)%3;e.currentTarget.textContent='Graph: '+['position','rotation','scale'][gch];drawGraph()};
+
+/* ---- scene sequencer ---- */
+let seqOn=false,onEnd=null;
+async function runSequence(){
+ if(seqOn){seqOn=false;if(onEnd)onEnd();setPlay(false);return}
+ seqOn=true;$('#seq').textContent='Stop scenes';
+ const n=await Foundation.sceneCount(),keep=loop;loop=false;
+ try{for(let i=0;i<n&&seqOn;i++){await Foundation.openScene(i);T=rs;await new Promise(r=>{onEnd=r;setPlay(true)});onEnd=null}}
+ finally{loop=keep;seqOn=false;onEnd=null;$('#seq').textContent='Play all scenes'}}
+$('#seq').onclick=()=>runSequence().catch(e=>alert(e.message));
 
 /* ---- timeline UI ---- */
 const track=$('#track'),head=$('#head');
 function drawTrack(){
+ drawDope();drawGraph();
  track.querySelectorAll('.k').forEach(e=>e.remove());
  const add=(t,c)=>{const d=document.createElement('div');d.className='k'+c;d.style.left=(t/dur*100)+'%';track.appendChild(d)};
  if(sel)sel.userData.keys.forEach(k=>add(k.t,''));camKeys.forEach(k=>add(k.t,' c'));moveHead()}
-function moveHead(){head.style.left=(T/dur*100)+'%';$('#time').textContent=T.toFixed(1)+' / '+dur+' s'}
+function moveHead(){
+ drawGraph();head.style.left=(T/dur*100)+'%';$('#time').textContent=T.toFixed(2)+' s · frame '+Math.round(T*fps)+' / '+Math.round(dur*fps);
+ const r=$('#range');r.style.left=(rs/dur*100)+'%';r.style.width=((re-rs)/dur*100)+'%'}
 function seek(t){T=Math.max(0,Math.min(dur,t));apply();moveHead();refresh()}
 let scrub=false;
-const tPos=e=>{const r=track.getBoundingClientRect();return Math.round((e.clientX-r.left)/r.width*dur*10)/10};
+const tPos=e=>{const r=track.getBoundingClientRect();return Math.round((e.clientX-r.left)/r.width*dur*fps)/fps};
 track.addEventListener('pointerdown',e=>{scrub=true;setPlay(false);try{track.setPointerCapture(e.pointerId)}catch(_){}seek(tPos(e))});
 track.addEventListener('pointermove',e=>{if(scrub)seek(tPos(e))});
 track.addEventListener('pointerup',()=>scrub=false);track.addEventListener('pointercancel',()=>scrub=false);
 function setPlay(p){
- if(p&&T>=dur)T=0;playing=p;$('#play').textContent=p?'⏸ Pause':'▶ Play';
+ if(p&&(T>=re&&dir>0||T<=rs&&dir<0||T<rs||T>re))T=dir<0?re:rs;playing=p;$('#play').textContent=p?'⏸ Pause':'▶ Play';
  if(!p){T=tk();apply();moveHead();refresh()}}
 $('#play').onclick=()=>setPlay(!playing);
 $('#key').onclick=()=>{if(!sel)return;remember();setKey(sel.userData.keys,pose(sel));save();drawTrack()};
 $('#unkey').onclick=()=>{if(!sel)return;remember();if(delKey(sel.userData.keys)){save();drawTrack()}};
 $('#ckey').onclick=()=>{remember();setKey(camKeys,camPose());save();drawTrack()};
 $('#cunkey').onclick=()=>{remember();if(delKey(camKeys)){save();drawTrack()}};
+$('#fps').onchange=e=>{remember();fps=+e.target.value;T=tk();apply();moveHead();save()};
+const setRange=()=>{const a=Number($('#rs').value),b=Number($('#re').value);
+ if(a>=0&&b<=dur&&b-a>=.1){remember();rs=a;re=b;moveHead();save()}$('#rs').value=rs;$('#re').value=re};
+$('#rs').onchange=$('#re').onchange=setRange;
+$('#curve').onclick=()=>{
+ const k=(sel&&sel.userData.keys.find(x=>Math.abs(x.t-T)<.5/fps))||camKeys.find(x=>Math.abs(x.t-T)<.5/fps);
+ if(!k)return alert('Move the timeline to a keyframe first.');
+ remember();k.e=CURVES[(CURVES.indexOf(k.e==='bezier'?'smooth':k.e||'smooth')+1)%CURVES.length];delete k.bz;save();$('#curve').textContent='Curve: '+k.e};
 const tog=(id,fn)=>$(id).onclick=e=>e.currentTarget.classList.toggle('on',fn());
 tog('#camfollow',()=>camFollow=!camFollow);tog('#auto',()=>auto=!auto);tog('#loop',()=>loop=!loop);
-$('#dur').onchange=e=>{const v=Math.round(+e.target.value);if(v>=1&&v<=120){remember();dur=v;save()}e.target.value=dur;seek(Math.min(T,dur));drawTrack()};
+$('#dur').onchange=e=>{const v=Math.round(+e.target.value);if(v>=1&&v<=120){remember();dur=v;save()}re=Math.min(re,dur);rs=Math.min(rs,re);e.target.value=dur;$('#rs').value=rs;$('#re').value=re;seek(Math.min(T,dur));drawTrack()};
 
 /* ---- object editing ---- */
 const toUI=v=>mode==='rotation'?v*180/Math.PI:v,fromUI=v=>mode==='rotation'?v*Math.PI/180:v;
@@ -376,11 +485,16 @@ Foundation.init({snap,types:Object.keys(TYPES),
  clearHistory:()=>{history=[];future=[];$('#undo').disabled=$('#redo').disabled=true}});
 let last=performance.now();
 (function frame(now){requestAnimationFrame(frame);
- if(playing){T+=(now-last)/1000;if(T>=dur){if(loop)T%=dur;else{T=dur;setPlay(false)}}apply();moveHead()}
+ if(playing){T+=(now-last)/1000*speed*dir;
+  if(T>=re||T<=rs){const end=T>=re,span=(re-rs)||1;
+   if(pingpong){T=end?re:rs;dir=-dir}
+   else if(loop)T=end?rs+(T-rs)%span:re-(rs-T)%span;
+   else{T=end?re:rs;setPlay(false);if(onEnd)onEnd()}}
+  apply();moveHead()}
  last=now;
  if(viewCam&&!items.includes(viewCam.parent))look(null);
  items.forEach(m=>m.userData.light&&m.userData.light.color.copy(m.material.color));
  if(viewCam){viewCam.aspect=view.clientWidth/view.clientHeight||1;viewCam.updateProjectionMatrix()}
  outline.visible=!!sel&&!viewCam;if(gizmo){gizmo.visible=gizmo.enabled=!!sel&&!viewCam&&!ed}
- renderer.render(scene,viewCam||camera)})(last);
+ withMotion(()=>renderer.render(scene,viewCam||camera))})(last);
 })();

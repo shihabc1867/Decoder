@@ -21,14 +21,15 @@
  <div class="bar" id="adds" aria-label="Add object"></div>
  <div id="view"><div id="outliner" aria-label="Outliner" hidden></div><div id="info"></div></div>
  <div class="dock">
-  <div id="tl"><div id="track" aria-label="Timeline"><div id="head"></div></div></div>
+  <div id="dope" class="dopeSheet" hidden></div><canvas id="graph" hidden></canvas>
+  <div id="tl"><div id="track" aria-label="Timeline"><div id="range"></div><div id="head"></div></div></div>
   <div class="bar">
-   <button id="play">▶ Play</button><span id="time"></span>
+   <button id="opendope">Dope sheet</button><button id="opengraph">Graph</button><button id="custom">Custom curve</button><button id="opacity">Opacity</button><button id="rough">Roughness</button><button id="motion">Motion</button><button id="seq">Play all scenes</button><button id="kcopy">Copy key</button><button id="kpaste" disabled>Paste key</button><button id="kmove">Move key</button><button id="kshift">Shift keys</button><button id="kvalue">Edit key values</button><button id="gch">Graph: position</button><label>Speed <select id="speed"><option>0.25</option><option>0.5</option><option selected>1</option><option>2</option><option>4</option></select></label><button id="reverse">Reverse</button><button id="pingpong">Ping-pong</button><button id="curve">Curve: smooth</button><button id="play">▶ Play</button><span id="time"></span>
    <button id="key">◆ Keyframe</button><button id="unkey">Delete key</button>
    <button id="ckey">🎥 Camera key</button><button id="cunkey">Delete camera key</button>
    <button id="camfollow" class="on">Follow camera</button>
    <button id="auto" class="on">Auto key</button><button id="loop" class="on">Loop</button>
-   <label>Length <input id="dur" type="number" min="1" max="120" step="1" inputmode="numeric"> s</label>
+   <label>FPS <select id="fps"><option>12</option><option selected>24</option><option>30</option><option>60</option></select></label><label>Range <input id="rs" type="number" min="0" step="0.1" value="0"> – <input id="re" type="number" min="0.1" step="0.1" value="5"> s</label><label>Length <input id="dur" type="number" min="1" max="120" step="1" inputmode="numeric"> s</label>
   </div>
   <div class="bar">
    <button data-mode="position" class="on">Move</button><button data-mode="rotation">Rotate</button><button data-mode="scale">Scale</button>

@@ -27,3 +27,8 @@ dialog{background:var(--panel);color:var(--fg);border:1px solid var(--line);bord
 
 .bar[hidden],#outliner[hidden],#props[hidden]{display:none}
 #outliner{position:absolute;right:6px;top:32px;max-height:70%;width:132px;overflow:auto;display:flex;flex-direction:column;gap:4px;padding:6px;background:var(--panel);border:1px solid var(--line);border-radius:6px;z-index:1}
+#range{position:absolute;top:0;bottom:0;background:rgba(90,169,255,.18);pointer-events:none}
+#rs,#re{width:56px}
+#dope{max-height:30vh;overflow:auto}.drow{display:flex;align-items:center;gap:6px;height:28px}.drow button{width:96px;flex:none;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dtrack{position:relative;flex:1;height:100%;background:rgba(255,255,255,.04);border-radius:4px}.dtrack i{position:absolute;top:50%;width:12px;height:12px;margin:-6px 0 0 -6px;background:#ffa53d;transform:rotate(45deg)}.dtrack i.c{background:#5aa9ff}.dtrack i.s{background:#fff}
+#graph{width:100%;height:110px;display:block;background:rgba(0,0,0,.25);touch-action:none}
