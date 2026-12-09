@@ -16,7 +16,10 @@ const poseOk=p=>p&&nums(p.p,3)&&nums(p.r,3)&&nums(p.s,3)&&typeof p.c==='string';
 function check(s){
  const o=JSON.parse(s);
  if(!o||!Array.isArray(o.list)||!o.list.every(m=>poseOk(m)&&api.types.includes(m.t)&&(!m.mesh||Array.isArray(m.mesh.v)&&m.mesh.v.length%3===0&&m.mesh.v.every(Number.isFinite)&&Array.isArray(m.mesh.f)&&m.mesh.f.every(i=>Number.isInteger(i)&&i>=0&&i<m.mesh.v.length/3))&&(m.k||[]).every(k=>poseOk(k)&&Number.isFinite(k.t)))
-  ||!(o.camKeys||[]).every(k=>nums(k.g,3)&&[k.t,k.a,k.b,k.d].every(Number.isFinite)))throw new Error('Invalid project data');
+  ||!(o.camKeys||[]).every(k=>nums(k.g,3)&&[k.t,k.a,k.b,k.d].every(Number.isFinite))
+  ||!(o.markers||[]).every(m=>m&&Number.isFinite(m.t)&&typeof m.name==='string')
+  ||!(o.layers||[]).every(l=>l&&typeof l.id==='string'&&typeof l.name==='string'&&Number.isFinite(l.wt)&&['override','add'].includes(l.mode))
+  ||!o.list.every(m=>Object.values(m.lk||{}).every(a=>Array.isArray(a)&&a.every(k=>poseOk(k)&&Number.isFinite(k.t)))))throw new Error('Invalid project data');
  return s}
 const empty=()=>JSON.stringify({count:0,dur:5,camKeys:[],sel:-1,list:[]});
 const addVersion=(pid,data)=>put('versions',{id:uid(),pid,sid:sid(),data,at:Date.now()});
