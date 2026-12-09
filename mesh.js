@@ -125,18 +125,28 @@ function quads(m){
   if(other&&normal(m,i).reduce((s,x,j)=>s+x*normal(m,other.i)[j],0)>.7){open.delete(b+','+a);out.push({q:[a,c,b,other.c].reverse(),t:[i,other.i]})}
   else open.set(a+','+b,{i,c})}
  return out}
-function loopCut(m,ids){
+function loopCut(m,ids,count,at){
  if(ids.length!==2)return null;
- const all=quads(m),key=(a,b)=>a<b?a+','+b:b+','+a,done=new Map(),queue=[key(...ids)];
+ const N=Math.max(1,Math.min(8,count|0||1)),all=quads(m),key=(a,b)=>a<b?a+','+b:b+','+a;
+ const start=new Map([[key(...ids),ids[0]]]),done=new Map(),queue=[key(...ids)];
  while(queue.length){const e=queue.pop();
-  all.forEach(x=>{if(done.has(x))return;for(let k=0;k<4;k++)if(key(x.q[k],x.q[(k+1)%4])===e){
-   const r=[0,1,2,3].map(j=>x.q[(k+j)%4]);done.set(x,r);queue.push(key(r[2],r[3]),key(r[0],r[1]));return}})}
+  all.forEach(x=>{if(done.has(x))return;for(let k=0;k<4;k++){
+   const a=x.q[k],b=x.q[(k+1)%4];if(key(a,b)!==e)continue;
+   let r=[0,1,2,3].map(j=>x.q[(k+j)%4]),flip=false;
+   if(start.get(e)===r[1]){r=[r[1],r[0],r[3],r[2]];flip=true}
+   const out=key(r[2],r[3]);if(!start.has(out)){start.set(out,r[3]);queue.push(out)}
+   done.set(x,{r,flip});return}})}
  if(!done.size)return null;
- const used=new Set([...done.keys()].flatMap(x=>x.t)),edges=new Set([...done.values()].flatMap(r=>[key(r[0],r[1]),key(r[2],r[3])]));
- const v=m.v.slice(),f=[],mids=new Map();
+ const used=new Set([...done.keys()].flatMap(x=>x.t)),edges=new Set([...start.keys()]);
+ const v=m.v.slice(),f=[],pts=new Map();
  for(let i=0;i<m.f.length/3;i++)if(!used.has(i)){const t=tri(m,i);if(t.some((a,k)=>edges.has(key(a,t[(k+1)%3]))))return null;f.push(...t)}
- const mid=(a,b)=>{const k=key(a,b);if(!mids.has(k)){mids.set(k,v.length/3);v.push(...point(m,a).map((x,j)=>(x+m.v[b*3+j])/2))}return mids.get(k)};
- done.forEach(([a,b,c,d])=>{const x=mid(a,b),y=mid(c,d);f.push(a,x,y,a,y,d,x,b,c,x,c,y)});
+ const along=(a,b)=>{const e=key(a,b);if(!pts.has(e)){const s=start.get(e),o=s===a?b:a,l=[];
+  for(let k=1;k<=N;k++){const t=N===1&&at?at:k/(N+1);l.push(v.length/3);v.push(...point(m,s).map((x,j)=>x+(m.v[o*3+j]-x)*t))}
+  pts.set(e,{s,l})}
+  const p=pts.get(e);return p.s===a?p.l:p.l.slice().reverse()};
+ done.forEach(({r,flip})=>{
+  const E=[r[0],...along(r[0],r[1]),r[1]],X=[r[3],...along(r[3],r[2]),r[2]];
+  for(let k=0;k<=N;k++){const t=[[E[k],E[k+1],X[k+1]],[E[k],X[k+1],X[k]]];t.forEach(([a,b,c])=>f.push(...(flip?[a,c,b]:[a,b,c])))}});
  return{mesh:{v,f},ids:[]}}
 function simplify(m){
  const size=Math.max(...[0,1,2].map(j=>{const x=m.v.filter((_,i)=>i%3===j);return Math.max(...x)-Math.min(...x)}))/8,cells=new Map();
@@ -158,5 +168,41 @@ function flatten(m,ids){
  const range=[0,1,2].map(j=>{const x=ids.map(a=>m.v[a*3+j]);return Math.max(...x)-Math.min(...x)}),j=range.indexOf(Math.min(...range));
  const mean=ids.reduce((s,a)=>s+m.v[a*3+j],0)/ids.length,v=m.v.slice();ids.forEach(a=>v[a*3+j]=mean);
  return{mesh:{v,f:m.f},ids}}
-g.MeshTools={simplify,fill,flip,flatten,loopCut,sculpt,mirrored,fromSTL,cut,clean,mirror,smooth,toOBJ,toSTL,fromOBJ,subdivide,merge,remove,extrude,weld,flat,pick,move,point};
+function brush(m,p,r,mode,sym){
+ const n=m.v.length/3,near=Array.from({length:n},()=>new Set());
+ for(let i=0;i<m.f.length/3;i++){const t=tri(m,i);t.forEach(a=>t.forEach(b=>a!==b&&near[a].add(b)))}
+ const q=[-p[0],p[1],p[2]],dist=(a,t)=>Math.hypot(...point(m,a).map((x,j)=>x-t[j])),w=a=>{const d=sym?Math.min(dist(a,p),dist(a,q)):dist(a,p);return d<r?(1-d/r)**2:0};
+ const hit=[];for(let a=0;a<n;a++)if(w(a))hit.push(a);
+ if(!hit.length)return null;
+ const v=m.v.slice();
+ if(mode==='flat'){const c=[0,1,2].map(j=>hit.reduce((s,a)=>s+m.v[a*3+j],0)/hit.length),k=[0,0,0];
+  for(let i=0;i<m.f.length/3;i++)if(tri(m,i).some(a=>hit.includes(a)))normal(m,i).forEach((x,j)=>k[j]+=x);
+  const l=Math.hypot(...k)||1,nn=k.map(x=>x/l);
+  hit.forEach(a=>{const d=nn.reduce((s,x,j)=>s+x*(m.v[a*3+j]-c[j]),0);nn.forEach((x,j)=>v[a*3+j]-=x*d*Math.min(1,w(a)*2))})}
+ else hit.forEach(a=>{const l=[...near[a]],x=point(m,a);
+  const target=mode==='smooth'&&l.length?[0,1,2].map(j=>l.reduce((s,b)=>s+m.v[b*3+j],0)/l.length):(sym&&dist(a,q)<dist(a,p)?q:p);
+  [0,1,2].forEach(j=>v[a*3+j]=x[j]+(target[j]-x[j])*Math.min(1,w(a)*(mode==='smooth'?1:.3)))});
+ return{v,f:m.f}}
+function remesh(m,res){
+ const x=[0,1,2].map(j=>{const a=m.v.filter((_,i)=>i%3===j);return Math.max(...a)-Math.min(...a)}),size=Math.max(...x)/res,cells=new Map();
+ const keys=Array.from({length:m.v.length/3},(_,a)=>{const k=point(m,a).map(c=>Math.round(c/size)).join();if(!cells.has(k))cells.set(k,[]);cells.get(k).push(a);return k});
+ const v=m.v.slice();cells.forEach(l=>l.forEach(a=>[0,1,2].forEach(j=>v[a*3+j]=l.reduce((s,b)=>s+m.v[b*3+j],0)/l.length)));
+ let r=clean({v,f:m.f.map(a=>cells.get(keys[a])[0])});
+ if(!r.mesh.f.length)return null;
+ for(let i=0;i<2;i++)r=smooth(r.mesh);
+ const v2=r.mesh.v.slice();
+ for(let a=0;a<v2.length;a+=3){let best=1e9,bp=null;const p=v2.slice(a,a+3);
+  for(let i=0;i<m.f.length/3;i++){const t=tri(m,i).map(x=>point(m,x)),c=closest(p,t[0],t[1],t[2]),d=(c[0]-p[0])**2+(c[1]-p[1])**2+(c[2]-p[2])**2;if(d<best){best=d;bp=c}}
+  if(bp)bp.forEach((x,j)=>v2[a+j]=x)}
+ return{mesh:{v:v2,f:r.mesh.f},ids:[]}}
+function closest(p,a,b,c){
+ const sb=(x,y)=>x.map((q,i)=>q-y[i]),d=(x,y)=>x[0]*y[0]+x[1]*y[1]+x[2]*y[2],ab=sb(b,a),ac=sb(c,a),ap=sb(p,a),at=(s,t)=>a.map((q,i)=>q+ab[i]*s+ac[i]*t);
+ const d1=d(ab,ap),d2=d(ac,ap);if(d1<=0&&d2<=0)return a;
+ const bp=sb(p,b),d3=d(ab,bp),d4=d(ac,bp);if(d3>=0&&d4<=d3)return b;
+ const vc=d1*d4-d3*d2;if(vc<=0&&d1>=0&&d3<=0)return at(d1/(d1-d3),0);
+ const cp=sb(p,c),d5=d(ab,cp),d6=d(ac,cp);if(d6>=0&&d5<=d6)return c;
+ const vb=d5*d2-d1*d6;if(vb<=0&&d2>=0&&d6<=0)return at(0,d2/(d2-d6));
+ const va=d3*d6-d5*d4;if(va<=0&&d4-d3>=0&&d5-d6>=0){const w=(d4-d3)/((d4-d3)+(d5-d6));return at(1-w,w)}
+ const dn=1/(va+vb+vc);return at(vb*dn,vc*dn)}
+g.MeshTools={brush,remesh,simplify,fill,flip,flatten,loopCut,sculpt,mirrored,fromSTL,cut,clean,mirror,smooth,toOBJ,toSTL,fromOBJ,subdivide,merge,remove,extrude,weld,flat,pick,move,point};
 })(typeof window==='undefined'?globalThis:window);

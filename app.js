@@ -74,14 +74,20 @@ function startEdit(){
   wire:new THREE.LineSegments(new THREE.BufferGeometry(),new THREE.LineBasicMaterial({color:0xffa53d}))};
  sel.geometry=build(d);sel.add(ed.dots,ed.wire);drawParts();$('#editbar').hidden=false;$('#edit').classList.add('on');kind('vertex')}
 function kind(k){ed.kind=k;ed.ids=[];drawParts();document.querySelectorAll('[data-part]').forEach(b=>b.classList.toggle('on',b.dataset.part===k))}
+const BR=['in','out','smooth','flat','pinch'];
+function stroke(h,small){
+ const p=ed.m.worldToLocal(h.point.clone()).toArray(),k=ed.kind,f=small?.2:1;
+ if(k==='in'||k==='out')return{mesh:MeshTools.sculpt(ed.data,p,small?.4:.5,(k==='out'?1:-1)*(small?.02:.1)*f/(small?.2:1),sym),ids:[]};
+ const v=MeshTools.brush(ed.data,p,.5,k,sym);return v&&{mesh:v,ids:[]}}
 function dab(e){
  setRay(e);const h=ray.intersectObject(ed.m,false)[0];if(!h)return;
  if(!drag.saved){remember();drag.saved=true}
- ed.data=ed.m.userData.mesh=MeshTools.sculpt(ed.data,ed.m.worldToLocal(h.point.clone()).toArray(),.4,ed.kind==='out'?.02:-.02,sym);
+ const r=stroke(h,true);if(!r)return;
+ ed.data=ed.m.userData.mesh=r.mesh;
  ed.m.material.side=THREE.DoubleSide;ed.m.geometry.dispose();ed.m.geometry=build(ed.data);drawParts();outline.setFromObject(ed.m);save()}
 function pickPart(e){
  setRay(e);const h=ray.intersectObject(ed.m,false)[0];
- if(ed.kind==='in'||ed.kind==='out'){if(h)apply3({mesh:MeshTools.sculpt(ed.data,ed.m.worldToLocal(h.point.clone()).toArray(),.5,ed.kind==='out'?.1:-.1,sym),ids:[]});return}
+ if(BR.includes(ed.kind)){if(h)apply3(stroke(h),'Nothing to change here.');return}
  ed.ids=h?MeshTools.pick(ed.data,h.faceIndex,ed.m.worldToLocal(h.point.clone()).toArray(),ed.kind):[];drawParts()}
 $('#edit').onclick=()=>ed?stopEdit():startEdit();
 document.querySelectorAll('[data-part]').forEach(b=>b.onclick=()=>kind(b.dataset.part));
@@ -107,8 +113,11 @@ $('#merge').onclick=()=>ed&&apply3(MeshTools.merge(ed.data,ed.ids),'Select an ed
 
 $('#bevel').onclick=()=>faceOp((d,i)=>MeshTools.extrude(d,i,.15,.2));
 document.querySelectorAll('[data-cut]').forEach(b=>b.onclick=()=>ed&&apply3(MeshTools.cut(ed.data,Number(b.dataset.cut)),'Cannot cut on this axis.'));
-$('#loop').onclick=()=>ed&&apply3(ed.kind==='edge'?MeshTools.loopCut(ed.data,ed.ids):null,'Choose Edge mode and tap a side edge (not a diagonal) of a quad surface.');
-$('#ebevel').onclick=()=>ed&&(r=>apply3(r&&{mesh:r,ids:[]},'Choose Edge mode and tap a sharp outer edge.'))(ed.kind==='edge'&&SolidTools.bevelEdge(ed.data,ed.ids,.15));
+$('#loop').onclick=()=>{if(!ed||ed.kind!=='edge')return alert('Choose Edge mode and tap a side edge first.');
+ const n=Number(prompt('Number of cuts (1–8)',1));if(!(n>=1&&n<=8))return;
+ const at=n===1?Number(prompt('Position along the edge (0.1–0.9)',.5)):0;if(n===1&&!(at>=.1&&at<=.9))return;
+ apply3(MeshTools.loopCut(ed.data,ed.ids,Math.floor(n),at),'Tap a side edge (not a diagonal) of a quad surface.')};
+$('#ebevel').onclick=()=>ed&&(r=>apply3(r&&{mesh:r,ids:[]},'Choose Edge mode and tap a sharp outer edge.'))(ed.kind==='edge'&&SolidTools.bevelEdge(ed.data,ed.ids,.15,6));
 document.querySelectorAll('[data-bool]').forEach(b=>b.onclick=()=>{
  const o=others();if(!sel||o.length!==1||[sel,o[0]].some(m=>m.userData.cam||m.userData.light))return alert('Mark exactly one mesh, then select the other mesh.');
  if(ed)stopEdit();scene.updateMatrixWorld(true);
@@ -117,7 +126,6 @@ document.querySelectorAll('[data-bool]').forEach(b=>b.onclick=()=>{
  for(let i=0;i<d.v.length;i+=3)v.push(...sel.worldToLocal(p.fromArray(d.v,i).applyMatrix4(o[0].matrixWorld)).toArray());
  const r=SolidTools.boolean(data(sel),{v,f:d.f},b.dataset.bool);if(!r)return alert('Boolean failed: empty result or mesh too dense.');
  remember();sel.userData.mesh=r;sel.geometry.dispose();sel.geometry=build(r);sel.material.side=THREE.DoubleSide;outline.setFromObject(sel);save()});
-$('#xfbx').onclick=()=>exportMesh('fbx',SolidTools.toFBX);
 $('#simplify').onclick=()=>ed&&apply3(MeshTools.simplify(ed.data),'This mesh cannot be simplified further.');
 $('#fill').onclick=()=>ed&&apply3(MeshTools.fill(ed.data),'No holes found.');
 $('#flip').onclick=()=>ed&&apply3(MeshTools.flip(ed.data),'Cannot flip.');
@@ -126,6 +134,9 @@ addEventListener('keydown',e=>{
  if(/INPUT|TEXTAREA/.test(e.target.tagName)||$('#panel').open)return;
  const k=e.key.toLowerCase(),id=(e.ctrlKey||e.metaKey)?{z:e.shiftKey?'#redo':'#undo',y:'#redo'}[k]:{tab:'#edit',e:'#extrude',i:'#inset',f:'#focus',x:ed?'#delface':'#del'}[k];
  if(id&&(ed||!['#extrude','#inset'].includes(id))){e.preventDefault();$(id).click()}});
+$('#chamfer').onclick=()=>ed&&(r=>apply3(r&&{mesh:r,ids:[]},'Choose Edge mode and tap a sharp outer edge.'))(ed.kind==='edge'&&SolidTools.bevelEdge(ed.data,ed.ids,.15,1));
+$('#remesh').onclick=()=>{if(!ed)return;const n=Number(prompt('Detail (4–40, higher keeps more)',12));if(!(n>=4&&n<=40))return;apply3(MeshTools.remesh(ed.data,n),'This mesh cannot be remeshed.')};
+$('#xfbx').onclick=()=>exportMesh('fbx',SolidTools.toFBX);
 $('#mirror').onclick=()=>ed&&apply3(MeshTools.mirror(ed.data,0),'Mesh is too dense to mirror.');
 $('#smooth').onclick=()=>ed&&apply3(MeshTools.smooth(ed.data),'Cannot smooth.');
 $('#clean').onclick=()=>ed&&apply3(MeshTools.clean(ed.data),'Cannot clean.');
@@ -322,7 +333,7 @@ el.addEventListener('pointerdown',e=>{
  if(viewCam||gizmo&&gizmo.dragging)return;
  try{el.setPointerCapture(e.pointerId)}catch(_){}
  pts.set(e.pointerId,{x:e.clientX,y:e.clientY});
- if(pts.size===1){moved=0;const o=hit(e);drag={obj:!!o&&o===sel&&lock==='All'&&!ed,stroke:!!ed&&o===ed.m&&(ed.kind==='in'||ed.kind==='out'),saved:false};
+ if(pts.size===1){moved=0;const o=hit(e);drag={obj:!!o&&o===sel&&lock==='All'&&!ed,stroke:!!ed&&o===ed.m&&BR.includes(ed.kind),saved:false};
   if(drag.obj){const wp=sel.getWorldPosition(new THREE.Vector3());drag.plane=new THREE.Plane(new THREE.Vector3(0,1,0),-wp.y);const p=ray.ray.intersectPlane(drag.plane,new THREE.Vector3());drag.off=p?wp.sub(p):null}}
  else{drag=null;moved=99;pinch=two()}});
 el.addEventListener('pointermove',e=>{
